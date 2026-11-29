@@ -72,9 +72,9 @@ void main(){
     if(sphere){
       float g = fbm(q*11. + vec3(0.,uTime*.07,0.));
       float spots = smoothstep(.66,.72,fbm(q*3.5+3.));
-      col = pow(uStarColor, vec3(2.))*(.95+.6*g)*(1.-.4*spots)*(.5+.5*mu);
+      col = uStarColor*(.72+.6*g)*(1.-.4*spots)*(.5+.5*mu);
     } else {
-      col = mix(ramp(uLogTin), pow(uStarColor, vec3(2.)), t);
+      col = mix(ramp(uLogTin), uStarColor, t);
     }
   } else {
     col = ramp(mix(uLogTin,uLogTout,t));
@@ -102,6 +102,73 @@ void main(){
 
 const MODE = { Radiation: 1, Convection: 2 };
 const lin = (hex) => new THREE.Color(hex); // three converts hex from sRGB to linear
+
+/**
+ * How bright a surface at T kelvin is drawn, relative to the Sun's. Real
+ * surface brightness goes as T^4, a range of thousands between a red dwarf and
+ * a blue giant, so it is compressed to a gentle power law that keeps the order
+ * right: hotter always looks brighter.
+ */
+export function surfaceGain(T) {
+  return Math.min(2.3, Math.max(0.45, Math.pow(T / 5772, 0.6)));
+}
+
+const SUN_LEVEL = 0.85;
+const tmpColor = new THREE.Color();
+
+/** Soft disc with long thin spikes, for the supernova flash. */
+function flareTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.08, 'rgba(255,255,255,.9)');
+  grad.addColorStop(0.25, 'rgba(255,255,255,.28)');
+  grad.addColorStop(0.55, 'rgba(255,255,255,.06)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+  g.globalCompositeOperation = 'lighter';
+  g.translate(256, 256);
+  for (let i = 0; i < 6; i++) {
+    g.rotate(Math.PI / 6 + (i % 2) * 0.35);
+    const len = i % 2 ? 150 : 250;
+    const sp = g.createLinearGradient(-len, 0, len, 0);
+    sp.addColorStop(0, 'rgba(255,255,255,0)');
+    sp.addColorStop(0.5, 'rgba(255,255,255,.75)');
+    sp.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sp;
+    g.beginPath(); g.ellipse(0, 0, len, i % 2 ? 1.6 : 2.6, 0, 0, Math.PI * 2); g.fill();
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+const SHELL_FRAG = /* glsl */ `
+varying vec3 vPos; varying vec3 vN; varying vec3 vView;
+uniform float uTime, uOpacity, uAge, uSeed, uShock;
+${NOISE_GLSL}
+void main(){
+  float mu = min(1., abs(dot(normalize(vN), normalize(vView))));
+  vec3 d = normalize(vPos);
+  float warp = fbm(d*2.5 + uSeed);
+  float n = fbm(d*5. + warp*2. + uSeed + uTime*.015);
+  float ridge = pow(clamp(1. - abs(2.*n - 1.), 0., 1.), 7.);
+  vec3 col; float a;
+  if(uShock > .5){
+    // The blast wave: a thin, blue-white bubble that is brightest at its edge.
+    float rim = pow(1.-mu, 3.5);
+    col = mix(vec3(1.,.97,.9), vec3(.35,.6,1.), smoothstep(0.,.4,uAge));
+    a = rim*(.55+.9*n) + ridge*.05;
+  } else {
+    // The star's own layers, torn into filaments. Colours follow what glows:
+    // oxygen blue-green, hydrogen and sulfur red-orange.
+    vec3 cool = mix(vec3(1.,.38,.1), vec3(.12,.75,.62), smoothstep(.4,.62,warp));
+    cool = mix(cool, vec3(.8,.12,.3), smoothstep(.55,.8,fbm(d*3.+7.+uSeed)));
+    col = mix(vec3(1.,.92,.75), cool, smoothstep(0.,.3,uAge));
+    a = ridge*(.5+.8*(1.-mu)) + pow(1.-mu,2.)*.12*n;
+  }
+  gl_FragColor = vec4(col*a*uOpacity, 1.);
+}`;
 
 export class Star {
   constructor(scene) {
@@ -176,7 +243,7 @@ export class Star {
           uniform float uTime, uOpacity;
           ${NOISE_GLSL}
           void main(){
-            float mu = abs(dot(normalize(vN), normalize(vView)));
+            float mu = min(1., abs(dot(normalize(vN), normalize(vView))));
             float rim = pow(1.-mu, 3.);
             float n = fbm(vPos*3. + uTime*.02);
             vec3 col = mix(vec3(.10,.55,.50), vec3(.75,.16,.22), smoothstep(.35,.7,n));
@@ -186,6 +253,78 @@ export class Star {
     );
     this.nebula.visible = false;
     scene.add(this.nebula);
+
+    // Supernova: a flash, a blast wave, two shells of filaments and a spray of debris.
+    this.flash = 0;
+    this.flare = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: flareTexture(), blending: THREE.AdditiveBlending,
+      depthWrite: false, depthTest: false, transparent: true, opacity: 0,
+    }));
+    this.flare.visible = false;
+    this.flare.renderOrder = 5;
+    scene.add(this.flare);
+
+    const shellGeo = new THREE.SphereGeometry(1, 96, 64);
+    this.shells = [[1, 0, 1], [0, 3.1, 0.8], [0, 11.7, 0.56]].map(([shock, seed, size]) => {
+      const u = {
+        uTime: this.shared.uTime, uOpacity: { value: 0 }, uAge: { value: 0 },
+        uSeed: { value: seed }, uShock: { value: shock },
+      };
+      const mesh = new THREE.Mesh(shellGeo, new THREE.ShaderMaterial({
+        uniforms: u, transparent: true, depthWrite: false,
+        blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+        vertexShader: VERT, fragmentShader: SHELL_FRAG,
+      }));
+      mesh.visible = false;
+      scene.add(mesh);
+      return { mesh, u, size, shock };
+    });
+
+    // Debris: clumped into fingers pointing away from the centre.
+    const N = 7000;
+    const pos = new Float32Array(N * 3), tint = new Float32Array(N);
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    const gauss = () => (rnd() + rnd() + rnd() + rnd() - 2) * 0.87;
+    const fingers = Array.from({ length: 70 }, () => new THREE.Vector3(gauss(), gauss(), gauss()).normalize());
+    const d = new THREE.Vector3();
+    for (let i = 0; i < N; i++) {
+      if (rnd() < 0.75) {
+        d.copy(fingers[Math.floor(rnd() * fingers.length)]);
+        d.x += gauss() * 0.1; d.y += gauss() * 0.1; d.z += gauss() * 0.1;
+      } else d.set(gauss(), gauss(), gauss());
+      const speed = 0.25 + 0.75 * Math.pow(rnd(), 0.45);
+      d.normalize().multiplyScalar(speed);
+      pos.set([d.x, d.y, d.z], i * 3);
+      tint[i] = rnd();
+    }
+    const debrisGeo = new THREE.BufferGeometry();
+    debrisGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    debrisGeo.setAttribute('aTint', new THREE.BufferAttribute(tint, 1));
+    this.debrisU = { uOpacity: { value: 0 }, uAge: { value: 0 }, uPx: { value: 1 } };
+    this.debris = new THREE.Points(debrisGeo, new THREE.ShaderMaterial({
+      uniforms: this.debrisU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        attribute float aTint; varying vec3 vCol; uniform float uAge, uPx;
+        void main(){
+          float sp = length(position);
+          vec3 cool = mix(vec3(1.,.4,.12), vec3(.15,.8,.7), smoothstep(.55,.95,sp));
+          cool = mix(cool, vec3(.85,.15,.35), step(.8,aTint));
+          vCol = mix(vec3(1.,.95,.85), cool, smoothstep(0.,.3,uAge))*(.5+aTint);
+          vec4 mv = modelViewMatrix*vec4(position,1.);
+          gl_PointSize = uPx*(.5+aTint)*26./-mv.z;
+          gl_Position = projectionMatrix*mv;
+        }`,
+      fragmentShader: /* glsl */ `
+        varying vec3 vCol; uniform float uOpacity;
+        void main(){
+          float r = length(gl_PointCoord-.5)*2.;
+          gl_FragColor = vec4(vCol*uOpacity*pow(max(0.,1.-r),2.), 1.);
+        }`,
+    }));
+    this.debris.visible = false;
+    this.debris.frustumCulled = false;
+    scene.add(this.debris);
   }
 
   /** Visual radius of the star in scene units. Compressed so a 256x giant still fits on screen. */
@@ -193,19 +332,30 @@ export class Star {
     return Math.max(0.22, 1 + 0.3 * Math.log10(R));
   }
 
-  update(state, cutDeg, time, selected, still) {
+  update(state, cutDeg, time, selected, still, pixelRatio = 1) {
     this.state = state;
     this.shared.uTime.value = still ? 0 : time;
     const S = Star.visualRadius(state.R);
     this.scale = S;
     this.group.scale.setScalar(S);
 
+    // Surface colour: the hue of a black body at this temperature, with its
+    // brightness set by surfaceGain so that stars compare correctly.
     const [r, g, b] = blackbody(state.Teff);
-    this.shared.uStarColor.value.setRGB(r, g, b, THREE.SRGBColorSpace);
+    const gain = surfaceGain(state.Teff);
+    const c = tmpColor.setRGB(r, g, b, THREE.SRGBColorSpace);
+    const sat = [c.r ** 1.6, c.g ** 1.6, c.b ** 1.6];
+    const peak = Math.max(...sat);
+    const level = SUN_LEVEL * gain;
+    const white = Math.max(0, gain - 1) * 0.3; // the hottest surfaces wash out toward white
+    this.shared.uStarColor.value.setRGB(...sat.map((x) => (x / peak) * level + white));
     this.glow.material.color.setRGB(r, g, b, THREE.SRGBColorSpace);
-    this.glow.scale.setScalar(S * 5.2);
+    this.glow.material.opacity = Math.min(0.75, 0.3 * gain);
+    this.glow.scale.setScalar(S * (4.6 + 0.6 * gain));
 
-    const neb = Math.min(1, state.shed * 3);
+    this.updateSupernova(state, pixelRatio);
+
+    const neb = state.supernova ? 0 : Math.min(1, state.shed * 3);
     this.nebula.visible = neb > 0;
     if (neb > 0) {
       this.nebula.scale.setScalar(1.3 + state.shed * 1.5);
@@ -255,6 +405,37 @@ export class Star {
       const m = this.meshes[slot];
       m.sphere.visible = m.f1.visible = m.f2.visible = false;
     }
+  }
+
+  updateSupernova(state, pixelRatio) {
+    const x = state.shed;
+    const on = state.supernova && x > 0;
+    this.flare.visible = this.debris.visible = on;
+    for (const sh of this.shells) sh.mesh.visible = on;
+    this.flash = 0;
+    if (!on) return;
+
+    // A fast rise, then a slow fade.
+    const flash = x < 0.03 ? x / 0.03 : Math.exp(-(x - 0.03) * 14);
+    this.flash = flash;
+    const base = Star.visualRadius(state.shedR);
+    const reach = base * (0.9 + 1.15 * Math.pow(x, 0.6));
+    const fade = 1 - 0.7 * x;
+
+    this.flare.scale.setScalar(base * (3 + 11 * flash));
+    this.flare.material.opacity = Math.min(1, flash * 1.1);
+
+    for (const sh of this.shells) {
+      sh.mesh.scale.setScalar(reach * sh.size);
+      sh.u.uAge.value = x;
+      sh.u.uOpacity.value = sh.shock
+        ? (0.45 + 1.5 * flash) * (1 - 0.7 * x)
+        : Math.min(1, x * 12) * (0.75 + 0.8 * flash) * fade;
+    }
+    this.debris.scale.setScalar(reach * 0.97);
+    this.debrisU.uAge.value = x;
+    this.debrisU.uPx.value = pixelRatio;
+    this.debrisU.uOpacity.value = Math.min(1, x * 12) * (0.5 + 0.8 * flash) * fade;
   }
 
   /** First layer under the ray, skipping the part of each shell that is cut away. */

@@ -154,12 +154,14 @@ function frame() {
   const dt = Math.min(clock.getDelta(), 0.1);
   const time = clock.elapsedTime;
   if (playing) {
-    setU(u + dt * 0.03);
+    // Slow down for a supernova so it can be watched.
+    setU(u + dt * (star.supernova && state.shed > 0 ? 0.008 : 0.03));
     if (u >= 1) { playing = false; ui.setPlaying(false); }
   }
   controls.update();
   background.update(time, renderer.getPixelRatio(), still);
-  body.update(state, cutDeg, time, selected, still);
+  body.update(state, cutDeg, time, selected, still, renderer.getPixelRatio());
+  bloom.strength = 0.35 + 0.7 * body.flash;
 
   const S = body.scale;
   const front = Math.atan2(camera.position.z, camera.position.x);
@@ -192,4 +194,4 @@ ui.render(star, state, selected);
 frame();
 
 // Handy for poking at the scene from the console.
-window.__stars = { setU, setStar, select, get state() { return state; } };
+window.__stars = { setU, setStar, select, body, camera, renderer, get state() { return state; } };

@@ -31,6 +31,8 @@ const K = [
     layers: { a: [0.04, 0.002, 3.2e9], b: [0.08, 0.004, 3e9, 1], c: [0.13, 0.008, 1.8e9, 0.7], d: [0.18, 0.012, 9e8, 0.6], e: [0.23, 0.3, 1.5e8, 0.6], f: [0.28, 0.6, 3e7, 0.4], ...ENV } },
   { u: 0.92, age: TC, phase: 'sn', ...late, M: 15.4, Tc: 8e9,
     layers: { a: [0.1, 0.004, 5e9], b: [0.15, 0.006, 3e9, 1], c: [0.2, 0.009, 2e9, 0.8], d: [0.25, 0.013, 1e9, 0.7], e: [0.3, 0.3, 1.5e8, 0.6], f: [0.35, 0.6, 3e7, 0.4], ...ENV } },
+  { u: 0.935, age: TC + 0.1 * YEAR, phase: 'remnant', L: 0.26, R: 1.7e-5, Teff: 1e6, M: 1.5, Tc: 1e10,
+    layers: { a: [1, 1.7e-5, 1e6] } },
   { u: 1, age: TC + 1000 * YEAR, phase: 'ns', L: 0.26, R: 1.7e-5, Teff: 1e6, M: 1.5, Tc: 5e8,
     layers: { a: [1, 1.7e-5, 1e6] } },
 ];
@@ -108,7 +110,11 @@ export default makeStar({
       blurb: 'The last few days. Silicon turns to iron, and the star now has a layered, onion-like core with a different fuel burning in every shell.',
     },
     sn: {
-      name: 'Supernova', set: 'onion',
+      name: 'Supernova', set: 'collapse',
+      blurb: 'The iron core gives way and falls in on itself at a quarter of the speed of light. In under a second it is a neutron star, and everything above it is about to be thrown off.',
+    },
+    remnant: {
+      name: 'Supernova', set: 'ns',
       blurb: 'The iron core collapses into a neutron star in under a second, and the rebound blows the rest of the star apart. For weeks it would outshine the full Moon in our sky.',
     },
     ns: {
@@ -166,6 +172,13 @@ export default makeStar({
       ...envelope,
     },
     onion,
+    collapse: {
+      ...onion,
+      a: {
+        name: 'Collapsing core', transport: 'Conduction', comp: () => [['Neutrons', 0.6], ['Iron', 0.3], ['Others', 0.1]],
+        text: 'Too heavy to hold itself up, the iron core is crushed until its electrons and protons merge into neutrons. The collapse stops only when the core is as dense as an atomic nucleus, and the rebound sends a shock wave out through the star.',
+      },
+    },
     ns: {
       a: {
         name: 'Neutron star', transport: 'Conduction', comp: () => [['Neutrons', 0.9], ['Protons, electrons and others', 0.1]],
@@ -183,7 +196,8 @@ export default makeStar({
   ],
   nowU: 0.5,
   shedU: 0.92,
-  notToScale: ['rsg', 'cburn', 'oburn', 'siburn', 'sn'],
+  supernova: true,
+  notToScale: ['rsg', 'cburn', 'oburn', 'siburn', 'sn', 'remnant', 'ns'],
   milestones: [
     { age: RSG_START, before: 'Becomes a red supergiant in', after: 'Became a red supergiant' },
     { age: TC, before: 'Core collapses in about', after: 'Exploded as a supernova' },

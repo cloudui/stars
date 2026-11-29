@@ -53,7 +53,7 @@ function resolveLayers(k) {
 
 /**
  * def: { id, name, short, spectral, tagline, isSun, keyframes, phases, sets,
- *        groups, nowU, milestones, notToScale, shedU }
+ *        groups, nowU, milestones, notToScale, shedU, supernova }
  * Each keyframe: { u, age (billion years), phase, L, R, Teff, M (solar units),
  *                  Tc (K), Xc, layers }
  * Each layer entry: [display outer radius (0..1 of the star),
@@ -66,6 +66,7 @@ export function makeStar(def) {
   const K = def.keyframes;
   const resolved = K.map(resolveLayers);
   const notToScale = new Set(def.notToScale || []);
+  let shedR = 1;
 
   function stateAt(u) {
     u = clamp01(u);
@@ -93,6 +94,9 @@ export function makeStar(def) {
       notToScale: notToScale.has(phaseId),
       // 0..1 once the star starts throwing off its outer layers.
       shed: def.shedU == null ? 0 : clamp01((u - def.shedU) / (1 - def.shedU)),
+      // Radius of the star at the moment it starts shedding, and whether it explodes.
+      shedR,
+      supernova: !!def.supernova,
       layers: [],
     };
 
@@ -122,6 +126,8 @@ export function makeStar(def) {
     }
   }
   fuels.sort((x, y) => Object.keys(FUELS).indexOf(x) - Object.keys(FUELS).indexOf(y));
+
+  if (def.shedU != null) shedR = stateAt(def.shedU).R;
 
   const star = { ...def, stateAt, fuels };
   star.today = stateAt(def.nowU);
