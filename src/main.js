@@ -9,7 +9,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-import { stateAt, probe, NOW_U } from './data/sun.js';
+import { probe } from './data/model.js';
+import { STARS } from './data/index.js';
 import { createBackground } from './scene/background.js';
 import { Star } from './scene/star.js';
 import { createUI, fmtTemp, fmtRadius } from './ui.js';
@@ -37,10 +38,10 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 const background = createBackground(scene);
-const star = new Star(scene);
+const body = new Star(scene);
 
 // Orbits of the inner planets, at true scale relative to the star.
-const PLANETS = [['Mercury', 83.2], ['Venus', 155.5], ['Earth', 215], ['Mars', 327.6]];
+const PLANETS = [['Mercury', 83.2], ['Venus', 155.5], ['Earth', 215], ['Mars', 327.6], ['Jupiter', 1118], ['Saturn', 2051]];
 const ringGeo = new THREE.BufferGeometry().setFromPoints(
   Array.from({ length: 257 }, (_, i) => {
     const a = (i / 256) * Math.PI * 2;
@@ -58,14 +59,17 @@ const orbits = PLANETS.map(([name, a]) => {
 });
 
 // App state.
-let u = NOW_U;
+let star = STARS[0];
+let u = star.nowU;
 let cutDeg = 100;
 let selected = null;
 let playing = false;
-let state = stateAt(u);
+let state = star.stateAt(u);
 
 const ui = createUI({
-  onScrub(v) { setU(v); },
+  stars: STARS,
+  onStar(id) { setStar(id); },
+  onScrub(v) { setU(v ?? star.nowU); },
   onCut(v) { cutDeg = v; },
   onSelect(slot) { select(slot); },
   onPlay() {
@@ -77,9 +81,19 @@ const ui = createUI({
 
 function setU(v) {
   u = Math.min(1, Math.max(0, v));
-  state = stateAt(u);
+  state = star.stateAt(u);
   if (selected && !state.layers.some((l) => l.slot === selected)) selected = null;
-  ui.render(state, selected);
+  ui.render(star, state, selected);
+}
+function setStar(id) {
+  const next = STARS.find((s) => s.id === id);
+  if (!next || next === star) return;
+  star = next;
+  selected = null;
+  playing = false;
+  ui.setPlaying(false);
+  ui.setStar(star);
+  setU(star.nowU);
 }
 function select(slot) {
   selected = slot && slot !== selected ? slot : null;
@@ -87,7 +101,7 @@ function select(slot) {
     cutDeg = 100;
     document.getElementById('cut').value = 100;
   }
-  ui.render(state, selected);
+  ui.render(star, state, selected);
 }
 
 // Picking.
@@ -97,7 +111,7 @@ function pickAt(e) {
   const r = canvas.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
-  return star.pick(raycaster);
+  return body.pick(raycaster);
 }
 let down = null;
 canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; ui.tip(null); });
@@ -145,14 +159,17 @@ function frame() {
   }
   controls.update();
   background.update(time, renderer.getPixelRatio(), still);
-  star.update(state, cutDeg, time, selected, still);
+  body.update(state, cutDeg, time, selected, still);
 
-  const S = star.scale;
+  const S = body.scale;
   const front = Math.atan2(camera.position.z, camera.position.x);
   orbits.forEach((o, i) => {
     const ang = front - 0.45 - i * 0.16;
-    const rad = (S * o.a) / (state.M * state.R);
-    const show = rad > S * 1.02 && rad < 40;
+    // The Sun's own planets drift outward as it loses mass. For other stars the
+    // orbits are only a ruler.
+    const rad = (S * o.a) / ((star.isSun ? state.M : 1) * state.R);
+    // Hide orbits the camera is inside of: they would only draw lines across the screen.
+    const show = rad > S * 1.02 && rad < camera.position.length() * 0.8;
     o.line.visible = show;
     o.line.scale.setScalar(rad);
     let labelled = false;
@@ -170,8 +187,9 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
-ui.render(state, selected);
+ui.setStar(star);
+ui.render(star, state, selected);
 frame();
 
 // Handy for poking at the scene from the console.
-window.__stars = { setU, select, get state() { return state; } };
+window.__stars = { setU, setStar, select, get state() { return state; } };

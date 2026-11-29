@@ -5,21 +5,14 @@
 // textbook values, meant to teach the structure rather than to be a stellar
 // model. Everything between keyframes is interpolated.
 
-export const R_SUN_KM = 695700;
-export const NOW_AGE = 4.57; // billion years
-export const MS_END_AGE = 10.0; // core hydrogen exhausted
-export const RGB_START_AGE = 11.58; // base of the red giant branch
+import {
+  makeStar, photo, conv, rad, MIXED, DREDGED, HE_CORE, CO_CORE, H_SHELL,
+} from './model.js';
 
-// Layer slots, from the centre outward. A slot that a keyframe leaves out has
-// zero thickness at that moment.
-export const SLOTS = ['a', 'b', 'c', 'rad', 'conv', 'photo'];
+const NOW_AGE = 4.57; // billion years
+const MS_END_AGE = 10.0; // core hydrogen exhausted
+const RGB_START_AGE = 11.58; // base of the red giant branch
 
-// Each layer entry: [display outer radius (0..1 of the star),
-//                    true outer radius in solar radii,
-//                    temperature at its outer edge in K,
-//                    fusion intensity 0..1]
-// "u" is the position on the timeline slider. The slider is not linear in
-// time, because the late phases are far shorter than the main sequence.
 const K = [
   { u: 0.0, age: 0, phase: 'ms', L: 0.7, R: 0.89, Teff: 5596, M: 1, Tc: 13.5e6, Xc: 0.71,
     layers: { b: [0.25, 0.22, 7.5e6, 1], rad: [0.73, 0.65, 2.2e6, 0], conv: [0.985, 0.889, 9000, 0], photo: [1, 0.89, 5596, 0] } },
@@ -47,7 +40,6 @@ const K = [
     layers: { a: [0.9, 0.0118, 14e6, 0], b: [0.97, 0.01195, 1e6, 0], c: [1, 0.012, 20000, 0] } },
 ];
 
-export const NOW_U = 0.22;
 
 export const PHASES = {
   ms: {
@@ -93,7 +85,8 @@ export const PHASES = {
 };
 
 // Groups shown under the timeline. [label, start u, end u]
-export const TIMELINE_GROUPS = [
+
+const TIMELINE_GROUPS = [
   ['Main sequence', 0, 0.5],
   ['Subgiant', 0.5, 0.6],
   ['Red giant', 0.6, 0.73],
@@ -102,25 +95,7 @@ export const TIMELINE_GROUPS = [
   ['White dwarf', 0.92, 1],
 ];
 
-const ENVELOPE = [['Hydrogen', 0.7346], ['Helium', 0.2485], ['Oxygen', 0.0077], ['Carbon', 0.0029], ['Iron', 0.0016], ['Neon', 0.0012], ['Nitrogen', 0.0009], ['Silicon', 0.0007], ['Magnesium', 0.0005], ['Sulfur', 0.0004]];
-const MIXED = [['Hydrogen', 0.735], ['Helium', 0.249], ['Heavier elements', 0.016]];
-const DREDGED = [['Hydrogen', 0.7], ['Helium', 0.28], ['Heavier elements', 0.02]];
-const PRIMORDIAL = [['Hydrogen', 0.71], ['Helium', 0.27], ['Heavier elements', 0.02]];
-const HE_CORE = [['Helium', 0.98], ['Heavier elements', 0.02]];
-const CO_CORE = [['Oxygen', 0.6], ['Carbon', 0.38], ['Neon and others', 0.02]];
-const H_SHELL = [['Hydrogen', 0.35], ['Helium', 0.63], ['Heavier elements', 0.02]];
 
-const photo = (text) => ({
-  name: 'Photosphere', transport: 'Light escapes to space', comp: () => ENVELOPE, text,
-});
-const conv = (text, comp = MIXED) => ({
-  name: 'Convective zone', transport: 'Convection', comp: () => comp, text,
-});
-const rad = (text) => ({
-  name: 'Radiative zone', transport: 'Radiation', comp: () => PRIMORDIAL, text,
-});
-
-// What each slot is during each phase.
 export const LAYER_SETS = {
   ms: {
     b: {
@@ -218,76 +193,24 @@ LAYER_SETS.flash = {
   },
 };
 
-// Phases where the inner layers are far too small to draw at true scale.
-const NOT_TO_SCALE = new Set(['rgb', 'flash', 'hb', 'agb', 'pn']);
 
-const lerp = (a, b, t) => a + (b - a) * t;
-const llerp = (a, b, t) => Math.exp(lerp(Math.log(Math.max(a, 1e-5)), Math.log(Math.max(b, 1e-5)), t));
-
-function resolveLayers(k) {
-  let prev = [0, 0, k.Tc, 0];
-  const out = {};
-  for (const slot of SLOTS) {
-    const l = k.layers[slot];
-    const cur = l ? l : [prev[0], prev[1], prev[2], 0];
-    out[slot] = cur;
-    prev = cur;
-  }
-  return out;
-}
-const RESOLVED = K.map(resolveLayers);
-
-/** State of the Sun at timeline position u (0..1). */
-export function stateAt(u) {
-  u = Math.min(1, Math.max(0, u));
-  let i = K.length - 2;
-  for (let j = 0; j < K.length - 1; j++) {
-    if (u < K[j + 1].u) { i = j; break; }
-  }
-  const a = K[i], b = K[i + 1];
-  const t = (u - a.u) / (b.u - a.u);
-  const phaseId = u >= 1 ? b.phase : a.phase;
-  const phase = PHASES[phaseId];
-  const set = LAYER_SETS[phase.set];
-
-  const s = {
-    u,
-    age: lerp(a.age, b.age, t),
-    phaseId,
-    phase,
-    L: llerp(a.L, b.L, t),
-    R: llerp(a.R, b.R, t),
-    Teff: llerp(a.Teff, b.Teff, t),
-    M: lerp(a.M, b.M, t),
-    Tc: llerp(a.Tc, b.Tc, t),
-    Xc: lerp(a.Xc, b.Xc, t),
-    notToScale: NOT_TO_SCALE.has(phaseId),
-    layers: [],
-  };
-
-  let dIn = 0, rIn = 0, tIn = s.Tc;
-  for (const slot of SLOTS) {
-    const la = RESOLVED[i][slot], lb = RESOLVED[i + 1][slot];
-    const d = lerp(la[0], lb[0], t);
-    const r = llerp(la[1], lb[1], t);
-    const tOut = llerp(la[2], lb[2], t);
-    const burn = lerp(la[3], lb[3], t);
-    const info = set[slot];
-    if (info && d - dIn > 0.004) {
-      s.layers.push({ slot, info, dIn, dOut: d, rIn, rOut: Math.max(r, rIn), tIn, tOut, burn: info.fuel ? burn : 0 });
-    }
-    dIn = d; rIn = Math.max(r, rIn); tIn = tOut;
-  }
-  // The outermost layer ends at the surface.
-  const top = s.layers[s.layers.length - 1];
-  top.dOut = 1; top.rOut = s.R; top.tOut = s.Teff;
-  return s;
-}
-
-/** Temperature and true radius at fraction t (0 inner edge, 1 outer edge) of a layer. */
-export function probe(layer, t) {
-  return {
-    T: llerp(layer.tIn, layer.tOut, t),
-    r: lerp(layer.rIn, layer.rOut, t),
-  };
-}
+export default makeStar({
+  id: 'sun',
+  name: 'The Sun',
+  short: 'the Sun',
+  spectral: 'G2V',
+  tagline: 'A yellow dwarf, 8 light-minutes away.',
+  isSun: true,
+  keyframes: K,
+  phases: PHASES,
+  sets: LAYER_SETS,
+  groups: TIMELINE_GROUPS,
+  nowU: 0.22,
+  shedU: 0.915,
+  // Phases where the inner layers are far too small to draw at true scale.
+  notToScale: ['rgb', 'flash', 'hb', 'agb', 'pn'],
+  milestones: [
+    { age: MS_END_AGE, before: 'Core hydrogen runs out in', after: 'Core hydrogen ran out' },
+    { age: RGB_START_AGE, before: 'Becomes a red giant in', after: 'Became a red giant' },
+  ],
+});

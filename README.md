@@ -1,10 +1,18 @@
 # Stars
 
-A full-screen 3D explorer for the insides and life stories of stars. It starts with the Sun.
+A full-screen 3D explorer for the insides and life stories of stars.
 
-- **Rotate and cut it open.** Drag to spin the Sun, use *Cut open* to slice a wedge out of it, and click any layer (on the Sun or in the panel) to see its temperature, size, how energy moves through it and what it is made of. Hover a cut face to read the temperature at that depth.
-- **Scrub through its life.** The timeline runs from the Sun's birth to its end as a white dwarf. Fusion zones glow blue (hydrogen) or violet (helium), so you can watch burning move from the core into shells. The left side counts down to core hydrogen exhaustion and to the red giant phase, and tracks the Sun across the Hertzsprung–Russell diagram.
-- **True-scale orbits.** The orbits of Mercury, Venus, Earth and Mars are drawn relative to the star's real size, so they close in as the Sun swells.
+Four stars so far, chosen because they are built differently:
+
+- **The Sun** – fusion in a radiative core, convection in the outer third
+- **Proxima Centauri** – a red dwarf that is convective all the way through and never becomes a giant
+- **Sirius A** – the reverse of the Sun: a convective core under a radiative envelope
+- **Betelgeuse** – a red supergiant that ends with an onion of burning shells around an iron core, then a supernova
+
+- **Rotate and cut it open.** Drag to spin the star, use *Cut open* to slice a wedge out of it, and click any layer (on the star or in the panel) to see its temperature, size, how energy moves through it and what it is made of. Hover a cut face to read the temperature at that depth.
+- **Scrub through its life.** The timeline runs from each star's birth to its remnant. Fusion zones glow in a colour per fuel, so you can watch burning move from the core into shells. The left side counts down to the star's next milestones.
+- **Hertzsprung–Russell diagram.** Shows every star's place today, the labelled regions (main sequence, giants, supergiants, white dwarfs) and the current star's path through life. Click a star on it to switch.
+- **True-scale orbits.** The orbits of the planets out to Saturn are drawn relative to the star's real size, so they close in as the Sun swells, and give a ruler for the other stars.
 
 ## Run it
 
@@ -15,19 +23,20 @@ npm run dev
 
 ## How accurate is it?
 
-Age, luminosity, radius, surface temperature and mass follow Schröder & Smith (2008), *Distant future of the Sun and Earth revisited*. Interior boundaries, temperatures and compositions are rounded textbook values, interpolated between a dozen keyframes in `src/data/sun.js`. It is a teaching model, not a stellar evolution code.
+For the Sun, age, luminosity, radius, surface temperature and mass follow Schröder & Smith (2008), *Distant future of the Sun and Earth revisited*. The other stars use published present-day values, with their past and future rounded from evolution models of similar mass (sources are noted at the top of each file in `src/data/`). Interior boundaries, temperatures and compositions are rounded textbook values, interpolated between about a dozen keyframes per star. It is a teaching model, not a stellar evolution code.
 
 Two things are deliberately not to scale: the star's on-screen size grows with the logarithm of its radius (a red giant 256 times wider would not fit), and in the giant phases the tiny core and burning shells are enlarged so they can be seen. The panel always lists true sizes.
 
 ## Layout
 
-- `src/data/sun.js` – the evolution model: keyframes, phases, what each layer is in each phase
+- `src/data/model.js` – the shared star format and interpolation
+- `src/data/sun.js`, `proxima.js`, `sirius.js`, `betelgeuse.js` – one file per star: keyframes, phases, what each layer is in each phase
 - `src/scene/star.js` – the cutaway star, shaders and picking
 - `src/scene/background.js` – the sky
 - `src/ui.js`, `src/style.css` – panels and timeline
 
 ## Ideas for later
 
-- Other stars with their own layer structure (a massive star has a convective core and radiative envelope, the reverse of the Sun; a red dwarf is convective all the way through)
+- More stars (a white dwarf such as Sirius B, a Sun-like giant such as Arcturus, a Wolf–Rayet star)
 - A sky or galaxy view to pick well-known stars from, with constellations and each star's place on the HR diagram
 - Nebulae and other objects

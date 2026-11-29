@@ -1,14 +1,13 @@
 import * as THREE from 'three';
-import { SLOTS } from '../data/sun.js';
+import { SLOTS, FUELS } from '../data/model.js';
 import { NOISE_GLSL } from './background.js';
 
 // Pseudo-colour for interior temperature (log10 K -> colour). The interior
 // really glows in X-rays; this scale just reads as "hotter toward the centre".
 const RAMP = [
   [3.4, '#3d0705'], [4.3, '#8f150a'], [5.3, '#d8480b'], [6.2, '#ff8f1c'],
-  [6.8, '#ffcd52'], [7.2, '#fff0bd'], [7.7, '#ffffff'], [8.3, '#cfe2ff'],
+  [6.8, '#ffcd52'], [7.2, '#fff0bd'], [7.7, '#ffffff'], [8.3, '#cfe2ff'], [9.7, '#93adff'],
 ];
-export const FUEL_COLORS = { H: '#7fe3ff', He: '#c9a2ff' };
 
 export function rampCss(T) {
   const x = Math.log10(T);
@@ -54,11 +53,11 @@ const FRAG = /* glsl */ `
 varying vec3 vPos; varying vec3 vN; varying vec3 vView;
 uniform float uTime, uHalf, uIsSphere, uInner, uScale, uLogTin, uLogTout, uBurn, uMode, uSurface, uDim, uSel;
 uniform vec3 uBurnColor, uStarColor, uAccent;
-uniform vec3 uRampC[8]; uniform float uRampT[8];
+uniform vec3 uRampC[9]; uniform float uRampT[9];
 ${NOISE_GLSL}
 vec3 ramp(float x){
   vec3 c = uRampC[0];
-  for(int i=0;i<7;i++){ c = mix(c, uRampC[i+1], clamp((x-uRampT[i])/(uRampT[i+1]-uRampT[i]),0.,1.)); }
+  for(int i=0;i<8;i++){ c = mix(c, uRampC[i+1], clamp((x-uRampT[i])/(uRampT[i+1]-uRampT[i]),0.,1.)); }
   return c;
 }
 void main(){
@@ -206,11 +205,11 @@ export class Star {
     this.glow.material.color.setRGB(r, g, b, THREE.SRGBColorSpace);
     this.glow.scale.setScalar(S * 5.2);
 
-    const neb = Math.min(1, Math.max(0, (state.u - 0.915) / 0.03));
+    const neb = Math.min(1, state.shed * 3);
     this.nebula.visible = neb > 0;
     if (neb > 0) {
-      this.nebula.scale.setScalar(1.3 + ((state.u - 0.915) / 0.085) * 1.5);
-      this.nebulaU.uOpacity.value = neb * (1 - 0.45 * Math.max(0, (state.u - 0.96) / 0.04));
+      this.nebula.scale.setScalar(1.3 + state.shed * 1.5);
+      this.nebulaU.uOpacity.value = neb * (1 - 0.45 * Math.max(0, (state.shed - 0.5) / 0.5));
     }
 
     const layers = state.layers;
@@ -233,7 +232,7 @@ export class Star {
       u.uLogTin.value = Math.log10(L.tIn);
       u.uLogTout.value = Math.log10(L.tOut);
       u.uBurn.value = L.burn;
-      if (L.info.fuel) u.uBurnColor.value.set(FUEL_COLORS[L.info.fuel]);
+      if (L.info.fuel) u.uBurnColor.value.set(FUELS[L.info.fuel].color);
       u.uMode.value = MODE[L.info.transport] || 0;
       u.uSurface.value = top ? 1 : 0;
       u.uDim.value = selected && selected !== L.slot ? 1 : 0;

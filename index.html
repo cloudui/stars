@@ -4,41 +4,43 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#03040a" />
-    <title>Stars: the Sun, inside and through time</title>
+    <title>Stars: inside a star, through its life</title>
   </head>
   <body>
-    <canvas id="sky" aria-label="3D cutaway of the Sun. Drag to rotate, click a layer to inspect it."></canvas>
+    <canvas id="sky" aria-label="3D cutaway of a star. Drag to rotate, click a layer to inspect it."></canvas>
     <div id="orbitLabels" aria-hidden="true"></div>
     <div id="tip" hidden></div>
 
+    <nav class="stars" id="starNav" aria-label="Choose a star"></nav>
+
     <section class="ident">
-      <p class="app">Stars</p>
-      <h1>The Sun</h1>
+      <div class="about">
+      <h1 id="starName"></h1>
+      <p class="tagline" id="tagline"></p>
       <p class="phase" id="phase"></p>
       <p class="blurb" id="blurb"></p>
+      <div class="countdown" id="countdown"></div>
       <dl class="vitals">
         <div><dt>Age</dt><dd id="vAge"></dd></div>
-        <div><dt>Brightness</dt><dd id="vL"></dd></div>
-        <div><dt>Width</dt><dd id="vR"></dd></div>
         <div><dt>Surface</dt><dd id="vT"></dd></div>
+        <div><dt>Brightness</dt><dd id="vL"></dd></div>
         <div><dt>Centre</dt><dd id="vTc"></dd></div>
+        <div><dt>Width</dt><dd id="vR"></dd></div>
         <div><dt>Mass</dt><dd id="vM"></dd></div>
       </dl>
-      <div class="countdown" id="countdown"></div>
+      <p class="unit" id="unit"></p>
+      </div>
       <figure class="hr">
-        <svg id="hr" viewBox="0 0 240 150" role="img" aria-label="Hertzsprung–Russell diagram showing the Sun's path"></svg>
-        <figcaption>Where the Sun sits on the Hertzsprung–Russell diagram: hotter to the left, brighter toward the top. The faint band is the main sequence.</figcaption>
+        <svg id="hr" viewBox="0 0 300 236" role="img" aria-label="Hertzsprung–Russell diagram: surface temperature against brightness"></svg>
+        <figcaption>The line is this star’s path through life. Click another star to visit it.</figcaption>
       </figure>
     </section>
 
     <aside class="panel" id="panel">
-      <h2>Inside the Sun</h2>
-      <p class="hint" id="hint">Drag to rotate. Click a layer, on the Sun or in this list, to open it.</p>
+      <h2 id="panelTitle"></h2>
+      <p class="hint" id="hint">Drag to rotate. Click a layer, on the star or in this list, to open it.</p>
       <ol id="layerList"></ol>
-      <div class="legend">
-        <span><i class="dot h"></i>Hydrogen fusion</span>
-        <span><i class="dot he"></i>Helium fusion</span>
-      </div>
+      <div class="legend" id="legend"></div>
       <p class="note" id="scaleNote" hidden>The inner layers are drawn larger than life so you can see them. True sizes are listed for each layer.</p>
       <div id="detail"></div>
     </aside>
@@ -48,7 +50,7 @@
       <div class="timeline">
         <output id="ageBubble" for="scrub"></output>
         <div class="track" id="track"></div>
-        <input id="scrub" type="range" min="0" max="1000" step="1" value="220" aria-label="Age of the Sun" />
+        <input id="scrub" type="range" min="0" max="1000" step="1" value="220" aria-label="Age of the star" />
       </div>
       <button id="today" type="button">Today</button>
       <label class="cut">
