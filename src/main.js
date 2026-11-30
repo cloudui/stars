@@ -99,6 +99,7 @@ function setStar(id) {
 // The death page takes the mass the star was born with.
 function linkOut() {
   document.getElementById('deathLink').href = `death.html?m=${star.keyframes[0].M}`;
+  document.getElementById('birthLink').href = `birth.html?m=${star.keyframes[0].M}`;
 }
 function select(slot) {
   selected = slot && slot !== selected ? slot : null;

@@ -1,7 +1,7 @@
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/instrument-sans';
 import '../style.css';
-import './death.css';
+import '../event.css';
 
 import * as THREE from 'three';
 import { createBackground } from '../scene/background.js';
@@ -107,11 +107,18 @@ function render() {
     $('examples').innerHTML = f.examples.length
       ? `Watch it happen from the inside: ${f.examples.map((x) => `<a href="./?star=${x.star}&u=${x.u}">${x.name}</a>`).join(' or ')}.`
       : '';
+    $('examples').insertAdjacentHTML('beforeend', ` <a id="birthLink" href="birth.html">How a star of this mass is born</a>.`);
     for (const el of document.querySelectorAll('#map [data-fate]')) el.classList.toggle('on', el.dataset.fate === f.id);
     for (const el of document.querySelectorAll('#limits [data-zone]')) el.classList.toggle('on', el.dataset.zone === f.zone);
   }
-  $('act').textContent = f.acts[act].name;
-  $('actText').textContent = f.acts[act].text;
+  // Some acts are a quick run of stages; show whichever one is on screen.
+  let shown = f.acts[act];
+  if (shown.steps) {
+    const sub = (p - (ACT_ENDS[act - 1] || 0)) / (ACT_ENDS[act] - (ACT_ENDS[act - 1] || 0));
+    shown = shown.steps(o.t).find((s) => sub < s.until) || shown;
+  }
+  $('act').textContent = shown.name;
+  $('actText').textContent = shown.text;
   $('ageBubble').textContent = f.acts[act].when;
   $('ageBubble').style.left = `${p * 100}%`;
   $('ageBubble').dataset.edge = p < 0.14 ? 'l' : p > 0.8 ? 'r' : '';
@@ -123,6 +130,7 @@ function render() {
   $('vRemSize').innerHTML = width(o.widthKm);
   $('vEject').innerHTML = o.ejected < 0.005 ? 'almost nothing' : `${suns(o.ejected)} <small>${Math.round((o.ejected / mass) * 100)}% of the star</small>`;
 
+  $('birthLink').href = `birth.html?m=${sig(mass, 3).replace(/,/g, '')}`;
   $('here').setAttribute('cy', my(mass));
   $('hereLine').setAttribute('y1', my(mass)); $('hereLine').setAttribute('y2', my(mass));
   $('limHere').setAttribute('cx', lx(o.remMass));

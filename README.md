@@ -14,6 +14,10 @@ Four stars so far, chosen because they are built differently:
 - **Hertzsprung–Russell diagram.** Shows every star's place today, the labelled regions (main sequence, giants, supergiants, white dwarfs) and the current star's path through life. Click a star on it to switch.
 - **True-scale orbits.** The orbits of the planets out to Saturn are drawn relative to the star's real size, so they close in as the Sun swells, and give a ruler for the other stars.
 
+## How stars are born
+
+`birth.html`. Scrub from a cold cloud through collapse, protostar, disc and jets to first light, and set the mass of the clump to see what it becomes, from a brown dwarf that never ignites to a massive blue star.
+
 ## How stars die
 
 A second page, `death.html`. Set the mass a star is born with and watch how it ends: a quiet fade, a planetary nebula and white dwarf, a supernova and neutron star, or a black hole. A scale shows where the dividing lines fall and which known stars sit where. Each ending links back to the star that goes through it.
@@ -38,6 +42,7 @@ Two things are deliberately not to scale: the star's on-screen size grows with t
 - `src/scene/star.js` – the cutaway star, shaders and picking
 - `src/scene/background.js` – the sky
 - `src/ui.js`, `src/style.css` – panels and timeline
+- `src/birth/` – the star birth page, same layout as `src/death/`
 - `src/death/` – the star death page: the classification and remnant model, the animated endings, and the mass scale
 
 ## Ideas for later

@@ -103,7 +103,21 @@ export const FATES = [
     remnant: 'Black hole', zone: 'bh',
     acts: [
       { name: 'Brilliant and brief', when: 'a life of only a few million years',
-        text: 'The heaviest stars burn hundreds of thousands of times brighter than the Sun and blow much of themselves away in fierce winds. Many are stripped down to their helium cores, as Wolf–Rayet stars.' },
+        text: 'The heaviest stars burn hundreds of thousands of times brighter than the Sun and blow much of themselves away in fierce winds.',
+        // t is how far up this mass range the star is; above about 40 Suns it never turns red.
+        steps: (t) => (t > 0.3 ? [
+          { until: 0.35, name: 'Blue supergiant',
+            text: 'Out of core hydrogen after only a few million years, and hundreds of thousands of times brighter than the Sun. A star this heavy is too luminous to hold on to a cool, swollen envelope, so it never becomes a red supergiant.' },
+          { until: 0.75, name: 'Luminous blue variable',
+            text: 'The star is so bright that its own light nearly blows it apart. It throws off whole shells of gas in eruptions that can be mistaken for supernovae. Eta Carinae is in this stage now.' },
+          { until: 2, name: 'Wolf–Rayet star',
+            text: 'With its hydrogen envelope gone, what is left is the bare helium core: small, above 50,000 K, and losing mass in a wind of thousands of kilometres per second. A few hundred thousand years remain.' },
+        ] : [
+          { until: 0.55, name: 'Red supergiant',
+            text: 'Like Betelgeuse, but heavier: helium burns in the core beneath a vast, cool envelope, which the star is losing in a dense wind.' },
+          { until: 2, name: 'Wolf–Rayet star',
+            text: 'The wind strips the envelope away entirely. What is left is the bare helium core: small, blue, above 50,000 K, and still shedding mass at thousands of kilometres per second.' },
+        ]) },
       { name: 'Collapse', when: 'under a second',
         text: 'The iron core collapses as before, but it is too heavy for neutrons to hold up. Either a supernova begins and much of it falls back in, or the star collapses with barely a flash: a failed supernova.' },
       { name: 'Black hole', when: 'effectively forever',
@@ -112,6 +126,8 @@ export const FATES = [
     facts: [
       'A collapsed core heavier than about <b>2.2 Suns</b> cannot be a neutron star. The exact limit is not known: estimates run up to nearly 3.',
       'The line between neutron stars and black holes is not clean. Models suggest the two outcomes are interleaved between about 18 and 25 Suns and beyond.',
+      'Above about 40 Suns a star is too luminous ever to become a red supergiant: the <b>Humphreys–Davidson limit</b>. No red supergiant brighter than that has been found.',
+      'Eta Carinae’s <b>Great Eruption</b> in the 1840s threw off more than ten Suns of gas and briefly made it the second-brightest star in the sky.',
       'Stars that have lost their hydrogen explode as <b>Type Ib or Ic</b> supernovae instead of Type II.',
       'In 2009 a red supergiant in the galaxy NGC 6946 faded from view with no supernova. It is the best candidate for a star seen collapsing directly.',
       'The first gravitational waves detected, in 2015, came from two black holes of about 36 and 29 Suns merging.',

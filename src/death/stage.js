@@ -132,11 +132,35 @@ function supernova(cx, cy, U, p, time) {
 
 function blackHole(cx, cy, U, p, time, t) {
   const a1 = seg(p, 0, 0.4), a2 = seg(p, 0.4, 0.7), a3 = seg(p, 0.7, 1);
-  // Heavier stars have been stripped to a hot, blue core by the end.
-  const c = mix(RED, BLUE, ease(clamp(t * 2.2)));
-  const r0 = lerp(0.5, 0.4, clamp(t * 2.2)) * U * lerp(0.92, 1, a1);
   const fall = ease(seg(a2, 0, 0.45));
-  star(cx, cy, r0 * (1 - fall) * (1 + 0.015 * Math.sin(time * 1.3)), mix(c, WHITE, fall * 0.5), 1 - fall * 0.9);
+  const DUST = [255, 150, 90], WR = [150, 185, 255];
+  let c, r0;
+  if (t > 0.3) {
+    // Blue supergiant, then a luminous blue variable throwing off lobes, then a stripped Wolf–Rayet core.
+    const lbv = seg(a1, 0.35, 0.75), wr = ease(seg(a1, 0.75, 0.95));
+    const burst = lbv > 0 && lbv < 1 ? Math.pow(Math.max(0, Math.sin(lbv * Math.PI * 3)), 2) : 0;
+    c = mix(BLUE, WR, wr);
+    r0 = lerp(0.36, 0.2, wr) * U * (1 + 0.1 * burst);
+    if (lbv > 0) {
+      // Twin lobes of ejected gas, like the nebula around Eta Carinae.
+      const reach = U * (0.22 + 0.4 * lbv + 0.18 * wr), vis = clamp(lbv * 3) * (1 - fall) * lerp(1, 0.6, wr);
+      g.save(); g.translate(cx, cy); g.rotate(-0.7);
+      for (const s of [-1, 1]) {
+        glow(s * reach * 0.62, 0, reach * 0.6, [[0, rgba(DUST, 0.1)], [0.7, rgba(DUST, 0.34)], [0.92, rgba([255, 190, 140], 0.42)], [1, rgba(DUST, 0)]], vis);
+      }
+      g.scale(0.25, 1); shell(0, 0, reach * 0.8, DUST, vis * 0.6, 0.5);
+      g.restore();
+    }
+    if (wr > 0) shell(cx, cy, r0 * (1.6 + 0.5 * ((time * 0.5) % 1)), WR, wr * 0.5 * (1 - ((time * 0.5) % 1)) * (1 - fall), 0.5);
+    star(cx, cy, r0 * (1 - fall), mix(c, WHITE, Math.max(fall * 0.5, burst * 0.5)), (1 - fall * 0.9) * (0.9 + 0.1 * burst));
+  } else {
+    // Red supergiant whose envelope blows away, leaving a Wolf–Rayet core.
+    const strip = ease(seg(a1, 0.5, 0.8));
+    c = mix(RED, WR, strip);
+    r0 = lerp(0.5, 0.2, strip) * U;
+    if (strip > 0) shell(cx, cy, U * (0.5 + 0.35 * seg(a1, 0.5, 1)), RED, strip * (1 - seg(a1, 0.8, 1) * 0.6) * 0.8 * (1 - fall), 0.4);
+    star(cx, cy, r0 * (1 - fall) * (1 + 0.015 * Math.sin(time * 1.3)), mix(c, WHITE, fall * 0.5), 1 - fall * 0.9);
+  }
   // The lighter ones manage a weak explosion before the rest falls back.
   if (a2 > 0.12) explosion(cx, cy, U, seg(a2, 0.12, 1), a3, time, lerp(0.6, 0.12, clamp(t * 1.6)), [AMBER, CRIMSON, [150, 170, 255]]);
 

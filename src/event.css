@@ -1,10 +1,10 @@
-/* How stars die. Reuses the panels, dock and type from style.css. */
-body.death #sky { cursor: default; pointer-events: none; }
+/* Event pages (birth, death). Reuses the panels, dock and type from style.css. */
+body.event #sky { cursor: default; pointer-events: none; }
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 
 .kicker { color: var(--dim); font-size: 14px; margin-bottom: 8px; }
-body.death h1 { font-size: clamp(30px, 3.3vw, 46px); line-height: 1.04; margin-bottom: 14px; }
-body.death .blurb { font-size: 14px; }
+body.event h1 { font-size: clamp(30px, 3.3vw, 46px); line-height: 1.04; margin-bottom: 14px; }
+body.event .blurb { font-size: 14px; }
 .examples { margin-top: 10px; font-size: 13px; color: var(--dim); }
 .examples a, .seeAlso a { color: var(--gold); text-underline-offset: 3px; }
 
@@ -23,6 +23,14 @@ body.death .blurb { font-size: 14px; }
 #map .axisTitle { fill: var(--faint); }
 
 #limits { width: 100%; display: block; }
+#track2 { width: 100%; display: block; margin-top: 4px; }
+#track2 text { font: 400 10.5px var(--sans); fill: var(--faint); }
+#track2 .plot { fill: rgba(3, 4, 10, 0.35); stroke: var(--line); }
+#track2 .ms { fill: none; stroke: rgba(190, 205, 240, 0.4); stroke-width: 5; stroke-linecap: round; }
+#track2 .path { fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-dasharray: 3 3; }
+#track2 .done { fill: none; stroke: var(--gold); stroke-width: 2; }
+#track2 .here { fill: var(--gold); stroke: var(--void); stroke-width: 2; }
+#track2 .lab { fill: var(--dim); }
 #limits text { font: 400 11px var(--sans); fill: var(--dim); }
 #limits .zone { opacity: 0.55; }
 #limits .zone.on { opacity: 1; }
@@ -42,7 +50,7 @@ body.death .blurb { font-size: 14px; }
 .mass input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #ff7a4a, #ffb36b 35%, #ff9a5c 62%, #ff5d4a 72%, #8db4ff); }
 
 @media (max-width: 860px) {
-  body.death .ident { max-height: 40vh; }
-  body.death .unit, body.death .vitals div:nth-child(n + 5) { display: none; }
+  body.event .ident { max-height: 40vh; }
+  body.event .unit, body.event .vitals div:nth-child(n + 5) { display: none; }
   .mass { flex-basis: 100%; margin-bottom: 0; }
 }
