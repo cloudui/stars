@@ -72,7 +72,11 @@ void main(){
     if(sphere){
       float g = fbm(q*11. + vec3(0.,uTime*.07,0.));
       float spots = smoothstep(.66,.72,fbm(q*3.5+3.));
-      col = uStarColor*(.72+.6*g)*(1.-.4*spots)*(.5+.5*mu);
+      float gr = smoothstep(.3,.7,g);
+      // Hot granule centres, cooler and redder lanes between them, and an edge
+      // that darkens and reddens the way a real star's limb does.
+      col = uStarColor*(.74+.62*g)*mix(vec3(1.,.8,.62), vec3(1.), gr);
+      col *= (1.-.45*spots)*mix(vec3(.5,.36,.27), vec3(1.), pow(mu,.55));
     } else {
       col = mix(ramp(uLogTin), uStarColor, t);
     }
@@ -113,7 +117,7 @@ export function surfaceGain(T) {
   return Math.min(2.3, Math.max(0.45, Math.pow(T / 5772, 0.6)));
 }
 
-const SUN_LEVEL = 0.85;
+const SUN_LEVEL = 0.98;
 const tmpColor = new THREE.Color();
 
 /** Soft disc with long thin spikes, for the supernova flash. */
@@ -344,13 +348,13 @@ export class Star {
     const [r, g, b] = blackbody(state.Teff);
     const gain = surfaceGain(state.Teff);
     const c = tmpColor.setRGB(r, g, b, THREE.SRGBColorSpace);
-    const sat = [c.r ** 1.6, c.g ** 1.6, c.b ** 1.6];
+    const sat = [c.r ** 2.5, c.g ** 2.5, c.b ** 2.5];
     const peak = Math.max(...sat);
     const level = SUN_LEVEL * gain;
     const white = Math.max(0, gain - 1) * 0.3; // the hottest surfaces wash out toward white
     this.shared.uStarColor.value.setRGB(...sat.map((x) => (x / peak) * level + white));
     this.glow.material.color.setRGB(r, g, b, THREE.SRGBColorSpace);
-    this.glow.material.opacity = Math.min(0.75, 0.3 * gain);
+    this.glow.material.opacity = Math.min(0.8, 0.38 * gain);
     this.glow.scale.setScalar(S * (4.6 + 0.6 * gain));
 
     this.updateSupernova(state, pixelRatio);

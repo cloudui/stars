@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#03040a" />
+    <title>How far away is that? Measuring distance in space</title>
+  </head>
+  <body class="doc">
+    <canvas id="sky" aria-hidden="true"></canvas>
+
+    <aside class="rail" id="rail" aria-label="Distance scale, from the Solar System to the edge of the visible universe"></aside>
+
+    <main class="scroll" id="scroll">
+      <nav class="pages"><a href="./">Inside a star</a><a href="distance.html" aria-current="page">Measuring distance</a></nav>
+
+      <header class="lede">
+        <h1>How far away is that?</h1>
+        <p>Nobody has ever run a tape measure to a star. Every distance in astronomy comes from a chain of six methods, each one reaching further than the last and each one checked against the one before. Astronomers call it the distance ladder. Climb it here, one rung at a time.</p>
+      </header>
+
+      <section class="rung" id="radar" data-lo="-8.6" data-hi="-3.6">
+        <p class="step">Rung 1 of 6</p>
+        <h2>Radar: time an echo</h2>
+        <p class="say">Inside the Solar System we can simply bounce a signal off something and time the round trip. Radio waves travel at the speed of light, so distance is speed × time ÷ 2.</p>
+        <figure>
+          <canvas id="cRadar" style="aspect-ratio: 720/200"></canvas>
+          <div class="controls">
+            <div class="picks" id="radarPick" role="group" aria-label="Target"></div>
+            <button type="button" id="radarFire">Send a pulse</button>
+          </div>
+          <dl class="read" id="rRadar"></dl>
+        </figure>
+        <ul class="know">
+          <li>Radar echoes from Venus in 1961 fixed the size of the <b>astronomical unit</b>, the Earth–Sun distance. It is now defined as exactly 149,597,870.7 km.</li>
+          <li>Apollo astronauts left mirrors on the Moon. Lasers fired at them measure its distance to within millimetres, and show it drifting away at 3.8 cm a year.</li>
+          <li>Light takes 8 minutes 19 seconds to cross 1 AU. Radar is useless for stars: an echo from the nearest one would take 8.5 years and be far too faint to detect.</li>
+        </ul>
+      </section>
+
+      <section class="rung" id="parallax" data-lo="0" data-hi="4">
+        <p class="step">Rung 2 of 6</p>
+        <h2>Parallax: triangulate from both sides of our orbit</h2>
+        <p class="say">Hold up a finger and blink between eyes: it jumps against the background. Earth’s orbit gives us two “eyes” 300 million km apart. A nearby star shifts against the distant ones over six months, and the size of the shift gives its distance by plain geometry.</p>
+        <figure>
+          <canvas id="cParallax" style="aspect-ratio: 720/380"></canvas>
+          <div class="controls">
+            <label>Distance to the star <input type="range" id="pxDist" min="0" max="1000" value="120" /></label>
+            <label>Time of year <input type="range" id="pxMonth" min="0" max="1000" value="0" /></label>
+            <button type="button" id="pxPlay" aria-pressed="true">Pause orbit</button>
+          </div>
+          <dl class="read" id="rParallax"></dl>
+          <figcaption>Angles are hugely exaggerated. The real shift of the nearest star is 0.77 arcseconds, the width of a small coin seen from 5 km away.</figcaption>
+        </figure>
+        <ul class="know">
+          <li>The <b>parallax angle</b> <i>p</i> is half the total shift. Distance in parsecs is simply <b>d = 1 / p</b>, with <i>p</i> in arcseconds.</li>
+          <li>A <b>parsec</b> is the distance at which a star has a <u>par</u>allax of one arc<u>sec</u>ond: 3.26 light-years, or 206,265 AU. An arcsecond is 1/3600 of a degree.</li>
+          <li>Friedrich Bessel measured the first stellar parallax in 1838: 61 Cygni, 0.31 arcseconds. No star is close enough to shift by a full arcsecond.</li>
+          <li>From the ground, blurring by the atmosphere limits parallax to about 100 parsecs. The Gaia spacecraft measures angles of 20 millionths of an arcsecond and has mapped nearly 2 billion stars, reaching most of the way across the galaxy.</li>
+        </ul>
+      </section>
+
+      <section class="rung" id="brightness" data-lo="1.5" data-hi="5">
+        <p class="step">Rung 3 of 6</p>
+        <h2>Brightness: if you know the bulb, you know the distance</h2>
+        <p class="say">Light spreads out over a sphere, so a star twice as far away looks four times fainter. If we know how bright a star truly is and measure how bright it looks, the difference tells us how far the light has travelled.</p>
+        <figure>
+          <canvas id="cMag" style="aspect-ratio: 720/330"></canvas>
+          <div class="controls">
+            <div class="picks" id="magPick" role="group" aria-label="Star"></div>
+            <label>Move it to a distance of <input type="range" id="magDist" min="0" max="1000" value="250" /></label>
+          </div>
+          <dl class="read" id="rMag"></dl>
+        </figure>
+        <ul class="know">
+          <li><b>Apparent magnitude</b> (<i>m</i>) is how bright a star looks. <b>Absolute magnitude</b> (<i>M</i>) is how bright it would look from exactly 10 parsecs: its true output.</li>
+          <li>The scale runs backwards, and is logarithmic: <b>lower is brighter</b>, 5 magnitudes is exactly 100× in brightness, and 1 magnitude is about 2.512×. It goes back to Hipparchus, who ranked stars from first to sixth class.</li>
+          <li>The <b>distance modulus</b> ties them together: <b>m − M = 5 log<sub>10</sub>(d) − 5</b>, with <i>d</i> in parsecs.</li>
+          <li>For an ordinary star, <i>M</i> comes from its spectrum: the spectral type places it on the main sequence of the <a href="./">HR diagram</a>, which gives its luminosity. This is called spectroscopic parallax, though no parallax is involved. Doing it for a whole cluster at once is main-sequence fitting.</li>
+        </ul>
+      </section>
+
+      <section class="rung" id="cepheid" data-lo="3" data-hi="7.5">
+        <p class="step">Rung 4 of 6</p>
+        <h2>Cepheids: stars that tell you their wattage</h2>
+        <p class="say">Cepheid variables are giant stars that swell and shrink on a regular beat. The slower the beat, the more luminous the star. Time the pulse, read off the true brightness, compare with how bright it looks, and you have the distance to its whole galaxy.</p>
+        <figure>
+          <canvas id="cCeph" style="aspect-ratio: 720/330"></canvas>
+          <div class="controls">
+            <label>Pulsation period <input type="range" id="cephP" min="0" max="1000" value="365" /></label>
+            <label>How bright it looks on average <input type="range" id="cephM" min="0" max="1000" value="140" /></label>
+            <div class="picks" id="cephPick" role="group" aria-label="Examples"></div>
+          </div>
+          <dl class="read" id="rCeph"></dl>
+          <figcaption>Distances here ignore dimming by dust, which makes real stars look a little further away than they are.</figcaption>
+        </figure>
+        <ul class="know">
+          <li>Henrietta Leavitt found the <b>period–luminosity relation</b> in 1912 from 25 Cepheids in the Small Magellanic Cloud. It is now called the Leavitt law.</li>
+          <li>In 1923 Edwin Hubble found a Cepheid in the Andromeda “nebula”. Its distance put it far outside the Milky Way and proved that other galaxies exist.</li>
+          <li>They pulse because a layer of helium acts as a valve: compressed, it traps heat and pushes the star outward; expanded, it lets the heat out and the star falls back.</li>
+          <li>Cepheids are 1,000 to 50,000 times brighter than the Sun, so Hubble and JWST can pick them out in galaxies up to about 40 million parsecs away.</li>
+          <li><b>RR Lyrae</b> stars are their smaller, older cousins: periods under a day, all close to absolute magnitude +0.6, used for globular clusters. In 1952 Walter Baade showed there are two kinds of Cepheid, which doubled the estimated size of the universe overnight.</li>
+        </ul>
+      </section>
+
+      <section class="rung" id="sn" data-lo="6" data-hi="9.6">
+        <p class="step">Rung 5 of 6</p>
+        <h2>Type Ia supernovae: the same bomb every time</h2>
+        <p class="say">When a white dwarf in a binary gains enough mass to approach 1.4 Suns, it detonates. Because the trigger is always the same mass, the explosion always peaks at nearly the same brightness, about 5 billion Suns. That is visible across most of the universe.</p>
+        <figure>
+          <canvas id="cSn" style="aspect-ratio: 720/300"></canvas>
+          <div class="controls">
+            <label>How bright it looks at peak <input type="range" id="snM" min="0" max="1000" value="100" /></label>
+            <div class="picks" id="snPick" role="group" aria-label="Examples"></div>
+          </div>
+          <dl class="read" id="rSn"></dl>
+        </figure>
+        <ul class="know">
+          <li>The 1.4 solar-mass ceiling for a white dwarf is the <b>Chandrasekhar limit</b>. Peak absolute magnitude is about −19.3.</li>
+          <li>They are identified by their spectrum: no hydrogen lines, strong silicon. The supernova that ends <a href="./">Betelgeuse</a> is a different kind (Type II, a collapsing core) and is not a standard candle.</li>
+          <li>They are not perfectly identical. Brighter ones fade more slowly (the Phillips relation), and correcting for that makes them good to about 7% in distance.</li>
+          <li>In 1998 two teams found that distant Type Ia supernovae are fainter than expected. The expansion of the universe is speeding up, driven by what we now call dark energy. That won the 2011 Nobel Prize in Physics.</li>
+        </ul>
+      </section>
+
+      <section class="rung" id="redshift" data-lo="7" data-hi="10.15">
+        <p class="step">Rung 6 of 6</p>
+        <h2>Redshift: the universe’s own ruler</h2>
+        <p class="say">Space itself is expanding, and it stretches light on the way to us. The further a galaxy is, the more its light is stretched toward red. Measure how far the dark lines in its spectrum have moved and you have its distance.</p>
+        <figure>
+          <canvas id="cRed" style="aspect-ratio: 720/250"></canvas>
+          <div class="controls">
+            <label>Redshift of the galaxy <input type="range" id="redZ" min="0" max="1000" value="120" /></label>
+          </div>
+          <dl class="read" id="rRed"></dl>
+          <figcaption>The straight-line rule used here works for nearby galaxies. Beyond a redshift of about 0.1 the full equations of an expanding universe are needed.</figcaption>
+        </figure>
+        <ul class="know">
+          <li><b>Redshift</b> is <i>z</i> = (observed wavelength − rest wavelength) ÷ rest wavelength. Every line in a spectrum shifts by the same factor, 1 + <i>z</i>.</li>
+          <li><b>Hubble’s law</b>: recession speed = <i>H</i><sub>0</sub> × distance. Georges Lemaître derived it in 1927 and Hubble confirmed it in 1929, using Cepheid distances.</li>
+          <li><i>H</i><sub>0</sub> is about 70 km/s per megaparsec, and 1 ÷ <i>H</i><sub>0</sub> gives a rough age for the universe of 14 billion years.</li>
+          <li>The <b>Hubble tension</b>: the ladder on this page gives about 73, while the afterglow of the Big Bang gives about 67. Nobody yet knows why they disagree.</li>
+          <li>The most distant galaxies seen by JWST have redshifts above 14: their light has been stretched to 15 times its original wavelength.</li>
+        </ul>
+      </section>
+
+      <section class="rung coda">
+        <h2>Why it is called a ladder</h2>
+        <p class="say">No rung stands on its own. Radar sets the size of Earth’s orbit, which is the baseline for parallax. Parallax gives distances to nearby Cepheids, which calibrates the Leavitt law. Cepheids give distances to galaxies where Type Ia supernovae have gone off, which calibrates the supernovae. And supernovae calibrate the expansion rate used for redshift. An error on a low rung carries all the way to the top.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/distance/main.js"></script>
+  </body>
+</html>

@@ -1,6 +1,11 @@
 # Stars
 
-A full-screen 3D explorer for the insides and life stories of stars.
+Interactive astronomy explainers: textbook diagrams you can poke.
+
+- **Inside a star** (`index.html`) – a full-screen 3D explorer for the insides and life stories of stars
+- **Measuring distance** (`distance.html`) – the distance ladder in six interactive rungs: radar, parallax, magnitudes, Cepheids, Type Ia supernovae and redshift
+
+## Inside a star
 
 Four stars so far, chosen because they are built differently:
 
@@ -34,6 +39,7 @@ Two things are deliberately not to scale: the star's on-screen size grows with t
 - `src/scene/star.js` – the cutaway star, shaders and picking
 - `src/scene/background.js` – the sky
 - `src/ui.js`, `src/style.css` – panels and timeline
+- `src/distance/` – the distance page: one canvas figure per rung, and the ruler
 
 ## Ideas for later
 

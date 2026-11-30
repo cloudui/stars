@@ -149,7 +149,7 @@ export function createUI({ stars, onStar, onScrub, onCut, onSelect, onPlay }) {
       `<div class="seg" style="flex:${b - a} 0 0"><span>${label}</span></div>`).join('')
       + `<i class="nowTick" style="left:${st.nowU * 100}%"></i>`;
     $('legend').innerHTML = st.fuels.map((f) => `<span>${dot(f)}${FUELS[f].label}</span>`).join('');
-    for (const b of $('starNav').children) b.setAttribute('aria-pressed', b.dataset.star === st.id);
+    for (const b of $('starNav').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.star === st.id);
     for (const g of $('hr').querySelectorAll('g.star')) g.classList.toggle('current', g.dataset.star === st.id);
     $('hrFuture').setAttribute('d', pathOf(st.track));
   }
