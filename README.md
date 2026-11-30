@@ -2,6 +2,8 @@
 
 A full-screen 3D explorer for the insides and life stories of stars.
 
+**Live:** https://cloudui.github.io/stars/
+
 Four stars so far, chosen because they are built differently:
 
 - **The Sun** – fusion in a radiative core, convection in the outer third

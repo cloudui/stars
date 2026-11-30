@@ -1,6 +1,6 @@
 # Stars
 
-An explorer for celestial objects. Repo: https://github.com/cloudui/stars (private, branch `main`).
+An explorer for celestial objects. Repo: https://github.com/cloudui/stars (public, branch `main`). Live at https://cloudui.github.io/stars/, deployed by `.github/workflows/deploy.yml` on every push to `main`.
 
 ## What this is for
 
