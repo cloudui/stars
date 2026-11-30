@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#03040a" />
+    <title>How stars die: mass decides everything</title>
+  </head>
+  <body class="death">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="Animation of the star's final stages"></canvas>
+
+    <section class="ident">
+      <nav class="pages"><a href="./">Inside a star</a><a href="death.html" aria-current="page">How stars die</a></nav>
+      <div class="about">
+        <p class="kicker">How stars die</p>
+        <h1 id="fate"></h1>
+        <p class="phase" id="act"></p>
+        <p class="blurb" id="actText"></p>
+        <dl class="vitals">
+          <div><dt>Born with</dt><dd id="vMass"></dd></div>
+          <div><dt>Lives for about</dt><dd id="vLife"></dd></div>
+          <div><dt>Leaves behind</dt><dd id="vRem"></dd></div>
+          <div><dt>Mass of what is left</dt><dd id="vRemMass"></dd></div>
+          <div><dt>Width of what is left</dt><dd id="vRemSize"></dd></div>
+          <div><dt>Returned to space</dt><dd id="vEject"></dd></div>
+        </dl>
+        <p class="unit">Masses compare with the Sun. Nothing on screen is to scale: a red supergiant is hundreds of millions of times wider than the neutron star it leaves.</p>
+        <p class="examples" id="examples"></p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel">
+      <h2>Mass decides everything</h2>
+      <p class="hint">A star’s fate is set by the mass it is born with. Click anywhere on the scale, or drag the slider below.</p>
+      <svg id="map" viewBox="0 0 300 330" role="img" aria-label="Scale of starting mass, divided into the five ways a star can end"></svg>
+      <h4>What is left decides what it becomes</h4>
+      <svg id="limits" viewBox="0 0 300 74" role="img" aria-label="Mass of the remnant against the limits for white dwarfs and neutron stars"></svg>
+      <p class="note">The dividing masses are approximate. They shift with a star’s composition and spin, and a close companion can change the outcome completely.</p>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <label class="mass">
+        <span>Starting mass <output id="massOut" for="mass"></output></span>
+        <input id="mass" type="range" min="0" max="1000" step="1" value="345" />
+      </label>
+      <button id="play" type="button" aria-pressed="false">Play</button>
+      <div class="timeline">
+        <output id="ageBubble" for="scrub"></output>
+        <div class="track" id="track"></div>
+        <input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Progress through the star's ending" />
+      </div>
+    </footer>
+
+    <script type="module" src="/src/death/main.js"></script>
+  </body>
+</html>

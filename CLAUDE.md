@@ -30,11 +30,12 @@ The direction the owner has described, still being worked out:
 
 ## What exists
 
-`index.html`: a 3D star you can rotate, cut open and click through layer by layer, with a timeline from birth to remnant, per-fuel fusion colours, countdowns to milestones, an HR diagram and true-scale planet orbits. Four stars, each chosen because it is built differently: the Sun, Proxima Centauri (fully convective), Sirius A (convective core, radiative envelope) and Betelgeuse (onion shells, supernova, neutron star).
+- `index.html`, an object page: a 3D star you can rotate, cut open and click through layer by layer, with a timeline from birth to remnant, per-fuel fusion colours, countdowns to milestones, an HR diagram and true-scale planet orbits. Four stars, each chosen because it is built differently: the Sun, Proxima Centauri (fully convective), Sirius A (convective core, radiative envelope) and Betelgeuse (onion shells, supernova, neutron star). Accepts `?star=<id>&u=<0..1>` so other pages can link to a moment in a star's life.
+- `death.html`, the first event page: how stars die. One slider for the mass a star is born with, five endings (helium white dwarf, planetary nebula and white dwarf, the 8 to 10 borderline, supernova and neutron star, black hole), each animated in three acts, with a mass scale showing the classification and the remnant mass against the Chandrasekhar and neutron-star limits. Accepts `?m=<mass>`. Each ending links to the star that goes through it, and each star links here.
 
 ## Ideas the owner has raised
 
-- Event pages: star death and star birth first
+- Event pages: star birth next (star death is built)
 - Stars that each teach something new: a pulsating Cepheid, Sirius B (white dwarf), the Crab pulsar, Rigel, Vega
 - Star clusters on the HR diagram, where the main-sequence turnoff gives the cluster's age
 - Binaries and mass transfer (leads to Type Ia supernovae)
@@ -48,10 +49,10 @@ Add a new star only if it shows something the existing ones do not.
 ## Tech
 
 - Vite 5, vanilla JS (ES modules), three.js, no framework. Node 18.
-- `npm run dev` to work, `npm run build` to check. A second page will need a `vite.config.js` listing each HTML entry.
+- `npm run dev` to work, `npm run build` to check. Pages are listed in `vite.config.js`; add new ones there.
 - Fonts: Fraunces (display, serif) and Instrument Sans (text), from `@fontsource-variable`.
 - Palette and tokens are CSS variables at the top of `src/style.css`: void `#03040a`, bone `#efe8d8`, gold `#ffc65c` as the single accent.
-- `src/style.css` holds the shared tokens and the star page's styles.
+- `src/style.css` holds the shared tokens, panels, dock and site nav, plus the star page's styles. Page-specific styles go next to the page's code.
 
 ### Layout
 
@@ -59,6 +60,7 @@ Add a new star only if it shows something the existing ones do not.
 - `src/data/<star>.js`: one file per star, with sources cited at the top. `src/data/index.js` lists them.
 - `src/scene/star.js`: the cutaway star, shaders, picking, nebula and supernova effects. `src/scene/background.js`: the sky, reused by every page.
 - `src/ui.js`, `src/main.js`: panels, timeline, HR diagram and the render loop for the star page.
+- `src/death/`: the star death page. `fates.js` is the classification, text and remnant model; `stage.js` draws the endings on a 2D canvas; `main.js` is the panels and mass scale.
 
 ### Things to know before changing the star page
 

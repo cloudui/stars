@@ -93,7 +93,12 @@ function setStar(id) {
   playing = false;
   ui.setPlaying(false);
   ui.setStar(star);
+  linkOut();
   setU(star.nowU);
+}
+// The death page takes the mass the star was born with.
+function linkOut() {
+  document.getElementById('deathLink').href = `death.html?m=${star.keyframes[0].M}`;
 }
 function select(slot) {
   selected = slot && slot !== selected ? slot : null;
@@ -189,7 +194,16 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
+// Other pages can link straight to a star and a moment in its life.
+const query = new URLSearchParams(location.search);
+const asked = STARS.find((s) => s.id === query.get('star'));
+if (asked) {
+  star = asked;
+  u = query.has('u') ? Math.min(1, Math.max(0, Number(query.get('u')) || 0)) : star.nowU;
+  state = star.stateAt(u);
+}
 ui.setStar(star);
+linkOut();
 ui.render(star, state, selected);
 frame();
 
