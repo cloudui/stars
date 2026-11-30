@@ -195,6 +195,14 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
+// On short windows the HR diagram is folded away behind this button.
+const hrPanel = document.getElementById('hrPanel'), hrToggle = document.getElementById('hrToggle');
+hrToggle.addEventListener('click', () => {
+  const open = hrPanel.classList.toggle('open');
+  hrToggle.setAttribute('aria-expanded', String(open));
+  hrToggle.lastElementChild.textContent = open ? 'Hide' : 'Show';
+});
+
 // Other pages can link straight to a star and a moment in its life.
 const query = new URLSearchParams(location.search);
 const asked = STARS.find((s) => s.id === query.get('star'));
