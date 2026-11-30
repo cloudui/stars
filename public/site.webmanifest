@@ -1,0 +1,13 @@
+{
+  "name": "Stars",
+  "short_name": "Stars",
+  "description": "Textbook diagrams of stars you can poke: inside a star, how stars are born, how they die.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#03040a",
+  "theme_color": "#03040a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
