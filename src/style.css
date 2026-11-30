@@ -12,6 +12,7 @@
   --serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
   --sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --edge: clamp(14px, 2.2vw, 30px);
+  --left: min(380px, 30vw);
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -44,7 +45,7 @@ button { cursor: pointer; }
 
 /* Left: who we are looking at. Sits straight on the sky, no box. */
 .ident {
-  position: fixed; left: var(--edge); top: var(--edge); bottom: 112px; width: min(320px, 27vw);
+  position: fixed; left: var(--edge); top: var(--edge); bottom: calc(var(--edge) + 102px); width: var(--left);
   display: flex; flex-direction: column; gap: 12px; pointer-events: none;
 }
 .ident > * { pointer-events: auto; }
@@ -62,7 +63,8 @@ h1 {
 .blurb { color: var(--dim); margin-top: 6px; font-size: 13.5px; }
 
 .tagline { color: var(--dim); margin-bottom: 12px; }
-.vitals { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; border-top: 1px solid var(--line); }
+.vitals { margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 16px; border-top: 1px solid var(--line); }
+body.event .vitals { grid-template-columns: 1fr 1fr; }
 .vitals div { padding: 5px 0; border-bottom: 1px solid var(--line); }
 dt { color: var(--faint); font-size: 12.5px; }
 .chip { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
@@ -76,7 +78,8 @@ dt { color: var(--faint); font-size: 12.5px; }
   background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--line); border-radius: 14px;
 }
-.hr svg { width: 100%; display: block; overflow: visible; text-shadow: none; }
+/* The diagram takes whatever height is left once the text above it fits, up to its full size. */
+.hr svg { width: 100%; max-height: max(150px, calc(100vh - 655px)); display: block; overflow: visible; text-shadow: none; }
 .hr .plot { fill: rgba(3, 4, 10, 0.35); stroke: var(--line); }
 .hr .grid { stroke: rgba(190, 205, 240, 0.07); }
 .hr text { font-size: 8.5px; fill: var(--faint); }
@@ -111,8 +114,8 @@ dt { color: var(--faint); font-size: 12.5px; }
 /* Top: which star. */
 .stars {
   position: fixed; top: var(--edge); z-index: 2; width: fit-content; margin: 0 auto;
-  left: calc(var(--edge) + min(320px, 27vw) + 20px); right: calc(var(--edge) + min(340px, 30vw) + 20px);
-  max-width: calc(100vw - var(--edge) * 2 - min(320px, 27vw) - min(340px, 30vw) - 40px);
+  left: calc(var(--edge) + var(--left) + 20px); right: calc(var(--edge) + min(340px, 30vw) + 20px);
+  max-width: calc(100vw - var(--edge) * 2 - var(--left) - min(340px, 30vw) - 40px);
   display: flex; gap: 4px; padding: 4px;
   background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--line); border-radius: 999px; overflow-x: auto; scrollbar-width: none;
