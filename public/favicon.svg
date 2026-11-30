@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Onion shells of a massive star: cooler outer layers, hot core. -->
-  <circle cx="32" cy="32" r="31" fill="#c8452a"/>
-  <circle cx="32" cy="32" r="23" fill="#e8742c"/>
-  <circle cx="32" cy="32" r="15" fill="#ffc65c"/>
-  <circle cx="32" cy="32" r="7.5" fill="#fff6d8"/>
+  <!-- A tiny HR diagram: main sequence from hot and bright (top left) to cool
+       and dim (bottom right), a red giant above it, a white dwarf below. -->
+  <rect width="64" height="64" rx="14" fill="#03040a"/>
+  <circle cx="13" cy="13" r="6" fill="#a9c8ff"/>
+  <circle cx="23" cy="23" r="5" fill="#e6efff"/>
+  <circle cx="32.5" cy="32.5" r="4.5" fill="#ffc65c"/>
+  <circle cx="42" cy="42" r="4" fill="#ff9a4a"/>
+  <circle cx="51" cy="51" r="3.5" fill="#e2553a"/>
+  <circle cx="47" cy="17" r="8" fill="#e2553a"/>
+  <circle cx="16" cy="49" r="2.5" fill="#e6efff"/>
 </svg>
