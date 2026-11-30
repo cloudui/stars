@@ -26,6 +26,23 @@ const RAIN = Array.from({ length: 46 }, () => ({ a: r() * 6.283, k: r(), len: 0.
 
 let g;
 
+// The gas is large and soft: 110 overlapping glows, many screens' worth of
+// blending per frame. Drawn at full resolution it made the page stutter, so it
+// goes on a small offscreen canvas that is scaled up. Additive blending does
+// not depend on order, so moving these glows to their own layer changes nothing.
+const LOW = 0.5; // offscreen pixels per CSS pixel
+let low, lowCtx;
+function lowLayer(w, h) {
+  const lw = Math.max(1, Math.round(w * LOW)), lh = Math.max(1, Math.round(h * LOW));
+  if (!low) { low = document.createElement('canvas'); lowCtx = low.getContext('2d'); }
+  if (low.width !== lw || low.height !== lh) { low.width = lw; low.height = lh; }
+  lowCtx.setTransform(lw / w, 0, 0, lh / h, 0, 0);
+  lowCtx.globalCompositeOperation = 'source-over';
+  lowCtx.clearRect(0, 0, w, h);
+  lowCtx.globalCompositeOperation = 'lighter';
+  return lowCtx;
+}
+
 function glow(x, y, rad, stops, alpha = 1) {
   if (rad <= 0 || alpha <= 0) return;
   const gr = g.createRadialGradient(x, y, 0, x, y, rad);
@@ -51,8 +68,11 @@ export function drawBirth(ctx, w, h, o, p, time) {
   const pull = 0.5 * ease(a2) + 0.25 * ease(a3) + 0.1 * a4; // how far the gas has fallen in
   const cleared = ease(a5) * (o.ignites ? lerp(0.55, 0.92, o.heft) : 0.3);
 
-  g.save();
-  g.globalCompositeOperation = 'lighter';
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  // The soft, wide glows, on the low-resolution layer.
+  g = lowLayer(w, h);
 
   // The cloud. Gas near the middle falls in; the rest is blown away at the end.
   for (const b of CLOUD) {
@@ -68,6 +88,11 @@ export function drawBirth(ctx, w, h, o, p, time) {
   }
   // A massive newborn lights up what is left of the cloud.
   if (o.ignites && o.heft > 0.72) glow(cx, cy, U * 1.5, [[0, rgba(PINK, 0.2)], [0.5, rgba(PINK, 0.09)], [1, rgba(PINK, 0)]], ease(a5) * (o.heft - 0.72) * 3.4);
+  // The dense core, then the cocoon around the protostar.
+  glow(cx, cy, U * lerp(0.42, 0.26, a3), [[0, rgba([190, 60, 34], 0.3)], [0.5, rgba([150, 50, 40], 0.13)], [1, rgba([120, 40, 40], 0)]], ease(a2) * (1 - 0.75 * a4) * (1 - a5));
+
+  g = ctx;
+  g.drawImage(low, 0, 0, w, h);
 
   // Other clumps from the same cloud, which become the star's siblings.
   for (const s of SIBLINGS) {
@@ -78,8 +103,7 @@ export function drawBirth(ctx, w, h, o, p, time) {
     star(x, y, U * 0.008 * (1 + s.size), c, lit);
   }
 
-  // The dense core, then the cocoon around the protostar.
-  glow(cx, cy, U * lerp(0.42, 0.26, a3), [[0, rgba([190, 60, 34], 0.3)], [0.5, rgba([150, 50, 40], 0.13)], [1, rgba([120, 40, 40], 0)]], ease(a2) * (1 - 0.75 * a4) * (1 - a5));
+  // Gas raining onto the protostar.
   if (a3 > 0 && a4 < 1) {
     g.lineCap = 'round';
     for (const d of RAIN) {
@@ -143,5 +167,5 @@ export function drawBirth(ctx, w, h, o, p, time) {
     }
   }
   disc(true);
-  g.restore();
+  ctx.restore();
 }
