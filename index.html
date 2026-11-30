@@ -8,6 +8,9 @@
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <!-- Fonts are otherwise found only after the JS and CSS load, so text swaps late. -->
+    <link rel="preload" href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <title>Stars: inside a star, through its life</title>
     <meta name="description" content="Rotate a 3D star, cut it open layer by layer and scrub through its life from birth to remnant. The Sun, Proxima Centauri, Sirius A and Betelgeuse, with real numbers, fusion shells and an HR diagram." />
     <link rel="canonical" href="https://cloudui.github.io/stars/" />
