@@ -53,7 +53,7 @@ export const FATES = [
       'A teaspoon of white dwarf would weigh about 5 tonnes.',
       'No white dwarf can be heavier than 1.4 Suns, the <b>Chandrasekhar limit</b>. One pushed toward it by a companion star explodes as a <b>Type Ia supernova</b>, a different event from the supernovae further up this scale.',
     ],
-    examples: [{ name: 'the Sun', star: 'sun', u: 0.9 }, { name: 'Sirius A', star: 'sirius', u: 0.9 }],
+    examples: [{ name: 'the Sun', star: 'sun', u: 0.9 }, { name: 'Sirius B', star: 'siriusb', u: 0.55 }],
   },
   {
     id: 'edge', lo: 8, hi: 10, color: '#ff8a5a',
@@ -94,7 +94,7 @@ export const FATES = [
       'Most of the oxygen you breathe was made inside stars like this and thrown out by these explosions.',
       'A teaspoon of neutron star would weigh billions of tonnes. The Crab Pulsar spins 30 times a second.',
     ],
-    examples: [{ name: 'Betelgeuse', star: 'betelgeuse', u: 0.9 }],
+    examples: [{ name: 'Betelgeuse', star: 'betelgeuse', u: 0.9 }, { name: 'the Crab Pulsar', star: 'crab', u: 0.76 }],
   },
   {
     id: 'bh', lo: 25, hi: 120, color: '#8db4ff',
@@ -132,7 +132,7 @@ export const FATES = [
       'In 2009 a red supergiant in the galaxy NGC 6946 faded from view with no supernova. It is the best candidate for a star seen collapsing directly.',
       'The first gravitational waves detected, in 2015, came from two black holes of about 36 and 29 Suns merging.',
     ],
-    examples: [],
+    examples: [{ name: 'Eta Carinae', star: 'eta', u: 0.5 }],
   },
 ];
 

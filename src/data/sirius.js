@@ -70,7 +70,7 @@ const swap = (text) => text
   .replaceAll('\u0000', 'today’s Sun');
 const adapt = (set) => Object.fromEntries(Object.entries(set).map(([k, v]) => [k, { ...v, text: swap(v.text) }]));
 
-const SETS = {
+export const SETS = {
   ms: {
     b: {
       name: 'Convective core', fuel: 'H', transport: 'Convection',
@@ -101,6 +101,10 @@ const SETS = {
 
 export default makeStar({
   id: 'sirius',
+  group: 'In their prime',
+  kind: 'White main-sequence star, 2 Suns',
+  why: 'The Sun inside out: convective core, calm envelope.',
+  origin: 'Formed about 240 million years ago as the smaller star of a pair. Its companion, Sirius B, has already lived and died. Sirius A is about a quarter of the way through its own main sequence.',
   name: 'Sirius A',
   short: 'Sirius',
   spectral: 'A1V',

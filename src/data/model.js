@@ -35,6 +35,10 @@ export const rad = (text, comp = PRIMORDIAL) => ({
   name: 'Radiative zone', transport: 'Radiation', comp: () => comp, text,
 });
 
+/** Copy a set of layers, swapping one name for another in its text. */
+export const reword = (set, from, to) =>
+  Object.fromEntries(Object.entries(set).map(([k, v]) => [k, { ...v, text: v.text.replaceAll(from, to) }]));
+
 const lerp = (a, b, t) => a + (b - a) * t;
 const llerp = (a, b, t) => Math.exp(lerp(Math.log(Math.max(a, 1e-7)), Math.log(Math.max(b, 1e-7)), t));
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -53,7 +57,9 @@ function resolveLayers(k) {
 
 /**
  * def: { id, name, short, spectral, tagline, isSun, keyframes, phases, sets,
- *        groups, nowU, milestones, notToScale, shedU, supernova }
+ *        groups, nowU, milestones, notToScale, shedU, shedEndU, supernova,
+ *        pulseU, lobesU, beamsU (each [from, to] on the slider), holeU,
+ *        group, kind, why, origin (for the star picker) }
  * Each keyframe: { u, age (billion years), phase, L, R, Teff, M (solar units),
  *                  Tc (K), Xc, layers }
  * Each layer entry: [display outer radius (0..1 of the star),
@@ -62,6 +68,13 @@ function resolveLayers(k) {
  *                    fusion intensity 0..1]
  * "u" is the position on the timeline slider, which is not linear in time.
  */
+/** 0 outside [a, b], 1 inside, with soft edges. */
+function span(u, range, soft = 0.025) {
+  if (!range) return 0;
+  const [a, b] = range;
+  return clamp01((u - a) / soft) * clamp01((b - u) / soft);
+}
+
 export function makeStar(def) {
   const K = def.keyframes;
   const resolved = K.map(resolveLayers);
@@ -95,8 +108,16 @@ export function makeStar(def) {
       // 0..1 once the star starts throwing off its outer layers.
       shed: def.shedU == null ? 0 : clamp01((u - def.shedU) / (1 - def.shedU)),
       // Radius of the star at the moment it starts shedding, and whether it explodes.
+      // 1 until the cast-off gas has dispersed (shedEndU), then fading to 0.
+      shedFade: def.shedEndU == null ? 1 : clamp01((def.shedEndU + 0.06 - u) / 0.06),
       shedR,
-      supernova: !!def.supernova,
+      // Strength of the explosion, 0 for none. Some collapses barely flash.
+      supernova: def.supernova === true ? 1 : def.supernova || 0,
+      // Optional effects, each 0..1 over a stretch of the timeline.
+      pulse: span(u, def.pulseU),
+      lobes: span(u, def.lobesU),
+      beams: span(u, def.beamsU),
+      hole: def.holeU != null && u >= def.holeU,
       layers: [],
     };
 
@@ -131,9 +152,12 @@ export function makeStar(def) {
 
   const star = { ...def, stateAt, fuels };
   star.today = stateAt(def.nowU);
+  // A black hole has no place on the HR diagram, so the path stops where the star does.
+  let lastPoint = null;
   star.track = Array.from({ length: 401 }, (_, i) => {
     const s = stateAt(i / 400);
-    return [s.Teff, s.L];
+    if (!s.hole && !(def.holeU != null && i / 400 > (def.shedU ?? 1))) lastPoint = [s.Teff, s.L];
+    return lastPoint;
   });
   return star;
 }

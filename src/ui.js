@@ -104,18 +104,41 @@ function hrFrame(stars) {
     <circle id="hrDot" r="4.5" class="now"/>`;
 }
 
-export function createUI({ stars, onStar, onScrub, onCut, onSelect, onPlay }) {
+export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPlay }) {
   const scrub = $('scrub'), cut = $('cut'), play = $('play');
   let listKey = '', detailKey = '';
 
-  $('starNav').innerHTML = stars.map((st) => `
-    <button type="button" data-star="${st.id}">
-      <i class="chip" style="background:${blackbodyCss(st.today.Teff)}"></i>${st.name.replace(/^The /, '')}<small>${st.spectral}</small>
-    </button>`).join('');
-  $('starNav').addEventListener('click', (e) => {
+  // The star picker: one button showing the current star, and a menu grouped by stage of life.
+  const chip = (st) => `<i class="chip" style="background:${st.today.hole ? '#000' : blackbodyCss(st.today.Teff)}"></i>`;
+  const nav = $('starNav'), menu = $('starMenu');
+  nav.innerHTML = `
+    <button type="button" id="starPrev" aria-label="Previous star">‹</button>
+    <button type="button" id="starBtn" aria-expanded="false" aria-controls="starMenu"><span id="starBtnName"></span><b>All ${stars.length} stars</b></button>
+    <button type="button" id="starNext" aria-label="Next star">›</button>`;
+  menu.innerHTML = groups.map((g) => `
+    <section><h4>${g}</h4>${stars.filter((st) => st.group === g).map((st) => `
+      <button type="button" data-star="${st.id}">
+        <strong>${chip(st)}${st.name}</strong>
+        <span>${st.kind}</span>
+        <em>${st.why}</em>
+      </button>`).join('')}
+    </section>`).join('');
+  const order = groups.flatMap((g) => stars.filter((st) => st.group === g));
+  let current = stars[0];
+  const openMenu = (open) => {
+    menu.hidden = !open;
+    $('starBtn').setAttribute('aria-expanded', String(open));
+  };
+  $('starBtn').addEventListener('click', () => openMenu(menu.hidden));
+  const step = (d) => onStar(order[(order.indexOf(current) + d + order.length) % order.length].id);
+  $('starPrev').addEventListener('click', () => step(-1));
+  $('starNext').addEventListener('click', () => step(1));
+  menu.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-star]');
-    if (b) onStar(b.dataset.star);
+    if (b) { openMenu(false); onStar(b.dataset.star); }
   });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') openMenu(false); });
+  addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !nav.contains(e.target)) openMenu(false); });
 
   $('hr').innerHTML = hrFrame(stars);
   const pickStar = (e) => {
@@ -149,7 +172,10 @@ export function createUI({ stars, onStar, onScrub, onCut, onSelect, onPlay }) {
       `<div class="seg" style="flex:${b - a} 0 0"><span>${label}</span></div>`).join('')
       + `<i class="nowTick" style="left:${st.nowU * 100}%"></i>`;
     $('legend').innerHTML = st.fuels.map((f) => `<span>${dot(f)}${FUELS[f].label}</span>`).join('');
-    for (const b of $('starNav').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.star === st.id);
+    current = st;
+    $('origin').textContent = st.origin;
+    $('starBtnName').innerHTML = `${chip(st)}${st.name}`;
+    for (const b of menu.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.star === st.id);
     for (const g of $('hr').querySelectorAll('g.star')) g.classList.toggle('current', g.dataset.star === st.id);
     $('hrFuture').setAttribute('d', pathOf(st.track));
   }
@@ -174,20 +200,24 @@ export function createUI({ stars, onStar, onScrub, onCut, onSelect, onPlay }) {
     $('vAge').textContent = fmtAge(s.age);
     $('vL').textContent = fmtTimes(s.L);
     $('vR').textContent = fmtTimes(s.R);
-    $('vT').innerHTML = `<i class="chip" style="background:${blackbodyCss(s.Teff)}"></i>${fmtTemp(s.Teff)}`;
-    $('vTc').textContent = fmtTemp(s.Tc);
+    // A black hole has no surface, no measurable inside and gives off no light of its own.
+    $('vT').innerHTML = s.hole ? 'no surface' : `<i class="chip" style="background:${blackbodyCss(s.Teff)}"></i>${fmtTemp(s.Teff)}`;
+    $('vTc').textContent = s.hole ? 'unknown' : fmtTemp(s.Tc);
+    if (s.hole) $('vL').textContent = 'none of its own';
     $('vM').textContent = fmtTimes(s.M);
     $('countdown').innerHTML = countdown(st, s);
     $('scaleNote').hidden = !s.notToScale;
 
     // HR diagram: the path so far, and where the star is now.
     const n = Math.floor(s.u * (st.track.length - 1));
-    $('hrPast').setAttribute('d', pathOf(st.track.slice(0, n + 1).concat([[s.Teff, s.L]])));
+    $('hrPast').setAttribute('d', pathOf(st.track.slice(0, n + 1).concat(st.holeU != null && s.u > st.shedU ? [] : [[s.Teff, s.L]])));
     for (const id of ['hrDot', 'hrRing']) {
       $(id).setAttribute('cx', hx(s.Teff));
       $(id).setAttribute('cy', hy(s.L));
     }
     $('hrDot').style.fill = blackbodyCss(s.Teff);
+    const gone = s.hole || (st.holeU != null && s.u > st.shedU);
+    $('hrDot').style.display = $('hrRing').style.display = gone ? 'none' : '';
 
     // Layer list, outermost first, the order you would dissect it in.
     const layers = [...s.layers].reverse();
@@ -204,9 +234,9 @@ export function createUI({ stars, onStar, onScrub, onCut, onSelect, onPlay }) {
     const top = s.layers[s.layers.length - 1];
     for (const l of layers) {
       const outer = l === top ? blackbodyCss(l.tOut) : rampCss(l.tOut);
-      document.querySelector(`[data-sw="${l.slot}"]`).style.background =
+      document.querySelector(`[data-sw="${l.slot}"]`).style.background = s.hole ? '#000' :
         `linear-gradient(90deg, ${rampCss(l.tIn)}, ${rampCss(Math.sqrt(l.tIn * l.tOut))}, ${outer})`;
-      document.querySelector(`[data-tm="${l.slot}"]`).textContent = fmtTemp(l === top ? l.tOut : l.tIn);
+      document.querySelector(`[data-tm="${l.slot}"]`).textContent = s.hole ? '' : fmtTemp(l === top ? l.tOut : l.tIn);
     }
 
     // Detail for the selected layer.
@@ -237,7 +267,7 @@ export function createUI({ stars, onStar, onScrub, onCut, onSelect, onPlay }) {
     }
     $('hint').hidden = !!L;
     if (L) {
-      $('dT').textContent = `${fmtTemp(L.tIn)} inside, ${fmtTemp(L.tOut)} at its outer edge`;
+      $('dT').textContent = s.hole ? 'cannot be measured' : `${fmtTemp(L.tIn)} inside, ${fmtTemp(L.tOut)} at its outer edge`;
       $('dR').textContent = L.rIn < 1e-7
         ? `the centre out to ${fmtRadius(L.rOut)}`
         : `${fmtRadius(L.rIn)} to ${fmtRadius(L.rOut)}`;

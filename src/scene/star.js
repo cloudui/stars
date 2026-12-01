@@ -51,7 +51,7 @@ void main(){
 
 const FRAG = /* glsl */ `
 varying vec3 vPos; varying vec3 vN; varying vec3 vView;
-uniform float uTime, uHalf, uIsSphere, uInner, uScale, uLogTin, uLogTout, uBurn, uMode, uSurface, uDim, uSel;
+uniform float uTime, uHalf, uIsSphere, uInner, uScale, uLogTin, uLogTout, uBurn, uMode, uSurface, uDim, uSel, uVoid;
 uniform vec3 uBurnColor, uStarColor, uAccent;
 uniform vec3 uRampC[9]; uniform float uRampT[9];
 ${NOISE_GLSL}
@@ -101,6 +101,8 @@ void main(){
   col *= 1. - .5*edge;
   col *= mix(1., .42, uDim);
   col += uAccent*uSel*(edge*1.1 + (sphere ? .10*(1.-mu) : .03));
+  // A black hole: nothing but a thin ring of bent light at its edge.
+  if(uVoid > .5) col = vec3(1.,.74,.4)*pow(clamp(1.-mu,0.,1.), 5.)*1.8;
   gl_FragColor = vec4(col,1.);
 }`;
 
@@ -191,6 +193,7 @@ export class Star {
       uRampT: { value: rampT },
       uStarColor: { value: new THREE.Color(1, 1, 1) },
       uAccent: { value: lin('#ffe9b0') },
+      uVoid: { value: 0 },
     };
 
     const sphereGeo = new THREE.SphereGeometry(1, 96, 64);
@@ -329,24 +332,111 @@ export class Star {
     this.debris.visible = false;
     this.debris.frustumCulled = false;
     scene.add(this.debris);
+
+    // Twin lobes of gas thrown off in an eruption, as around Eta Carinae.
+    this.lobeU = { uTime: this.shared.uTime, uOpacity: { value: 0 } };
+    const lobeMat = new THREE.ShaderMaterial({
+      uniforms: this.lobeU, transparent: true, depthWrite: false,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: VERT,
+      fragmentShader: /* glsl */ `
+        varying vec3 vPos; varying vec3 vN; varying vec3 vView;
+        uniform float uTime, uOpacity;
+        ${NOISE_GLSL}
+        void main(){
+          float mu = min(1., abs(dot(normalize(vN), normalize(vView))));
+          float n = fbm(vPos*4. + uTime*.015);
+          vec3 col = mix(vec3(1.,.5,.22), vec3(.9,.72,.55), smoothstep(.35,.7,n));
+          gl_FragColor = vec4(col*(pow(1.-mu, 2.2)*.6 + .035)*(.45+n)*uOpacity, 1.);
+        }`,
+    });
+    this.lobes = new THREE.Group();
+    this.lobes.rotation.set(0.5, 0, 0.75);
+    for (const side of [-1, 1]) {
+      const m = new THREE.Mesh(shellGeo, lobeMat);
+      m.position.y = side * 1.3;
+      this.lobes.add(m);
+    }
+    this.lobes.visible = false;
+    scene.add(this.lobes);
+
+    // A pulsar's twin beams. The magnetic axis is tipped over from the spin axis, so they sweep.
+    const beamMat = new THREE.ShaderMaterial({
+      uniforms: { uOpacity: { value: 0 } }, transparent: true, depthWrite: false,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: VERT,
+      fragmentShader: /* glsl */ `
+        varying vec3 vPos; varying vec3 vN; varying vec3 vView;
+        uniform float uOpacity;
+        void main(){
+          float mu = min(1., abs(dot(normalize(vN), normalize(vView))));
+          float along = clamp(.5 - vPos.y, 0., 1.); // 0 at the star, 1 at the far end
+          gl_FragColor = vec4(vec3(.6,.8,1.)*pow(1.-along, 1.6)*(.25+.75*mu)*uOpacity, 1.);
+        }`,
+    });
+    this.beamU = beamMat.uniforms;
+    this.beams = new THREE.Group();
+    this.beams.rotation.z = 0.35; // spin axis, tilted to our view
+    this.beamSpin = new THREE.Group();
+    this.beams.add(this.beamSpin);
+    // A cone with its point at the origin, opening along -y.
+    const cone = new THREE.ConeGeometry(0.16, 1, 40, 1, true);
+    cone.translate(0, -0.5, 0);
+    for (const side of [0, Math.PI]) {
+      const m = new THREE.Mesh(cone, beamMat);
+      m.rotation.z = 0.9 + side; // magnetic axis
+      this.beamSpin.add(m);
+    }
+    this.beams.visible = false;
+    scene.add(this.beams);
+
+    // Gas spiralling into a black hole.
+    this.discU = { uTime: this.shared.uTime, uOpacity: { value: 0 } };
+    this.disc = new THREE.Mesh(
+      new THREE.RingGeometry(1.5, 3.6, 128, 1),
+      new THREE.ShaderMaterial({
+        uniforms: this.discU, transparent: true, depthWrite: false,
+        blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+        vertexShader: VERT,
+        fragmentShader: /* glsl */ `
+          varying vec3 vPos; varying vec3 vN; varying vec3 vView;
+          uniform float uTime, uOpacity;
+          ${NOISE_GLSL}
+          void main(){
+            float r = length(vPos.xy), f = clamp((r-1.5)/2.1, 0., 1.);
+            float a = atan(vPos.y, vPos.x) + uTime*(.9 - .55*f);
+            float n = fbm(vec3(cos(a)*2.5, sin(a)*2.5, r*5.));
+            vec3 col = mix(vec3(1.,.9,.7), vec3(1.,.36,.1), f);
+            float edge = smoothstep(0.,.08,f)*pow(1.-f, 1.5);
+            gl_FragColor = vec4(col*edge*(.35+1.3*n)*uOpacity, 1.);
+          }`,
+      }),
+    );
+    this.disc.rotation.set(-1.25, 0.25, 0);
+    this.disc.visible = false;
+    this.disc.renderOrder = 11;
+    scene.add(this.disc);
   }
 
   /** Visual radius of the star in scene units. Compressed so a 256x giant still fits on screen. */
   static visualRadius(R) {
-    return Math.max(0.22, 1 + 0.3 * Math.log10(R));
+    return Math.max(0.32, 1 + 0.3 * Math.log10(R));
   }
 
   update(state, cutDeg, time, selected, still, pixelRatio = 1) {
     this.state = state;
     this.shared.uTime.value = still ? 0 : time;
-    const S = Star.visualRadius(state.R);
+    // A Cepheid swells and shrinks, and is brightest as it expands.
+    const beat = still ? 0 : state.pulse * Math.sin(time * 2.4);
+    const S = Star.visualRadius(state.R) * (1 + 0.05 * beat);
+    if (state.hole) cutDeg = 0; // there is nothing to cut open
     this.scale = S;
     this.group.scale.setScalar(S);
 
     // Surface colour: the hue of a black body at this temperature, with its
     // brightness set by surfaceGain so that stars compare correctly.
     const [r, g, b] = blackbody(state.Teff);
-    const gain = surfaceGain(state.Teff);
+    const gain = surfaceGain(state.Teff) * (1 + 0.3 * (still ? 0 : state.pulse * Math.sin(time * 2.4 + 1.3)));
     const c = tmpColor.setRGB(r, g, b, THREE.SRGBColorSpace);
     const sat = [c.r ** 2.5, c.g ** 2.5, c.b ** 2.5];
     const peak = Math.max(...sat);
@@ -354,16 +444,41 @@ export class Star {
     const white = Math.max(0, gain - 1) * 0.3; // the hottest surfaces wash out toward white
     this.shared.uStarColor.value.setRGB(...sat.map((x) => (x / peak) * level + white));
     this.glow.material.color.setRGB(r, g, b, THREE.SRGBColorSpace);
-    this.glow.material.opacity = Math.min(0.8, 0.38 * gain);
+    this.glow.material.opacity = state.hole ? 0 : Math.min(0.8, 0.38 * gain);
     this.glow.scale.setScalar(S * (4.6 + 0.6 * gain));
 
     this.updateSupernova(state, pixelRatio);
 
-    const neb = state.supernova ? 0 : Math.min(1, state.shed * 3);
+    this.shared.uVoid.value = state.hole ? 1 : 0;
+    // Draw the hole over the glowing debris in front of it, so it stays black.
+    for (const slot of SLOTS) {
+      const sp = this.meshes[slot].sphere;
+      sp.renderOrder = state.hole ? 10 : 0;
+      sp.material.depthTest = !state.hole;
+      sp.material.transparent = state.hole; // joins the glowing layers' draw queue, after them
+    }
+    this.disc.visible = state.hole;
+    if (state.hole) {
+      this.disc.scale.setScalar(S);
+      this.discU.uOpacity.value = 1 - 0.5 * state.shed;
+    }
+    this.lobes.visible = state.lobes > 0;
+    if (state.lobes > 0) {
+      this.lobes.scale.setScalar(S * 0.7);
+      this.lobeU.uOpacity.value = state.lobes;
+    }
+    this.beams.visible = state.beams > 0;
+    if (state.beams > 0) {
+      this.beams.scale.setScalar(3.2);
+      this.beamSpin.rotation.y = still ? 0.6 : time * 5;
+      this.beamU.uOpacity.value = state.beams * 0.9;
+    }
+
+    const neb = state.supernova || state.shedFade <= 0 ? 0 : Math.min(1, state.shed * 3);
     this.nebula.visible = neb > 0;
     if (neb > 0) {
       this.nebula.scale.setScalar(1.3 + state.shed * 1.5);
-      this.nebulaU.uOpacity.value = neb * (1 - 0.45 * Math.max(0, (state.shed - 0.5) / 0.5));
+      this.nebulaU.uOpacity.value = neb * (1 - 0.45 * Math.max(0, (state.shed - 0.5) / 0.5)) * state.shedFade;
     }
 
     const layers = state.layers;
@@ -413,18 +528,19 @@ export class Star {
 
   updateSupernova(state, pixelRatio) {
     const x = state.shed;
-    const on = state.supernova && x > 0;
+    const power = state.supernova;
+    const on = power > 0 && x > 0;
     this.flare.visible = this.debris.visible = on;
     for (const sh of this.shells) sh.mesh.visible = on;
     this.flash = 0;
     if (!on) return;
 
     // A fast rise, then a slow fade.
-    const flash = x < 0.03 ? x / 0.03 : Math.exp(-(x - 0.03) * 14);
+    const flash = (x < 0.03 ? x / 0.03 : Math.exp(-(x - 0.03) * 14)) * power;
     this.flash = flash;
     const base = Star.visualRadius(state.shedR);
     const reach = base * (0.9 + 1.15 * Math.pow(x, 0.6));
-    const fade = 1 - 0.7 * x;
+    const fade = Math.pow(1 - 0.8 * x, 2.2) * power * state.shedFade;
 
     this.flare.scale.setScalar(base * (3 + 11 * flash));
     this.flare.material.opacity = Math.min(1, flash * 1.1);
@@ -433,8 +549,8 @@ export class Star {
       sh.mesh.scale.setScalar(reach * sh.size);
       sh.u.uAge.value = x;
       sh.u.uOpacity.value = sh.shock
-        ? (0.45 + 1.5 * flash) * (1 - 0.7 * x)
-        : Math.min(1, x * 12) * (0.75 + 0.8 * flash) * fade;
+        ? (0.45 + 1.5 * flash) * fade
+        : Math.min(1, x * 12) * (0.6 + 0.9 * flash) * fade;
     }
     this.debris.scale.setScalar(reach * 0.97);
     this.debrisU.uAge.value = x;

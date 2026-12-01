@@ -196,6 +196,10 @@ LAYER_SETS.flash = {
 
 export default makeStar({
   id: 'sun',
+  group: 'In their prime',
+  kind: 'Yellow dwarf, 1 Sun',
+  why: 'Fusion in a calm core, convection in the outer third.',
+  origin: 'Formed 4.57 billion years ago from a collapsing cloud of gas and dust, along with the planets. It has used about half the hydrogen in its core and has changed very little since.',
   name: 'The Sun',
   short: 'the Sun',
   spectral: 'G2V',

@@ -4,12 +4,18 @@ A full-screen 3D explorer for the insides and life stories of stars.
 
 **Live:** https://cloudui.github.io/stars/
 
-Four stars so far, chosen because they are built differently:
+Eight stars, chosen so that every stage of life and every ending has one:
 
 - **The Sun** – fusion in a radiative core, convection in the outer third
 - **Proxima Centauri** – a red dwarf that is convective all the way through and never becomes a giant
 - **Sirius A** – the reverse of the Sun: a convective core under a radiative envelope
+- **Delta Cephei** – a yellow supergiant that swells and shrinks every 5.4 days, the original Cepheid variable
 - **Betelgeuse** – a red supergiant that ends with an onion of burning shells around an iron core, then a supernova
+- **Eta Carinae** – too massive to turn red: a luminous blue variable, then a Wolf–Rayet star, then a black hole
+- **Sirius B** – a white dwarf, the mass of the Sun in the size of Earth, slowly crystallising
+- **The Crab Pulsar** – a neutron star born in the supernova of 1054
+
+Every timeline starts at the star's birth, so the remnants can be scrubbed back through the lives that made them.
 
 - **Rotate and cut it open.** Drag to spin the star, use *Cut open* to slice a wedge out of it, and click any layer (on the star or in the panel) to see its temperature, size, how energy moves through it and what it is made of. Hover a cut face to read the temperature at that depth.
 - **Scrub through its life.** The timeline runs from each star's birth to its remnant. Fusion zones glow in a colour per fuel, so you can watch burning move from the core into shells. The left side counts down to the star's next milestones.
@@ -40,7 +46,7 @@ Two things are deliberately not to scale: the star's on-screen size grows with t
 ## Layout
 
 - `src/data/model.js` – the shared star format and interpolation
-- `src/data/sun.js`, `proxima.js`, `sirius.js`, `betelgeuse.js` – one file per star: keyframes, phases, what each layer is in each phase
+- `src/data/<star>.js` – one file per star: keyframes, phases, what each layer is in each phase
 - `src/scene/star.js` – the cutaway star, shaders and picking
 - `src/scene/background.js` – the sky
 - `src/ui.js`, `src/style.css` – panels and timeline
@@ -49,6 +55,6 @@ Two things are deliberately not to scale: the star's on-screen size grows with t
 
 ## Ideas for later
 
-- More stars (a white dwarf such as Sirius B, a Sun-like giant such as Arcturus, a Wolf–Rayet star)
+- A star before the main sequence (a T Tauri star)
 - A sky or galaxy view to pick well-known stars from, with constellations and each star's place on the HR diagram
 - Nebulae and other objects

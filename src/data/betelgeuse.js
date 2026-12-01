@@ -44,24 +44,24 @@ const envelope = {
   },
   photo: photo('A cool, ragged red surface with no sharp edge. Gas and dust stream away from it in a heavy wind.', DREDGED),
 };
-const heShell = {
+export const heShell = {
   name: 'Helium-burning shell', fuel: 'He', transport: 'Radiation', comp: () => HE_CORE,
   text: 'Helium keeps fusing into carbon and oxygen in a shell around the heavier layers below.',
 };
-const hShell = {
+export const hShell = {
   name: 'Hydrogen-burning shell', fuel: 'H', transport: 'Radiation', comp: () => [['Hydrogen', 0.35], ['Helium', 0.63], ['Heavier elements', 0.02]],
   text: 'Hydrogen still fuses into helium at the base of the envelope.',
 };
-const cShell = {
+export const cShell = {
   name: 'Carbon-burning shell', fuel: 'C', transport: 'Convection', comp: () => [['Oxygen', 0.6], ['Neon', 0.25], ['Carbon', 0.1], ['Magnesium', 0.05]],
   text: 'Carbon nuclei fuse into neon, sodium and magnesium. From here inward almost all the energy escapes as neutrinos rather than light, which is why each stage burns out faster than the last.',
 };
-const oShell = {
+export const oShell = {
   name: 'Neon and oxygen-burning shell', fuel: 'O', transport: 'Convection', comp: () => [['Oxygen', 0.55], ['Silicon', 0.25], ['Sulfur', 0.1], ['Neon', 0.1]],
   text: 'Neon breaks apart and oxygen fuses into silicon and sulfur at around 2 billion K.',
 };
 
-const onion = {
+export const onion = {
   a: {
     name: 'Iron core', transport: 'Conduction', comp: () => [['Iron', 0.85], ['Nickel', 0.1], ['Others', 0.05]],
     text: 'The end of the line. Fusing iron takes energy instead of releasing it, so nothing can hold this core up once it grows past about 1.4 solar masses. It is about the size of Earth and it collapses in under a second.',
@@ -79,6 +79,10 @@ const onion = {
 
 export default makeStar({
   id: 'betelgeuse',
+  group: 'Late in life',
+  kind: 'Red supergiant, born with about 19 Suns',
+  why: 'Builds an onion of burning shells, then explodes.',
+  origin: 'Born about 9 million years ago as a hot blue star of nearly 20 Suns. It used up its core hydrogen in 8 million years and swelled into a red supergiant less than a million years ago.',
   name: 'Betelgeuse',
   short: 'Betelgeuse',
   spectral: 'M1–2 Ia',

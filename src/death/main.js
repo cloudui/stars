@@ -41,7 +41,7 @@ let playing = !still;
 
 const Y0 = 306, Y1 = 22; // bottom and top of the scale, in viewBox units
 const my = (m) => Y0 + (Y1 - Y0) * sliderOf(m);
-const KNOWN = [['Proxima', 0.12], ['The Sun', 1], ['Sirius A', 2.06], ['Betelgeuse', 18], ['Eta Carinae', 100]];
+const KNOWN = [['Proxima', 0.12], ['The Sun', 1], ['Sirius A', 2.06], ['Delta Cephei', 4.8], ['Betelgeuse', 18], ['Eta Carinae', 100]];
 const EDGES = [[0.08, '0.08 Suns'], [0.5, '0.5'], [25, 'about 25']];
 
 $('map').innerHTML = `

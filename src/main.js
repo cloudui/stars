@@ -10,7 +10,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 import { probe } from './data/model.js';
-import { STARS } from './data/index.js';
+import { STARS, GROUPS } from './data/index.js';
 import { createBackground } from './scene/background.js';
 import { Star } from './scene/star.js';
 import { createUI, fmtTemp, fmtRadius } from './ui.js';
@@ -68,6 +68,7 @@ let state = star.stateAt(u);
 
 const ui = createUI({
   stars: STARS,
+  groups: GROUPS,
   onStar(id) { setStar(id); },
   onScrub(v) { setU(v ?? star.nowU); },
   onCut(v) { cutDeg = v; },

@@ -30,15 +30,18 @@ The direction the owner has described, still being worked out:
 
 ## What exists
 
-- `index.html`, an object page: a 3D star you can rotate, cut open and click through layer by layer, with a timeline from birth to remnant, per-fuel fusion colours, countdowns to milestones, an HR diagram and true-scale planet orbits. Four stars, each chosen because it is built differently: the Sun, Proxima Centauri (fully convective), Sirius A (convective core, radiative envelope) and Betelgeuse (onion shells, supernova, neutron star). Accepts `?star=<id>&u=<0..1>` so other pages can link to a moment in a star's life.
+- `index.html`, an object page: a 3D star you can rotate, cut open and click through layer by layer, with a timeline from birth to remnant, per-fuel fusion colours, countdowns to milestones, an HR diagram and true-scale planet orbits. Accepts `?star=<id>&u=<0..1>` so other pages can link to a moment in a star's life. Eight stars, chosen so that every stage of life and every ending has one, picked from a menu grouped by stage:
+  - In their prime: the Sun, Proxima Centauri (fully convective), Sirius A (convective core, radiative envelope)
+  - Late in life: Delta Cephei (a pulsating Cepheid), Betelgeuse (red supergiant, onion shells, supernova), Eta Carinae (luminous blue variable, Wolf–Rayet star, black hole)
+  - Remnants: Sirius B (white dwarf that crystallises), the Crab Pulsar (neutron star with a layered interior and beams)
+  Every star's timeline starts at its birth, so one that is a remnant today can be scrubbed back through the life that made it. Each also has a short "how it got here" note under its name.
 - `birth.html`, an event page: how stars are born. Five acts (cold cloud, collapse and fragmentation, protostar, disc and jets, first light) with a slider for the mass of the clump, which decides what forms: brown dwarf, red dwarf, Sun-like, intermediate or massive star. Shows the class it becomes, how common that is, the time to ignition and its Hayashi/Henyey path on an HR diagram. Accepts `?m=<mass>`.
 - `death.html`, an event page: how stars die. One slider for the mass a star is born with, five endings (helium white dwarf, planetary nebula and white dwarf, the 8 to 10 borderline, supernova and neutron star, black hole), each animated in three acts, with a mass scale showing the classification and the remnant mass against the Chandrasekhar and neutron-star limits. Accepts `?m=<mass>`. Each ending links to the star that goes through it, and each star links here.
 
 ## Ideas the owner has raised
 
-- A very massive star on the object page (Eta Carinae or a Wolf–Rayet star), so its blue supergiant, luminous blue variable and Wolf–Rayet stages can be scrubbed through
 - More event pages as they come up (Type Ia supernovae with binaries, for one)
-- Stars that each teach something new: a pulsating Cepheid, Sirius B (white dwarf), the Crab pulsar, Rigel, Vega
+- More stars only where they teach something new: a T Tauri star (before the main sequence), Rigel, Vega
 - Star clusters on the HR diagram, where the main-sequence turnoff gives the cluster's age
 - Binaries and mass transfer (leads to Type Ia supernovae)
 - Neutron stars, black holes, nebulae and gas clouds
@@ -50,7 +53,7 @@ Add a new star only if it shows something the existing ones do not.
 
 ## Tech
 
-- Vite 5, vanilla JS (ES modules), three.js, no framework. Node 18.
+- Vite 5, vanilla JS (ES modules), three.js, no framework. Node 18 or newer (`.nvmrc`); the machine's default `node` may be older, so check `node -v` if the build fails with a syntax error.
 - `npm run dev` to work, `npm run build` to check. Pages are listed in `vite.config.js`; add new ones there.
 - Fonts: Fraunces (display, serif) and Instrument Sans (text), from `@fontsource-variable`.
 - Palette and tokens are CSS variables at the top of `src/style.css`: void `#03040a`, bone `#efe8d8`, gold `#ffc65c` as the single accent.
@@ -59,7 +62,7 @@ Add a new star only if it shows something the existing ones do not.
 ### Layout
 
 - `src/data/model.js`: the star format. A star is a list of keyframes along a non-linear timeline slider `u` (0 to 1), interpolated in log space. Each keyframe gives age, phase, L, R, Teff, M, Tc and its layers.
-- `src/data/<star>.js`: one file per star, with sources cited at the top. `src/data/index.js` lists them.
+- `src/data/<star>.js`: one file per star, with sources cited at the top. `src/data/index.js` lists them and the picker's groups. A star can also switch on effects over a stretch of its timeline: `pulseU` (Cepheid pulsation), `lobesU` (eruption lobes), `beamsU` (pulsar beams), `holeU` (black hole from here on), `shedU`/`shedEndU` (nebula or supernova debris), `supernova` (strength, 0 to 1).
 - `src/scene/star.js`: the cutaway star, shaders, picking, nebula and supernova effects. `src/scene/background.js`: the sky, reused by every page.
 - `src/ui.js`, `src/main.js`: panels, timeline, HR diagram and the render loop for the star page.
 - `src/event.css`: styles shared by the event pages (stage canvas, mass scale, mass slider).
@@ -68,7 +71,7 @@ Add a new star only if it shows something the existing ones do not.
 
 ### Things to know before changing the star page
 
-- The star's on-screen size is `1 + 0.3 * log10(R)`; inner layers of giants are enlarged. Both are flagged on the page as not to scale.
+- The star's on-screen size is `1 + 0.3 * log10(R)`, with a floor so white dwarfs and neutron stars stay visible; inner layers of giants are enlarged. Both are flagged on the page as not to scale.
 - Surface brightness follows `surfaceGain(T)` in `star.js`, a compressed power law. Keep the ordering by temperature correct.
 - Interior colours are a pseudo-colour temperature ramp; surface colour is the black-body hue.
 - In shaders, clamp anything passed to `pow`. A single NaN pixel turns the whole frame black once bloom spreads it.
