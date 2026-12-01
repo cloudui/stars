@@ -189,7 +189,7 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
     }).join('');
   }
 
-  function render(st, s, selected) {
+  function render(st, s, selected, trueSize = false) {
     scrub.value = Math.round(s.u * 1000);
     $('ageBubble').textContent = fmtAge(s.age);
     $('ageBubble').style.left = `${s.u * 100}%`;
@@ -206,7 +206,17 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
     if (s.hole) $('vL').textContent = 'none of its own';
     $('vM').textContent = fmtTimes(s.M);
     $('countdown').innerHTML = countdown(st, s);
-    $('scaleNote').hidden = !s.notToScale;
+    $('scaleNote').hidden = !s.notToScale || trueSize;
+    $('trueNote').hidden = !trueSize;
+    if (trueSize) {
+      const inner = s.layers[0];
+      const share = inner.rOut / s.R;
+      $('trueNote').textContent = s.hole
+        ? 'True size: the black circle is the event horizon, the edge nothing escapes from.'
+        : s.layers.length > 1 && share < 0.02
+          ? `True size: the ${inner.info.name.toLowerCase()} is only ${fmtPct(share)} of the star’s width, too small to see here. Switch true size off to look inside.`
+          : 'True size: every layer is drawn at its real thickness.';
+    }
 
     // HR diagram: the path so far, and where the star is now.
     const n = Math.floor(s.u * (st.track.length - 1));

@@ -106,7 +106,7 @@ function render() {
     $('know').innerHTML = f.facts.map((t) => `<li>${t}</li>`).join('');
     $('track').innerHTML = f.acts.map((a, i) => `<div class="seg" style="flex:${ACT_ENDS[i] - (ACT_ENDS[i - 1] || 0)} 0 0"><span>${a.name}</span></div>`).join('');
     $('examples').innerHTML = f.examples.length
-      ? `Watch it happen from the inside: ${f.examples.map((x) => `<a href="./?star=${x.star}&u=${x.u}">${x.name}</a>`).join(' or ')}.`
+      ? `Watch it happen from the inside: ${f.examples.map((x) => `<a href="star.html?star=${x.star}&u=${x.u}">${x.name}</a>`).join(' or ')}.`
       : '';
     $('examples').insertAdjacentHTML('beforeend', ` <a id="birthLink" href="birth.html">How a star of this mass is born</a>.`);
     for (const el of document.querySelectorAll('#map [data-fate]')) el.classList.toggle('on', el.dataset.fate === f.id);

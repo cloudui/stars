@@ -9,10 +9,11 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-import { probe } from './data/model.js';
+import { probe, R_SUN_KM } from './data/model.js';
 import { STARS, GROUPS } from './data/index.js';
 import { createBackground } from './scene/background.js';
 import { Star } from './scene/star.js';
+import { createRefs } from './scene/refs.js';
 import { createUI, fmtTemp, fmtRadius } from './ui.js';
 import { fadeWhenMore } from './fade.js';
 
@@ -59,6 +60,8 @@ const orbits = PLANETS.map(([name, a]) => {
   return { a, line, label };
 });
 
+const refs = createRefs(scene, camera, document.getElementById('refLabels'));
+
 // App state.
 let star = STARS[0];
 let u = star.nowU;
@@ -66,6 +69,12 @@ let cutDeg = 100;
 let selected = null;
 let playing = false;
 let state = star.stateAt(u);
+// True-size mode: the star is drawn at its real radius, and the view zooms to
+// follow it. viewR is how many solar radii one scene unit stands for; it chases
+// the star's radius, so a change of size is seen before the view catches up.
+let trueSize = false;
+let viewR = state.R;
+let drawn = state, drawnFrom = null;
 
 const ui = createUI({
   stars: STARS,
@@ -85,7 +94,7 @@ function setU(v) {
   u = Math.min(1, Math.max(0, v));
   state = star.stateAt(u);
   if (selected && !state.layers.some((l) => l.slot === selected)) selected = null;
-  ui.render(star, state, selected);
+  ui.render(star, state, selected, trueSize);
 }
 function setStar(id) {
   const next = STARS.find((s) => s.id === id);
@@ -103,13 +112,39 @@ function linkOut() {
   document.getElementById('deathLink').href = `death.html?m=${star.keyframes[0].M}`;
   document.getElementById('birthLink').href = `birth.html?m=${star.keyframes[0].M}`;
 }
+function setTrueSize(on) {
+  trueSize = on;
+  // Start from the size the star is already drawn at, so switching does not jump.
+  viewR = state.R / Star.visualRadius(state.R);
+  const b = document.getElementById('sizeMode');
+  b.setAttribute('aria-pressed', String(on));
+  document.getElementById('scaleBar').hidden = !on;
+  ui.render(star, state, selected, trueSize);
+}
+document.getElementById('sizeMode').addEventListener('click', () => setTrueSize(!trueSize));
+
+// A length for the ruler: 1, 2 or 5 times a power of ten, no longer than maxKm.
+const AU_KM = 149597871;
+function niceLength(maxKm) {
+  const inAu = maxKm >= AU_KM;
+  const x = inAu ? maxKm / AU_KM : maxKm;
+  const pow = Math.pow(10, Math.floor(Math.log10(x)));
+  const n = [5, 2, 1].find((k) => k * pow <= x) * pow;
+  const num = Number(n.toPrecision(1)).toLocaleString('en-US', { maximumFractionDigits: 6 });
+  if (inAu) return [n * AU_KM, `${num} AU (Earth to the Sun is 1)`];
+  if (n >= 1e6) return [n, `${Number((n / 1e6).toPrecision(1))} million km`];
+  return [n, `${num} km`];
+}
+const scaleLine = document.querySelector('#scaleBar i'), scaleLen = document.getElementById('scaleLen');
+let scaleText = '';
+
 function select(slot) {
   selected = slot && slot !== selected ? slot : null;
   if (selected && cutDeg < 20) {
     cutDeg = 100;
     document.getElementById('cut').value = 100;
   }
-  ui.render(star, state, selected);
+  ui.render(star, state, selected, trueSize);
 }
 
 // Picking.
@@ -168,7 +203,27 @@ function frame() {
   }
   controls.update();
   background.update(time, renderer.getPixelRatio(), still);
-  body.update(state, cutDeg, time, selected, still, renderer.getPixelRatio());
+  if (trueSize) {
+    const k = still ? 1 : 1 - Math.exp(-dt * 3);
+    viewR = Math.exp(Math.log(viewR) + (Math.log(state.R) - Math.log(viewR)) * k);
+    if (drawnFrom !== state) {
+      // Layers at their real radii, not the enlarged ones used for display.
+      drawn = { ...state, layers: state.layers.map((l) => ({ ...l, dIn: l.rIn / state.R, dOut: l.rOut / state.R })) };
+      drawnFrom = state;
+    }
+    drawn.size = Math.min(4, Math.max(1e-4, state.R / viewR));
+  }
+  body.update(trueSize ? drawn : state, cutDeg, time, selected, still, renderer.getPixelRatio());
+
+  // Pixels per scene unit at the star, and so the length of the ruler.
+  const pxPerUnit = innerHeight / (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.length());
+  refs.update(trueSize, 1 / viewR, body.scale, pxPerUnit, star.isSun && Math.abs(Math.log10(state.R)) < 0.1);
+  if (trueSize) {
+    const kmPerPx = (viewR * R_SUN_KM) / pxPerUnit;
+    const [km, text] = niceLength(150 * kmPerPx);
+    scaleLine.style.width = `${km / kmPerPx}px`;
+    if (text !== scaleText) scaleLen.textContent = scaleText = text;
+  }
   bloom.strength = 0.35 + 0.7 * body.flash;
 
   const S = body.scale;
@@ -215,10 +270,10 @@ if (asked) {
 }
 ui.setStar(star);
 linkOut();
-ui.render(star, state, selected);
+ui.render(star, state, selected, trueSize);
 frame();
 
 // Handy for poking at the scene from the console.
-window.__stars = { setU, setStar, select, body, camera, renderer, get state() { return state; } };
+window.__stars = { setU, setStar, select, setTrueSize, body, camera, renderer, get state() { return state; } };
 
 fadeWhenMore(document.querySelector('.about'));

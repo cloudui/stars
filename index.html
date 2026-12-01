@@ -11,78 +11,47 @@
     <!-- Fonts are otherwise found only after the JS and CSS load, so text swaps late. -->
     <link rel="preload" href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <title>Stars: inside a star, through its life</title>
-    <meta name="description" content="Rotate a 3D star, cut it open layer by layer and scrub through its life from birth to remnant. The Sun, Proxima Centauri, Sirius A and Betelgeuse, with real numbers, fusion shells and an HR diagram." />
+    <title>Stars: the life of a star, from cloud to remnant</title>
+    <meta name="description" content="A map of every path a star can take, from cold cloud to white dwarf, neutron star or black hole. Pick a birth mass, follow its life, and open any stage as a real star you can cut open." />
     <link rel="canonical" href="https://cloudui.github.io/stars/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Stars" />
-    <meta property="og:title" content="Stars: inside a star, through its life" />
-    <meta property="og:description" content="Rotate a 3D star, cut it open layer by layer and scrub through its life from birth to remnant. The Sun, Proxima Centauri, Sirius A and Betelgeuse, with real numbers, fusion shells and an HR diagram." />
+    <meta property="og:title" content="Stars: the life of a star, from cloud to remnant" />
+    <meta property="og:description" content="A map of every path a star can take, from cold cloud to white dwarf, neutron star or black hole. Pick a birth mass, follow its life, and open any stage as a real star you can cut open." />
     <meta property="og:url" content="https://cloudui.github.io/stars/" />
     <meta property="og:image" content="https://cloudui.github.io/stars/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Betelgeuse cut open in its last days, showing onion-like shells of fusion around an iron core" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Links made before the star page moved to star.html still work. -->
+    <script>if (/[?&]star=/.test(location.search)) location.replace('star.html' + location.search);</script>
   </head>
-  <body>
-    <canvas id="sky" aria-label="3D cutaway of a star. Drag to rotate, click a layer to inspect it."></canvas>
-    <div id="orbitLabels" aria-hidden="true"></div>
-    <div id="tip" hidden></div>
+  <body class="home">
+    <canvas id="sky" aria-hidden="true"></canvas>
 
-    <nav class="stars" id="starNav" aria-label="Choose a star"></nav>
-    <div class="starMenu" id="starMenu" hidden></div>
+    <header class="homeHead">
+      <nav class="pages"><a href="./" aria-current="page">Life of a star</a><a href="star.html">Inside a star</a><a href="birth.html">Birth</a><a href="death.html">Death</a></nav>
+      <h1>The life of a star</h1>
+      <p class="lede">Every star starts as a cold cloud. The mass it is born with decides everything after that. Drag the mass, follow the path, and open any stage to explore a real star that is living it.</p>
+    </header>
 
-    <section class="ident">
-      <nav class="pages"><a href="./" aria-current="page">Inside a star</a><a href="birth.html">Birth</a><a href="death.html">Death</a></nav>
-      <div class="about">
-      <h1 id="starName"></h1>
-      <p class="tagline" id="tagline"></p>
-      <p class="origin" id="origin"></p>
-      <p class="phase" id="phase"></p>
-      <p class="blurb" id="blurb"></p>
-      <p class="seeAlso">A star of this mass: <a id="birthLink" href="birth.html">how it is born</a>, <a id="deathLink" href="death.html">how it ends</a></p>
-      <div class="countdown" id="countdown"></div>
-      <dl class="vitals">
-        <div><dt>Age</dt><dd id="vAge"></dd></div>
-        <div><dt>Surface</dt><dd id="vT"></dd></div>
-        <div><dt>Brightness</dt><dd id="vL"></dd></div>
-        <div><dt>Centre</dt><dd id="vTc"></dd></div>
-        <div><dt>Width</dt><dd id="vR"></dd></div>
-        <div><dt>Mass</dt><dd id="vM"></dd></div>
-      </dl>
-      <p class="unit" id="unit"></p>
-      </div>
-      <figure class="hr" id="hrPanel">
-        <button class="hrToggle" id="hrToggle" type="button" aria-expanded="false" aria-controls="hr"><span>HR diagram: where it sits among other stars</span><b>Show</b></button>
-        <svg id="hr" viewBox="0 0 300 236" role="img" aria-label="Hertzsprung–Russell diagram: surface temperature against brightness"></svg>
-        <figcaption>The line is this star’s path through life. Click a star to visit it.</figcaption>
-      </figure>
-    </section>
+    <main id="mapWrap">
+      <svg id="lifeMap" viewBox="0 0 1200 575" role="group" aria-label="Map of the paths a star can take through life, by the mass it is born with"></svg>
+    </main>
 
-    <aside class="panel" id="panel">
-      <h2 id="panelTitle"></h2>
-      <p class="hint" id="hint">Drag to rotate. Click a layer, on the star or in this list, to open it.</p>
-      <ol id="layerList"></ol>
-      <div class="legend" id="legend"></div>
-      <p class="note" id="scaleNote" hidden>The inner layers are drawn larger than life so you can see them. True sizes are listed for each layer.</p>
-      <div id="detail"></div>
-    </aside>
-
-    <footer class="dock">
-      <button id="play" type="button" aria-pressed="false">Play</button>
-      <div class="timeline">
-        <output id="ageBubble" for="scrub"></output>
-        <div class="track" id="track"></div>
-        <input id="scrub" type="range" min="0" max="1000" step="1" value="220" aria-label="Age of the star" />
-      </div>
-      <button id="today" type="button">Today</button>
-      <label class="cut">
-        <span>Cut open</span>
-        <input id="cut" type="range" min="0" max="180" step="1" value="100" />
-      </label>
+    <footer class="dock homeDock">
+      <section class="pick">
+        <label class="mass">
+          <span>Mass at birth <output id="massOut" for="mass"></output></span>
+          <input id="mass" type="range" min="0" max="1000" step="1" value="345" />
+        </label>
+        <p class="sum" id="sum"></p>
+        <p class="go"><a id="goBirth" href="birth.html">Its birth</a><a id="goDeath" href="death.html">Its ending</a></p>
+      </section>
+      <section class="stage" id="stageInfo" aria-live="polite"></section>
     </footer>
 
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/home/main.js"></script>
   </body>
 </html>

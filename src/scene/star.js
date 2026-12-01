@@ -428,7 +428,8 @@ export class Star {
     this.shared.uTime.value = still ? 0 : time;
     // A Cepheid swells and shrinks, and is brightest as it expands.
     const beat = still ? 0 : state.pulse * Math.sin(time * 2.4);
-    const S = Star.visualRadius(state.R) * (1 + 0.05 * beat);
+    // state.size, when given, replaces the compressed radius (the page's true-size mode).
+    const S = (state.size ?? Star.visualRadius(state.R)) * (1 + 0.05 * beat);
     if (state.hole) cutDeg = 0; // there is nothing to cut open
     this.scale = S;
     this.group.scale.setScalar(S);

@@ -30,7 +30,8 @@ The direction the owner has described, still being worked out:
 
 ## What exists
 
-- `index.html`, an object page: a 3D star you can rotate, cut open and click through layer by layer, with a timeline from birth to remnant, per-fuel fusion colours, countdowns to milestones, an HR diagram and true-scale planet orbits. Accepts `?star=<id>&u=<0..1>` so other pages can link to a moment in a star's life. Eight stars, chosen so that every stage of life and every ending has one, picked from a menu grouped by stage:
+- `index.html`, the home page: a map of every path a single star can take, from cold cloud through protostar and main sequence to its remnant, in five lanes by birth mass (the same five endings as the death page) plus the brown-dwarf branch. Each stage names the real star that is living it and links to that star at that moment; transitions link to the event pages. A mass slider lights the lane a star of that mass follows. Accepts `?m=<mass>`. Old `?star=` links to the home URL are redirected to `star.html`. New objects and events should get a node here.
+- `star.html`, an object page: a 3D star you can rotate, cut open and click through layer by layer, with a timeline from birth to remnant, per-fuel fusion colours, countdowns to milestones, an HR diagram and true-scale planet orbits. Accepts `?star=<id>&u=<0..1>` so other pages can link to a moment in a star's life. A "True size" button in the dock draws the star and its layers at real proportions, zooms the view to follow it as it grows or shrinks, and sets familiar things beside it at the same scale (Manhattan, the Moon, Earth, Jupiter, the Sun today, the planets' orbits) with a ruler. Eight stars, chosen so that every stage of life and every ending has one, picked from a menu grouped by stage:
   - In their prime: the Sun, Proxima Centauri (fully convective), Sirius A (convective core, radiative envelope)
   - Late in life: Delta Cephei (a pulsating Cepheid), Betelgeuse (red supergiant, onion shells, supernova), Eta Carinae (luminous blue variable, Wolf–Rayet star, black hole)
   - Remnants: Sirius B (white dwarf that crystallises), the Crab Pulsar (neutron star with a layered interior and beams)
@@ -64,6 +65,8 @@ Add a new star only if it shows something the existing ones do not.
 - `src/data/model.js`: the star format. A star is a list of keyframes along a non-linear timeline slider `u` (0 to 1), interpolated in log space. Each keyframe gives age, phase, L, R, Teff, M, Tc and its layers.
 - `src/data/<star>.js`: one file per star, with sources cited at the top. `src/data/index.js` lists them and the picker's groups. A star can also switch on effects over a stretch of its timeline: `pulseU` (Cepheid pulsation), `lobesU` (eruption lobes), `beamsU` (pulsar beams), `holeU` (black hole from here on), `shedU`/`shedEndU` (nebula or supernova debris), `supernova` (strength, 0 to 1).
 - `src/scene/star.js`: the cutaway star, shaders, picking, nebula and supernova effects. `src/scene/background.js`: the sky, reused by every page.
+- `src/scene/refs.js`: the reference objects for true-size mode.
+- `src/home/`: the home page. `map.js` is the stages, their text and links; `main.js` lays out and draws the SVG map; `home.css`.
 - `src/ui.js`, `src/main.js`: panels, timeline, HR diagram and the render loop for the star page.
 - `src/event.css`: styles shared by the event pages (stage canvas, mass scale, mass slider).
 - `src/birth/`: the star birth page, laid out like `src/death/`: `model.js`, `stage.js`, `main.js`.
@@ -71,11 +74,11 @@ Add a new star only if it shows something the existing ones do not.
 
 ### Things to know before changing the star page
 
-- The star's on-screen size is `1 + 0.3 * log10(R)`, with a floor so white dwarfs and neutron stars stay visible; inner layers of giants are enlarged. Both are flagged on the page as not to scale.
+- The star's on-screen size is `1 + 0.3 * log10(R)`, with a floor so white dwarfs and neutron stars stay visible; inner layers of giants are enlarged. Both are flagged on the page as not to scale. True-size mode bypasses both by passing `state.size` and real layer radii to `Star.update`; the glow, nebulae, debris and beams stay at their usual size and the page says so.
 - Surface brightness follows `surfaceGain(T)` in `star.js`, a compressed power law. Keep the ordering by temperature correct.
 - Interior colours are a pseudo-colour temperature ramp; surface colour is the black-body hue.
 - In shaders, clamp anything passed to `pow`. A single NaN pixel turns the whole frame black once bloom spreads it.
-- `window.__stars` exposes `setU`, `setStar`, `select`, `state`, `body` and `camera` for poking at the scene from the console.
+- `window.__stars` exposes `setU`, `setStar`, `select`, `setTrueSize`, `state`, `body` and `camera` for poking at the scene from the console.
 
 ## Working here
 
