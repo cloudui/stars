@@ -14,6 +14,7 @@ import { STARS, GROUPS } from './data/index.js';
 import { createBackground } from './scene/background.js';
 import { Star } from './scene/star.js';
 import { createUI, fmtTemp, fmtRadius } from './ui.js';
+import { fadeWhenMore } from './fade.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = document.getElementById('sky');
@@ -219,3 +220,5 @@ frame();
 
 // Handy for poking at the scene from the console.
 window.__stars = { setU, setStar, select, body, camera, renderer, get state() { return state; } };
+
+fadeWhenMore(document.querySelector('.about'));

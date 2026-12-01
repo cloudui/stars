@@ -8,6 +8,7 @@ import { createBackground } from '../scene/background.js';
 import { blackbody, blackbodyCss } from '../scene/star.js';
 import { KINDS, ACTS, COMMON_FACTS, M_LO, M_HI, kindOf, outcome, zamsT, zamsL } from './model.js';
 import { drawBirth, ACT_ENDS } from './stage.js';
+import { fadeWhenMore } from '../fade.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (id) => document.getElementById(id);
@@ -214,3 +215,5 @@ render();
 requestAnimationFrame(frame);
 
 window.__birth = { setMass, setP(v) { p = v; setPlaying(false); render(); } };
+
+fadeWhenMore(document.querySelector('.about'));

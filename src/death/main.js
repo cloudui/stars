@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { createBackground } from '../scene/background.js';
 import { FATES, M_LO, M_HI, fateOf, outcome } from './fates.js';
 import { drawEnding, ACT_ENDS } from './stage.js';
+import { fadeWhenMore } from '../fade.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (id) => document.getElementById(id);
@@ -207,3 +208,5 @@ render();
 requestAnimationFrame(frame);
 
 window.__death = { setMass, setP(v) { p = v; setPlaying(false); render(); } };
+
+fadeWhenMore(document.querySelector('.about'));
