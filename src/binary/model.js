@@ -19,13 +19,17 @@
 // - Alpha Centauri A and B: Akeson et al. (2021), masses 1.0788 and 0.9092,
 //   radii 1.2175 and 0.8591, period 79.8 years, eccentricity 0.52.
 // - Algol: Baron et al. (2012), masses 3.17 and 0.70, radii 2.73 and 3.48,
-//   period 2.867 days.
-// - W Ursae Majoris: period 0.3336 days; masses about 1.2 and 0.6 (rounded
-//   from published solutions, which differ by about a tenth).
-// - T Coronae Borealis: Stanishev et al. (2004), white dwarf 1.37 ± 0.13, red
-//   giant 1.12 ± 0.23 and 75 ± 3 solar radii; period 227.57 days.
-// - Cygnus X-1: Miller-Jones et al. (2021), black hole 21.2, supergiant 40.6
-//   and 22.3 solar radii; period 5.6 days.
+//   period 2.867 days. A later analysis (Kolbas et al. 2015) puts the masses
+//   higher, at 3.39 and 0.77.
+// - W Ursae Majoris: masses 1.14 and 0.55, period 0.3336 days (Gazeas et al.
+//   2021).
+// - T Coronae Borealis: Hinkle et al. (2025), white dwarf 1.37, red giant
+//   0.69, using the Gaia distance of about 890 parsecs; period 227.57 days
+//   (Fekel et al. 2000). The masses depend heavily on the distance: older work
+//   gave the giant 1.12, and a fit with the distance left free gives 0.42.
+// - Cygnus X-1: Miller-Jones et al. (2021), black hole 21.2, supergiant 40.6,
+//   period 5.6 days, distance 2.22 kpc. The supergiant's width, 22.3 solar
+//   radii, follows from their temperature (31,100 K) and luminosity.
 // - The Hulse–Taylor pulsar, PSR B1913+16: Weisberg & Huang (2016), masses
 //   1.438 and 1.390, period 7.75 hours, eccentricity 0.617.
 // Separations not quoted above follow from the masses and the period.
@@ -135,17 +139,17 @@ export const PAIRS = [
   {
     id: 'algol', name: 'Algol', tag: 'One star feeding the other',
     k1: 'ms', m1: 0.70, fill1: true, n1: 'Algol B', k2: 'ms', m2: 3.17, r2: 2.73, n2: 'Algol A', a: 0.0620,
-    note: 'The “Demon Star” in Perseus, 90 light-years away, dips to about a third of its brightness for some 10 hours every 2.87 days as the dim star crosses the bright one. The puzzle, called the Algol paradox: the lighter star is the more evolved. It was born the heavier, swelled first, and has since poured most of its mass onto its neighbor.',
+    note: 'The “Demon Star” in Perseus, about 93 light-years away, dips to about a third of its brightness for some 10 hours every 2.87 days as the dim star crosses the bright one. The puzzle, called the Algol paradox: the lighter star is the more evolved. It was born the heavier, swelled first, and has since poured most of its mass onto its neighbor.',
   },
   {
     id: 'wuma', name: 'W Ursae Majoris', tag: 'Two stars touching',
-    k1: 'ms', m1: 1.19, fill1: true, n1: 'the heavier star', k2: 'ms', m2: 0.57, fill2: true, n2: 'the lighter star', a: 0.01137,
+    k1: 'ms', m1: 1.14, fill1: true, n1: 'the heavier star', k2: 'ms', m2: 0.55, fill2: true, n2: 'the lighter star', a: 0.01121,
     note: 'Two stars so close that they share their outer layers and circle each other every 8 hours, about 170 light-years away. Heat flows through the shared envelope, so both have nearly the same surface temperature even though one is twice as heavy.',
   },
   {
     id: 'tcrb', name: 'T Coronae Borealis', tag: 'A white dwarf near its limit',
-    k1: 'ms', m1: 1.12, fill1: true, n1: 'the red giant', k2: 'wd', m2: 1.37, n2: 'the white dwarf', a: 0.989,
-    note: 'The “Blaze Star”, roughly 3,000 light-years away. A red giant pours hydrogen onto a white dwarf that is already close to the heaviest a white dwarf can be. Every 80 years or so the hydrogen piled on its surface ignites and the pair flares to naked-eye brightness: a nova, seen in 1866 and 1946.',
+    k1: 'ms', m1: 0.69, fill1: true, n1: 'the red giant', k2: 'wd', m2: 1.37, n2: 'the white dwarf', a: 0.928,
+    note: 'The “Blaze Star”, roughly 3,000 light-years away. A red giant pours hydrogen onto a white dwarf that is already close to the heaviest a white dwarf can be. Every 80 years or so the hydrogen piled on its surface ignites and the pair flares to naked-eye brightness: a nova, seen in 1866 and 1946. How heavy the giant is depends on the pair’s distance, which is still uncertain.',
   },
   {
     id: 'cygx1', name: 'Cygnus X-1', tag: 'A black hole and a blue supergiant',

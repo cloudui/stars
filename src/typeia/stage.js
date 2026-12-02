@@ -70,38 +70,40 @@ function feed(g, cx, cy, U, o, time) {
     // The stream. The giant is drawn out to a point toward the dwarf; gas leaves from the tip, is
     // turned aside by the spin of the pair, and slides into the near edge of the disk the way the disk turns.
     const tip = [gx + gr * 1.24, gy];
-    const A = 0.62 * Math.PI, ct = Math.cos(TILT), st = Math.sin(TILT);
+    const A = 0.5 * Math.PI, ct = Math.cos(TILT), st = Math.sin(TILT);
     const rim = (x, y) => [x * ct - y * SQUASH * st, x * st + y * SQUASH * ct];
     const [ex, ey] = rim(rd * 0.93 * Math.cos(A), rd * 0.93 * Math.sin(A));
     const [vx, vy] = rim(Math.sin(A), -Math.cos(A));
     const vn = Math.hypot(vx, vy), reach = (wx + ex - tip[0]) * 0.45;
     const P = [tip, [tip[0] + reach, tip[1]], [wx + ex - (vx / vn) * reach, wy + ey - (vy / vn) * reach], [wx + ex, wy + ey]];
-    // The point of the teardrop.
-    g.fillStyle = rgba(giant, 0.9 * fed);
-    const th = 0.55, rr = gr * 0.955;
-    g.beginPath(); g.moveTo(gx + rr * Math.cos(th), gy - rr * Math.sin(th));
-    g.quadraticCurveTo(gx + gr * 1.04, gy - gr * 0.07, tip[0], tip[1]);
-    g.quadraticCurveTo(gx + gr * 1.04, gy + gr * 0.07, gx + rr * Math.cos(th), gy + rr * Math.sin(th));
-    g.arc(gx, gy, rr, th, -th, true); g.fill();
-    // A ribbon that narrows as it falls, pale where it is hottest.
-    const N = 28, w0 = U * 0.02, w1 = U * 0.007, left = [], right = [];
+    // The point of the teardrop and the stream are one shape: the giant's surface is drawn out toward
+    // the dwarf, narrows to the width of the stream, and carries on as a ribbon that thins and fades
+    // into the disk. Its color fades in from the giant's edge, so there is no seam where they join.
+    const N = 30, w0 = U * 0.016, upper = [], lower = [];
     for (let k = 0; k <= N; k++) {
-      const [x, y, dx, dy] = cubic(P, k / N), w = lerp(w0, w1, k / N);
-      left.push([x - dy * w, y + dx * w]); right.push([x + dy * w, y - dx * w]);
+      const t = k / N, [x, y, dx, dy] = cubic(P, t), w = w0 * (1 - t) ** 0.8 + U * 0.0015;
+      upper.push([x + dy * w, y - dx * w]); lower.push([x - dy * w, y + dx * w]);
     }
-    const gr2 = g.createLinearGradient(tip[0], tip[1], wx + ex, wy + ey);
-    gr2.addColorStop(0, rgba(giant, 0.75 * fed)); gr2.addColorStop(1, rgba([255, 228, 196], 0.8 * fed));
-    g.fillStyle = gr2; g.beginPath();
-    left.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y)));
-    right.reverse().forEach(([x, y]) => g.lineTo(x, y));
-    g.fill();
-    // Brighter knots moving along it, speeding up as they fall.
-    for (let k = 0; k < 6; k++) {
-      const t = ((time * 0.35 + k / 6) % 1) ** 0.7, [x, y] = cubic(P, t);
-      glow(x, y, lerp(w0, w1, t) * 2.2, [[0, rgba([255, 240, 220], 0.7)], [1, rgba([255, 200, 150], 0)]], fed * Math.sin(Math.PI * t) ** 0.5);
+    const th = 0.6, rr = gr * 0.9;
+    const fill = g.createLinearGradient(gx + gr * 0.8, gy, wx + ex, wy + ey);
+    const span = wx + ex - (gx + gr * 0.8), stop = (x) => clamp((x - (gx + gr * 0.8)) / span);
+    fill.addColorStop(0, rgba(giant, 0)); fill.addColorStop(stop(gx + gr), rgba(giant, 0.9 * fed));
+    fill.addColorStop(stop(tip[0]) , rgba(giant, 0.85 * fed)); fill.addColorStop(0.8, rgba([255, 226, 190], 0.75 * fed));
+    fill.addColorStop(1, rgba([255, 236, 210], 0));
+    g.fillStyle = fill; g.beginPath();
+    g.moveTo(gx + rr * Math.cos(th), gy - rr * Math.sin(th));
+    g.quadraticCurveTo(gx + gr * 1.03, gy - w0 * 1.6, upper[0][0], upper[0][1]);
+    upper.forEach(([x, y]) => g.lineTo(x, y));
+    lower.reverse().forEach(([x, y]) => g.lineTo(x, y));
+    g.quadraticCurveTo(gx + gr * 1.03, gy + w0 * 1.6, gx + rr * Math.cos(th), gy + rr * Math.sin(th));
+    g.arc(gx, gy, rr, th, -th, true); g.fill();
+    // Fainter knots moving along it, speeding up as they fall.
+    for (let k = 0; k < 7; k++) {
+      const t = ((time * 0.3 + k / 7) % 1) ** 0.7, [x, y] = cubic(P, t);
+      glow(x, y, w0 * (1.9 - t), [[0, rgba([255, 240, 220], 0.4)], [1, rgba([255, 200, 150], 0)]], fed * Math.sin(Math.PI * t));
     }
     // The hot spot where the stream meets the disk.
-    glow(wx + ex, wy + ey, U * 0.03, [[0, rgba(WHITE, 0.9)], [1, rgba([255, 200, 150], 0)]], fed);
+    glow(wx + ex, wy + ey, U * 0.035, [[0, rgba(WHITE, 0.55)], [0.4, rgba([255, 220, 180], 0.25)], [1, rgba([255, 200, 150], 0)]], fed);
   }
   if (e > 0) explosion(wx, wy, U, e, a3, time, 1, PALETTE);
 }

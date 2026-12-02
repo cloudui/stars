@@ -7,7 +7,8 @@
 // supernovae is not settled.
 //
 // Figures: the Chandrasekhar limit for a carbon–oxygen white dwarf is 1.44
-// solar masses; carbon ignites at the center near 1.38. Peak absolute
+// solar masses; carbon ignites at the center near 1.38 (models give 1.35 to
+// 1.39), after a simmering phase that models put at a century to 10,000 years. Peak absolute
 // magnitude about −19.3, reached about 18 days after the explosion; about 0.6
 // solar masses of nickel-56 (half-life 6.1 days, then cobalt-56, 77 days);
 // ejecta at roughly 10,000 km/s. White dwarf widths follow Nauenberg's (1972)
@@ -45,7 +46,7 @@ const STORIES = {
     acts: [
       { name: 'Feeding', when: 'millions of years',
         text: 'A swollen companion spills gas across the gap. It circles the white dwarf in a disk and settles on the surface. The dwarf grows heavier and, strangely, smaller: the more mass it holds, the harder gravity squeezes it.' },
-      { name: 'Runaway', when: 'about a thousand years of simmering, then a second',
+      { name: 'Runaway', when: 'centuries of simmering, then about a second',
         text: 'Near 1.38 Suns the center is dense and hot enough to fuse carbon. In an ordinary star, heat makes the gas swell and cool, which keeps fusion steady. Degenerate matter does not swell when heated, so the burning runs away. A flame crosses the star in about a second and turns nearly half of it to nickel.' },
       { ...NOTHING, text: `${NOTHING.text} The companion survives. The blast strips some of its outer gas, but it is not blown away: with the dwarf gone, nothing holds it in orbit, so it carries on in a straight line at the speed it was circling.` },
     ],
