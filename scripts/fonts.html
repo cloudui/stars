@@ -1,0 +1,353 @@
+<!doctype html>
+<!--
+  Font specimens for the Cosmodex wordmark. Not part of the site build:
+  open it with `npm run dev` at /scripts/fonts.html.
+  Click a specimen to try it in the hero; arrow keys step through; press F to mark a favorite.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cosmodex wordmark fonts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<style>
+  :root {
+    --void: #03040a; --bone: #efe8d8; --dim: #a9b0c4; --faint: #6f7893; --gold: #ffc65c;
+    --line: rgba(190, 205, 240, 0.16); --glass: rgba(9, 13, 28, 0.62);
+    --serif: 'Fraunces', Georgia, serif; --sans: 'Instrument Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--void); }
+  body { color: var(--bone); font: 400 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  /* A cheap starfield: two layers of dots and a faint nebula wash. */
+  .sky { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 45% at 78% 30%, rgba(90, 70, 160, 0.16), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 15% 80%, rgba(40, 110, 160, 0.12), transparent 70%),
+      var(--void); }
+  .sky canvas { width: 100%; height: 100%; display: block; }
+
+  /* ---------- hero: the wordmark in context ---------- */
+  .hero { position: sticky; top: 0; z-index: 5; padding: clamp(20px, 4vh, 44px) clamp(18px, 4vw, 56px) 18px;
+    background: rgba(3, 4, 10, 0.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line); text-shadow: 0 1px 18px rgba(3, 4, 10, 0.95); }
+  @media (max-height: 640px) { .hero { position: relative; } }
+  .heroIn { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: end; }
+  .mark { font-size: clamp(64px, 9vw, 140px); line-height: 0.95; margin: 0 0 12px -4px; white-space: nowrap; overflow: visible; }
+  .tagline { font: 400 clamp(20px, 2vw, 28px)/1.2 var(--serif); font-variation-settings: 'opsz' 36; color: var(--gold); margin-bottom: 10px; }
+  .lede { color: var(--dim); font-size: clamp(15px, 1.2vw, 18px); line-height: 1.5; max-width: 58ch; }
+  .now { font-size: 13px; color: var(--faint); margin-top: 12px; }
+  .now b { color: var(--bone); font-weight: 600; }
+
+  .controls { background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 12px; text-shadow: none; }
+  .controls h3 { font: 600 11px/1 var(--sans); letter-spacing: 0.04em; color: var(--faint); margin-bottom: 6px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 4px; }
+  .seg button { background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; font-size: 12.5px; }
+  .seg button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: rgba(255,198,92,0.08); }
+  .controls input[type=range] { width: 100%; accent-color: var(--gold); }
+  .hint { font-size: 11.5px; color: var(--faint); line-height: 1.4; }
+
+  /* ---------- wordmark treatments ---------- */
+  .wm { display: inline-block; position: relative; }
+  .fill-gold .wm { color: var(--gold); }
+  .fill-warm .wm, .fill-cool .wm, .fill-stellar .wm { -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  .fill-warm .wm { background-image: linear-gradient(100deg, #fff4dc 0%, #ffc65c 45%, #ff7a4a 100%); }
+  .fill-cool .wm { background-image: linear-gradient(100deg, #cfe0ff 0%, #efe8d8 50%, #ffc65c 100%); }
+  /* Blue-white to red, hot to cool, the way the star colors run on the landing page. */
+  .fill-stellar .wm { background-image: linear-gradient(90deg, #9bb5ff 0%, #dbe6ff 20%, #fff4e8 40%, #ffe0b0 58%, #ffb46b 78%, #ff7a4a 100%); }
+  .fill-outline .wm { color: transparent; text-shadow: none; -webkit-text-stroke: 0.025em var(--bone); }
+  .fill-glow .wm { color: #fff6e6; text-shadow: 0 0 0.08em rgba(255,198,92,0.9), 0 0 0.35em rgba(255,160,70,0.55), 0 0 0.9em rgba(255,130,50,0.3); }
+
+  .wm .o { position: relative; display: inline-block; }
+  .acc-gold .wm .o { color: var(--gold); -webkit-text-fill-color: var(--gold); }
+  /* A star sitting in the counter of the o. */
+  .acc-star .wm .o::after { content: ''; position: absolute; left: 50%; top: 62%; width: 0.16em; height: 0.16em; transform: translate(-50%, -50%);
+    border-radius: 50%; background: #fff8ea;
+    box-shadow: 0 0 0.06em 0.02em #fff, 0 0 0.25em 0.06em rgba(255,198,92,0.9), 0 0 0.6em 0.12em rgba(255,140,60,0.45); }
+  /* A tilted orbit ring around the o, like Saturn. */
+  .acc-ring .wm .o::before { content: ''; position: absolute; left: 50%; top: 62%; width: 0.95em; height: 0.26em;
+    transform: translate(-50%, -50%) rotate(-18deg); border: 0.02em solid var(--gold); border-radius: 50%; opacity: 0.9;
+    pointer-events: none; }
+  .acc-ring .wm .o::after { content: ''; position: absolute; left: 88%; top: 50%; width: 0.07em; height: 0.07em; border-radius: 50%;
+    background: var(--gold); box-shadow: 0 0 0.15em var(--gold); }
+
+  /* ---------- specimen grid ---------- */
+  main { padding: 22px clamp(18px, 4vw, 56px) 80px; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 18px; }
+  .bar .seg button { font-size: 13px; padding: 5px 11px; }
+  .group { margin-bottom: 34px; }
+  .group h2 { font: 500 22px/1.2 var(--serif); margin-bottom: 4px; }
+  .group > p { color: var(--dim); max-width: 70ch; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  .spec { position: relative; text-align: left; background: var(--glass); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 16px 12px; overflow: hidden; transition: border-color .15s, transform .15s, background .15s; }
+  .spec:hover { border-color: rgba(255,198,92,0.45); transform: translateY(-2px); }
+  .spec[aria-current="true"] { border-color: var(--gold); background: rgba(30, 26, 20, 0.7); }
+  .spec .wmBox { font-size: 54px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: clip; padding: 4px 0 8px; }
+  .spec .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--faint); }
+  .spec .meta b { color: var(--bone); font-weight: 600; }
+  .spec .note { font-size: 12.5px; color: var(--dim); margin-top: 3px; line-height: 1.4; }
+  .fav { position: absolute; top: 8px; right: 10px; font-size: 18px; color: var(--faint); background: none; border: 0; padding: 2px 4px; }
+  .fav[aria-pressed="true"] { color: var(--gold); }
+  .empty { color: var(--faint); }
+
+  @media (max-width: 860px) {
+    .heroIn { grid-template-columns: 1fr; }
+    .hero { position: relative; }
+    .mark { font-size: clamp(46px, 14vw, 80px); white-space: normal; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="sky"><canvas id="sky"></canvas></div>
+
+<header class="hero" id="hero">
+  <div class="heroIn">
+    <div>
+      <h1 class="mark" id="mark"></h1>
+      <p class="tagline">A field guide to stars</p>
+      <p class="lede">Our universe is full of funny creatures, and the humble star is at the center of almost everything interesting that happens.</p>
+      <p class="now" id="now"></p>
+    </div>
+    <div class="controls">
+      <div><h3>Color</h3><div class="seg" id="fill"></div></div>
+      <div><h3>Accent on the o</h3><div class="seg" id="acc"></div></div>
+      <div><h3>Case</h3><div class="seg" id="case"></div></div>
+      <div><h3>Letter spacing <span id="trackVal"></span></h3><input type="range" id="track" min="-0.08" max="0.4" step="0.005" /></div>
+      <p class="hint">Color, accent, case and spacing apply to every specimen. Arrow keys step through fonts, F marks a favorite.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="bar">
+    <div class="seg" id="show"></div>
+  </div>
+  <div id="groups"></div>
+</main>
+
+<script type="module">
+// Each font: Google Fonts family, the spec to request, the CSS weight and style to use, and a line on why it might fit.
+const GROUPS = [
+  {
+    id: 'serif', title: 'Refined serifs',
+    text: 'Elegant and bookish, like a field guide or an old star atlas. Fraunces is what the site uses now; the first few show how far it can be pushed before changing font.',
+    fonts: [
+      { name: 'Fraunces (current)', family: 'Fraunces', w: 340, vs: "'opsz' 144, 'SOFT' 100", ls: -0.02, note: 'What the landing page uses today: light, soft, large optical size.' },
+      { name: 'Fraunces Black, wonky', family: 'Fraunces', w: 900, vs: "'opsz' 144, 'SOFT' 100, 'WONK' 1", ls: -0.03, note: 'Same font at full weight with its quirky alternates on. Much more presence.' },
+      { name: 'Fraunces Black italic', family: 'Fraunces', w: 800, style: 'italic', vs: "'opsz' 144, 'SOFT' 50, 'WONK' 1", ls: -0.02, note: 'Swashy and confident; keeps the site’s voice.' },
+      { name: 'Playfair Display', family: 'Playfair Display', w: 900, ls: -0.01, note: 'High contrast, magazine-cover drama.' },
+      { name: 'Bodoni Moda', family: 'Bodoni Moda', w: 700, ls: -0.01, note: 'Razor-thin hairlines; fashion and luxury.' },
+      { name: 'Cormorant Garamond', family: 'Cormorant Garamond', w: 600, ls: 0, note: 'Delicate and classical. Quiet rather than bold.' },
+      { name: 'DM Serif Display', family: 'DM Serif Display', w: 400, ls: -0.01, note: 'Warm, chunky serif. Friendly but still classic.' },
+      { name: 'Instrument Serif', family: 'Instrument Serif', w: 400, ls: -0.02, note: 'Condensed and editorial; sister to the site’s body font.' },
+      { name: 'Gloock', family: 'Gloock', w: 400, ls: -0.01, note: 'Heavy, sharp, a little gothic.' },
+      { name: 'Abril Fatface', family: 'Abril Fatface', w: 400, ls: 0, note: 'Fat face poster serif. Loud in an old-fashioned way.' },
+      { name: 'Cinzel', family: 'Cinzel', w: 700, ls: 0.06, note: 'Roman inscription capitals, carved in stone. Always all caps.' },
+      { name: 'Cinzel Decorative', family: 'Cinzel Decorative', w: 900, ls: 0.04, note: 'Cinzel with flourishes; reads like a title page.' },
+    ],
+  },
+  {
+    id: 'space', title: 'Wide and spacey',
+    text: 'Geometric, wide, a bit science fiction: mission patches, observatory signage, film titles.',
+    fonts: [
+      { name: 'Unbounded', family: 'Unbounded', w: 800, ls: -0.02, note: 'Wide and round, very current. Strong without being shouty.' },
+      { name: 'Syne', family: 'Syne', w: 800, ls: -0.02, note: 'Stretched and odd at heavy weights. Artsy.' },
+      { name: 'Michroma', family: 'Michroma', w: 400, ls: 0.02, note: 'Extended, squared, like lettering on spacecraft.' },
+      { name: 'Orbitron', family: 'Orbitron', w: 900, ls: 0.04, note: 'The classic sci-fi font. Could read as a cliché.' },
+      { name: 'Audiowide', family: 'Audiowide', w: 400, ls: 0.02, note: 'Retro-future, 80s arcade.' },
+      { name: 'Krona One', family: 'Krona One', w: 400, ls: 0, note: 'Wide grotesque, calm and solid.' },
+      { name: 'Zen Dots', family: 'Zen Dots', w: 400, ls: 0.02, note: 'Rounded techno, a little playful.' },
+      { name: 'Exo 2', family: 'Exo 2', w: 900, style: 'italic', ls: -0.01, note: 'Fast and forward-leaning.' },
+      { name: 'Tourney', family: 'Tourney', w: 900, style: 'italic', ls: 0, note: 'Inline strokes, like a racing decal.' },
+      { name: 'Major Mono Display', family: 'Major Mono Display', w: 400, ls: 0.04, note: 'Monospaced and strange; mixes upper and lower forms.' },
+    ],
+  },
+  {
+    id: 'block', title: 'Blocky, in your face',
+    text: 'Heavy, tight, poster-like. Fills the space and shouts. Works best big, with the tagline doing the gentle part.',
+    fonts: [
+      { name: 'Bricolage Grotesque', family: 'Bricolage Grotesque', w: 800, ls: -0.04, vs: "'opsz' 96, 'wdth' 75", note: 'Ink-trapped, condensed, characterful. A modern poster font.' },
+      { name: 'Archivo Black', family: 'Archivo Black', w: 400, ls: -0.02, note: 'Plain, heavy, confident.' },
+      { name: 'Anton', family: 'Anton', w: 400, ls: 0, note: 'Tall and condensed, like a movie poster.' },
+      { name: 'Bebas Neue', family: 'Bebas Neue', w: 400, ls: 0.02, note: 'Condensed caps only. Clean and loud.' },
+      { name: 'Big Shoulders Display', family: 'Big Shoulders Display', w: 900, ls: 0, note: 'Narrow industrial caps-and-lowercase.' },
+      { name: 'Bungee', family: 'Bungee', w: 400, ls: 0, note: 'Signage font, all caps, very blocky.' },
+      { name: 'Rubik Mono One', family: 'Rubik Mono One', w: 400, ls: -0.02, note: 'Rounded and monospaced: chunky, toy-like.' },
+      { name: 'Dela Gothic One', family: 'Dela Gothic One', w: 400, ls: -0.01, note: 'Ultra-heavy with tiny counters. Video game title.' },
+      { name: 'Bowlby One', family: 'Bowlby One', w: 400, ls: -0.01, note: 'Fat and squat, 70s poster.' },
+      { name: 'Tilt Warp', family: 'Tilt Warp', w: 400, ls: -0.01, note: 'Bulging, soft-edged. Fun.' },
+      { name: 'Climate Crisis', family: 'Climate Crisis', w: 900, ls: -0.02, note: 'Ultra-heavy display; the weight axis melts it as it lightens.' },
+      { name: 'Shrikhand', family: 'Shrikhand', w: 400, ls: 0, note: 'Heavy italic with swash curves. Bold and warm.' },
+    ],
+  },
+  {
+    id: 'deco', title: 'Deco and character',
+    text: 'Fonts with a strong personality of their own: art deco, neon, inline, shaded. Great for a logo, risky next to a lot of other text.',
+    fonts: [
+      { name: 'Poiret One', family: 'Poiret One', w: 400, ls: 0.04, note: 'Thin art deco geometry. Planetarium in 1930.' },
+      { name: 'Limelight', family: 'Limelight', w: 400, ls: 0.02, note: 'Deco theater marquee.' },
+      { name: 'Federo', family: 'Federo', w: 400, ls: 0.02, note: 'Deco, tall and crisp.' },
+      { name: 'Righteous', family: 'Righteous', w: 400, ls: 0, note: 'Rounded retro, a little Space Age.' },
+      { name: 'Gravitas One', family: 'Gravitas One', w: 400, ls: 0, note: 'Huge contrast fat face.' },
+      { name: 'Monoton', family: 'Monoton', w: 400, ls: 0.02, note: 'Multi-line neon. Literally glows on its own.' },
+      { name: 'Megrim', family: 'Megrim', w: 400, ls: 0.04, note: 'Thin geometric outlines, constellation-like.' },
+      { name: 'Rampart One', family: 'Rampart One', w: 400, ls: 0, note: 'Embossed, 3D-ish outline.' },
+      { name: 'Bungee Shade', family: 'Bungee Shade', w: 400, ls: 0, note: 'Bungee with a drop shade: a sign on a building.' },
+      { name: 'Nabla', family: 'Nabla', w: 400, ls: 0, color: true, note: 'A color font with built-in 3D isometric shading. Ignores the color setting.' },
+    ],
+  },
+];
+
+// ---------- load the fonts ----------
+const SPECS = {
+  'Fraunces': 'Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1',
+  'Bricolage Grotesque': 'Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800',
+  'Exo 2': 'Exo+2:ital,wght@1,900',
+  'Tourney': 'Tourney:ital,wght@1,900',
+  'Climate Crisis': 'Climate+Crisis',
+  'Instrument Sans': 'Instrument+Sans:wght@400..700',
+};
+const fams = new Map();
+for (const g of GROUPS) for (const f of g.fonts) {
+  if (fams.has(f.family)) continue;
+  fams.set(f.family, SPECS[f.family] ?? (f.w !== 400 ? `${f.family.replace(/ /g, '+')}:wght@${f.w}` : f.family.replace(/ /g, '+')));
+}
+fams.set('Instrument Sans', SPECS['Instrument Sans']);
+const link = document.createElement('link');
+link.rel = 'stylesheet';
+link.href = 'https://fonts.googleapis.com/css2?' + [...fams.values()].map((s) => 'family=' + s).join('&') + '&display=swap';
+document.head.appendChild(link);
+
+// ---------- state ----------
+const ALL = GROUPS.flatMap((g) => g.fonts.map((f) => ({ ...f, group: g.id })));
+const saved = JSON.parse(localStorage.getItem('cosmodex-fonts') || '{}');
+const S = {
+  i: Math.max(0, ALL.findIndex((f) => f.name === decodeURIComponent(location.hash.slice(1)))),
+  fill: saved.fill || 'bone', acc: saved.acc || 'none', kase: saved.kase || 'as', track: saved.track ?? null,
+  favs: new Set(saved.favs || []), show: 'all',
+};
+const persist = () => localStorage.setItem('cosmodex-fonts', JSON.stringify({ fill: S.fill, acc: S.acc, kase: S.kase, track: S.track, favs: [...S.favs] }));
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+function wordmark(f) {
+  let word = S.kase === 'upper' ? 'COSMODEX' : S.kase === 'lower' ? 'cosmodex' : 'Cosmodex';
+  const html = esc(word[0]) + `<span class="o">${esc(word[1])}</span>` + esc(word.slice(2));
+  const ls = S.track ?? f.ls;
+  const style = [
+    `font-family:'${f.family}'`, `font-weight:${f.w}`, `font-style:${f.style || 'normal'}`,
+    `letter-spacing:${ls}em`, f.vs ? `font-variation-settings:${f.vs}` : '',
+  ].filter(Boolean).join(';');
+  return `<span class="wm" style="${style}">${html}</span>`;
+}
+
+function applyClasses(el, f) {
+  el.className = el.className.replace(/\b(fill|acc)-\S+/g, '').trim();
+  el.classList.add('fill-' + (f.color ? 'none' : S.fill), 'acc-' + S.acc);
+}
+
+// ---------- controls ----------
+function seg(id, opts, key, after) {
+  const el = $(id);
+  el.innerHTML = opts.map(([v, label]) => `<button data-v="${v}" aria-pressed="${S[key] === v}">${label}</button>`).join('');
+  el.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    S[key] = b.dataset.v;
+    for (const x of el.children) x.setAttribute('aria-pressed', x === b);
+    persist(); (after || render)();
+  };
+}
+seg('fill', [['bone', 'Bone'], ['gold', 'Gold'], ['glow', 'Glow'], ['warm', 'Warm fade'], ['cool', 'Cool to gold'], ['stellar', 'Star colors'], ['outline', 'Outline']], 'fill');
+seg('acc', [['none', 'None'], ['gold', 'Gold o'], ['star', 'Star in the o'], ['ring', 'Ringed o']], 'acc');
+seg('case', [['as', 'Cosmodex'], ['upper', 'COSMODEX'], ['lower', 'cosmodex']], 'kase');
+seg('show', [['all', 'All fonts'], ['favs', 'Favorites only']], 'show');
+
+const track = $('track');
+function syncTrack() {
+  const f = ALL[S.i];
+  const v = S.track ?? f.ls;
+  track.value = v;
+  $('trackVal').textContent = `${v.toFixed(3)} em${S.track == null ? ' (font default)' : ''}`;
+}
+track.oninput = () => { S.track = +track.value; persist(); render(); };
+track.ondblclick = () => { S.track = null; persist(); render(); };
+
+// ---------- draw ----------
+function renderHero() {
+  const f = ALL[S.i];
+  const mark = $('mark');
+  mark.innerHTML = wordmark(f);
+  applyClasses($('hero'), f);
+  $('now').innerHTML = `<b>${esc(f.name)}</b> · ${esc(f.note)} <span style="opacity:.7">(${S.i + 1} of ${ALL.length})</span>`;
+  history.replaceState(null, '', '#' + encodeURIComponent(f.name));
+  syncTrack();
+}
+
+function renderGrid() {
+  const out = [];
+  for (const g of GROUPS) {
+    const list = g.fonts.filter((f) => S.show === 'all' || S.favs.has(f.name));
+    if (!list.length) continue;
+    out.push(`<section class="group"><h2>${g.title}</h2><p>${g.text}</p><div class="grid">`);
+    for (const f of list) {
+      const i = ALL.findIndex((x) => x.name === f.name);
+      out.push(`<div class="spec fill-${f.color ? 'none' : S.fill} acc-${S.acc}" data-i="${i}" role="button" tabindex="0" aria-current="${i === S.i}">
+        <button class="fav" data-fav="${esc(f.name)}" aria-pressed="${S.favs.has(f.name)}" title="Favorite">★</button>
+        <div class="wmBox">${wordmark(f)}</div>
+        <div class="meta"><b>${esc(f.name)}</b><span>${f.w}${f.style === 'italic' ? ' italic' : ''}</span></div>
+        <p class="note">${esc(f.note)}</p></div>`);
+    }
+    out.push('</div></section>');
+  }
+  $('groups').innerHTML = out.join('') || '<p class="empty">No favorites yet. Click the ★ on a specimen, or press F.</p>';
+}
+
+function render() { renderHero(); renderGrid(); }
+
+$('groups').addEventListener('click', (e) => {
+  const fav = e.target.closest('[data-fav]');
+  if (fav) {
+    const n = fav.dataset.fav;
+    S.favs.has(n) ? S.favs.delete(n) : S.favs.add(n);
+    persist(); renderGrid(); return;
+  }
+  const spec = e.target.closest('.spec');
+  if (spec) { S.i = +spec.dataset.i; render(); }
+});
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { S.i = (S.i + 1) % ALL.length; render(); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { S.i = (S.i - 1 + ALL.length) % ALL.length; render(); e.preventDefault(); }
+  else if (e.key === 'f' || e.key === 'F') { const n = ALL[S.i].name; S.favs.has(n) ? S.favs.delete(n) : S.favs.add(n); persist(); renderGrid(); }
+  else return;
+  document.querySelector('.spec[aria-current="true"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+
+render();
+
+// ---------- starfield ----------
+const cv = $('sky'), cx = cv.getContext('2d');
+function sky() {
+  const d = devicePixelRatio || 1;
+  cv.width = innerWidth * d; cv.height = innerHeight * d;
+  let s = 7;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const tints = ['#ffffff', '#dfe8ff', '#fff1dc', '#ffd9b0', '#b9ccff'];
+  for (let k = 0; k < (innerWidth * innerHeight) / 1800; k++) {
+    const r = Math.pow(rnd(), 6) * 1.6 + 0.3;
+    cx.globalAlpha = 0.25 + rnd() * 0.7;
+    cx.fillStyle = tints[(rnd() * tints.length) | 0];
+    cx.beginPath(); cx.arc(rnd() * cv.width, rnd() * cv.height, r * d, 0, 7); cx.fill();
+  }
+}
+sky(); addEventListener('resize', sky);
+</script>
+</body>
+</html>

@@ -61,6 +61,7 @@ Add a new star only if it shows something the existing ones do not.
 - Vite 5, vanilla JS (ES modules), three.js, no framework. Node 18 or newer (`.nvmrc`); the machine's default `node` may be older, so check `node -v` if the build fails with a syntax error.
 - `npm run dev` to work, `npm run build` to check. Pages are listed in `vite.config.js`; add new ones there.
 - The link-preview image `public/og-image.jpg` is drawn by `scripts/og.html`; the command to re-render it is in a comment at the top of that file.
+- `scripts/fonts.html` (font specimens for the Cosmodex wordmark) and `scripts/wordmarks.html` (mockups with the o swapped for a stellar object, animated) are design scratch pages kept for reference, not part of the build. Open them with `npm run dev` at `/scripts/fonts.html` and `/scripts/wordmarks.html`.
 - Fonts: Fraunces (display, serif) and Instrument Sans (text), from `@fontsource-variable`.
 - Palette and tokens are CSS variables at the top of `src/style.css`: void `#03040a`, bone `#efe8d8`, gold `#ffc65c` as the single accent.
 - `src/style.css` holds the shared tokens, panels, dock and site nav, plus the star page's styles. Page-specific styles go next to the page's code.
