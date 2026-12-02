@@ -143,19 +143,21 @@ dt { color: var(--faint); font-size: 12.5px; }
 /* Site navigation, shared by every page. */
 .pages {
   flex: none; display: flex; gap: 2px; padding: 4px; width: fit-content;
+  /* Above the text below it, so an open menu is never covered. */
+  position: relative; z-index: 30;
   background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--line); border-radius: var(--r-bar);
 }
 .pages a, .pages .group > button { border-radius: var(--r); padding: 5px 10px; white-space: nowrap; color: var(--dim); text-decoration: none; font-size: 13px; }
 .pages .group > button { background: none; border: 0; font-family: inherit; cursor: pointer; }
 .pages .group > button::after { content: ''; display: inline-block; margin-left: 6px; border: 3.5px solid transparent; border-top-color: currentColor; border-bottom: 0; vertical-align: 2px; opacity: 0.7; }
-.pages a:hover, .pages .group > button:hover, .pages .group:focus-within > button, .pages .group.open > button { background: rgba(190, 205, 240, 0.1); color: var(--bone); }
+.pages a:hover, .pages .group > button:hover, .pages .group.open > button { background: rgba(190, 205, 240, 0.1); color: var(--bone); }
 .pages a[aria-current], .pages .group.here > button { background: rgba(255, 198, 92, 0.16); color: var(--bone); }
-/* A group of pages: a label that opens a small menu, on hover, focus or a tap. */
+/* A group of pages: a label that opens a small menu. src/chrome.js opens it on hover, keyboard focus or a tap. */
 .pages .group { position: relative; }
 .pages .menu { display: none; position: absolute; top: 100%; left: -4px; padding-top: 9px; z-index: 20; }
 .pages .menu > div { display: flex; flex-direction: column; gap: 2px; padding: 4px; min-width: 100%; background: rgba(7, 10, 22, 0.96); border: 1px solid var(--line); border-radius: var(--r-bar); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); }
-.pages .group:hover .menu, .pages .group:focus-within .menu, .pages .group.open .menu { display: block; }
+.pages .group.open .menu { display: block; }
 /* A thin rule between groups of pages. */
 .pages i { flex: none; width: 1px; margin: 5px 2px; background: var(--line); }
 .navToggle { display: none; }

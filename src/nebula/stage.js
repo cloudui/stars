@@ -14,19 +14,147 @@ function rng(seed) {
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
 const r = rng(7);
-const gauss = () => (r() + r() + r() - 1.5) / 1.5;
-// The cloud: blobs scattered about its middle, in units of its radius. A few sit in front as lanes of dust.
-// It is built from a few lobes, so it has an uneven outline with bays and arms.
-const LOBES = [[-0.45, -0.1, 0.5], [0.3, 0.15, 0.55], [0.05, -0.45, 0.4], [-0.15, 0.45, 0.42], [0.62, -0.3, 0.3], [-0.75, 0.35, 0.28]];
-const BLOBS = Array.from({ length: 130 }, (_, i) => {
-  const [lx, ly, spread] = LOBES[i % LOBES.length];
-  // A few small, dense knots stay dark in front of the glow.
-  const front = r() < 0.07;
-  return { x: lx + gauss() * spread, y: ly + gauss() * spread * 0.8, size: (0.2 + r() * 0.36) * (front ? 0.38 : 1), k: r(), front };
-});
 // Faint stars behind the cloud, so that it has something to hide.
 const FIELD = Array.from({ length: 520 }, () => ({ x: (r() - 0.5) * 2, y: (r() - 0.5) * 2, m: r() }));
-const THREADS = Array.from({ length: 150 }, () => ({ a: r() * TAU, rf: 0.82 + r() * 0.22, len: 0.12 + r() * 0.4, k: r(), w: 0.6 + r() * 1.4 }));
+
+// --- cloud texture ---
+// The clouds are painted pixel by pixel from layered noise, so they have structure at every size:
+// arms, bays, wisps and dense knots. The noise is made once; only the lighting is redone when a slider moves.
+
+const hash = (ix, iy, seed) => {
+  const v = Math.sin(ix * 127.1 + iy * 311.7 + seed * 74.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+/** Smooth noise, 0 to 1. `wrap` makes it repeat in x every `wrap` cells, for use around a circle. */
+function noise(x, y, seed, wrap = 0) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const w = (i) => (wrap ? ((i % wrap) + wrap) % wrap : i);
+  const a = hash(w(ix), iy, seed), b = hash(w(ix + 1), iy, seed), c = hash(w(ix), iy + 1, seed), d = hash(w(ix + 1), iy + 1, seed);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
+/** Noise at several scales added together. `ridged` turns it into thin bright threads. */
+function fbm(x, y, octaves, seed, wrap = 0, ridged = false) {
+  let sum = 0, amp = 0.5, total = 0;
+  for (let o = 0; o < octaves; o++) {
+    const n = noise(x, y, seed + o * 13, wrap);
+    sum += amp * (ridged ? 1 - Math.abs(2 * n - 1) : n); total += amp;
+    x *= 2; y *= 2; wrap *= 2; amp *= 0.5;
+  }
+  return sum / total;
+}
+
+const SPAN = 1.7; // the texture covers this many cloud radii each side of the middle
+const LOBES = [[-0.45, -0.1, 0.42], [0.3, 0.15, 0.46], [0.05, -0.45, 0.33], [-0.15, 0.45, 0.35], [0.62, -0.3, 0.25], [-0.75, 0.35, 0.23]];
+let cloudTex = null;
+/** How much gas and dust lies along each line of sight, on an N by N grid. */
+function cloudField(N) {
+  if (cloudTex && cloudTex.N === N) return cloudTex;
+  const rho = new Float32Array(N * N), fine = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const x = ((i + 0.5) / N * 2 - 1) * SPAN, y = ((j + 0.5) / N * 2 - 1) * SPAN;
+      // Bend the coordinates first, which pulls round blobs out into wisps.
+      const wx = x + 0.5 * (fbm(x * 1.4 + 3, y * 1.4, 3, 11) - 0.5), wy = y + 0.5 * (fbm(x * 1.4, y * 1.4 + 7, 3, 23) - 0.5);
+      let env = 0;
+      for (const [lx, ly, sp] of LOBES) env += Math.exp(-((wx - lx) ** 2 + ((wy - ly) / 0.85) ** 2) / (2 * sp * sp));
+      const n = fbm(wx * 2.4, wy * 2.4, 6, 5);
+      rho[j * N + i] = Math.max(0, Math.min(env, 1.5) * (0.15 + 1.75 * n) - 0.3);
+      fine[j * N + i] = fbm(wx * 6, wy * 6, 4, 77, 0, true);
+    }
+  }
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = N;
+  cloudTex = { N, rho, fine, canvas, ctx: canvas.getContext('2d'), key: '' };
+  return cloudTex;
+}
+
+/** Light the cloud for the star in `o`, and paint it into the texture. */
+function paintCloud(tex, o, c, starY) {
+  const key = `${o.T}|${o.d}`;
+  if (tex.key === key) return;
+  tex.key = key;
+  const { N, rho } = tex, img = tex.ctx.createImageData(N, N), out = img.data;
+  const blue = mix(c, [110, 150, 255], 0.65).map((v) => v / 255);
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const p = rho[j * N + i];
+      if (p <= 0.004) continue;
+      const x = ((i + 0.5) / N * 2 - 1) * SPAN * CLOUD_R, y = ((j + 0.5) / N * 2 - 1) * SPAN * CLOUD_R;
+      const dist = Math.hypot(x - o.d, y - starY);
+      let dust = 1 - Math.exp(-3.4 * p), R = 0, G = 0, B = 0;
+      // Ultraviolet light is used up sooner in dense gas, so thick knots stay dark while thin gas around them glows.
+      const reach = o.bubble * (0.6 / (p + 0.25)) ** 0.67;
+      if (o.bubble > 0.3 && dist < reach) {
+        const f = dist / reach, rim = clamp((f - 0.72) * 3.6), near = clamp(1 - dist / (o.bubble * 0.3 + 0.01));
+        const e = (1 - Math.exp(-1.7 * p)) * (0.4 + 0.75 * tex.fine[j * N + i] ** 2) * (0.75 + 0.7 * rim);
+        // Red hydrogen, with green-blue oxygen close to the star and a brighter edge where the ultraviolet runs out.
+        R = e * (1 - 0.55 * near + 0.1 * rim); G = e * (0.3 + 0.5 * near + 0.3 * rim); B = e * (0.4 + 0.4 * near + 0.15 * rim);
+        dust *= 0.45;
+      } else {
+        // Dust scatters starlight. Thin dust glows; thick dust shadows itself.
+        const lit = clamp(Math.log10(Math.max(o.L / Math.max(dist, 1) ** 2, 1e-9)) / 3);
+        const s2 = lit * p * Math.exp(-1.5 * p) * 3.4 * (0.6 + 0.6 * tex.fine[j * N + i]);
+        R = blue[0] * s2; G = blue[1] * s2; B = blue[2] * s2;
+      }
+      const top = Math.max(R, G, B), a = Math.max(dust, Math.min(1, top)), k = j * N * 4 + i * 4;
+      const sc = top > 1 ? 1 / top : 1;
+      out[k] = (R * sc / a) * 255; out[k + 1] = (G * sc / a) * 255; out[k + 2] = (B * sc / a) * 255; out[k + 3] = a * 255;
+    }
+  }
+  tex.ctx.putImageData(img, 0, 0);
+}
+
+let shellTex = null;
+/** The threads and knots of a supernova remnant, on a grid where the shock front is a circle of radius 1. */
+function shellField(N) {
+  if (shellTex && shellTex.N === N) return shellTex;
+  const threads = new Float32Array(N * N), knots = new Float32Array(N * N), pick = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const u = ((i + 0.5) / N * 2 - 1) * 1.25, v = ((j + 0.5) / N * 2 - 1) * 1.25, k = j * N + i;
+      const rad = Math.hypot(u, v), th = Math.atan2(v, u) / (2 * Math.PI) + 0.5;
+      // Long thin threads lying along the shell: noise stretched around the circle.
+      const wob = 0.12 * (fbm(u * 3, v * 3, 3, 31) - 0.5);
+      threads[k] = fbm(th * 13, (rad + wob) * 26, 4, 41, 13, true) ** 9 * 5 + fbm(th * 6, (rad + wob * 1.5) * 12, 3, 47, 6, true) ** 10 * 3;
+      knots[k] = Math.max(0, fbm(u * 9, v * 9, 5, 53) - 0.4) ** 1.4 * 9;
+      pick[k] = fbm(u * 4.5 + 9, v * 4.5, 4, 67);
+    }
+  }
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = N;
+  shellTex = { N, threads, knots, pick, canvas, ctx: canvas.getContext('2d'), key: '' };
+  return shellTex;
+}
+
+function paintShell(tex, young, fade) {
+  const key = `${young.toFixed(3)}|${fade.toFixed(3)}`;
+  if (tex.key === key) return;
+  tex.key = key;
+  const { N } = tex, img = tex.ctx.createImageData(N, N), out = img.data;
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const u = ((i + 0.5) / N * 2 - 1) * 1.25, v = ((j + 0.5) / N * 2 - 1) * 1.25, k = j * N + i;
+      const rad = Math.hypot(u, v);
+      if (rad > 1.02) continue;
+      // A hollow shell seen from outside is brightest at its rim, where we look along it.
+      const limb = Math.min(1, 0.3 / Math.sqrt(Math.max(1.03 - rad * rad, 0.02)));
+      const edge = clamp((1.02 - rad) * 14);
+      // Young: a ring of bright knots of debris inside the shock, and a smooth blue glow. Old: fine threads on the shell.
+      const ring = Math.exp(-(((rad - 0.72) / 0.2) ** 2));
+      const bY = ring * tex.knots[k] * 1.5, bO = limb * tex.threads[k] * 1.5;
+      const b = (young * bY + (1 - young) * bO) * edge, sel = tex.pick[k];
+      // Colors as in photographs: red from hydrogen and sulfur, green-blue from oxygen.
+      const t = clamp((sel - 0.42) / 0.16), t2 = clamp((sel - 0.5) / 0.14);
+      const warm = [lerp(1, 0.4, t), lerp(0.36, 0.9, t), lerp(0.38, 0.82, t)], hot = [lerp(1, 0.55, t2), lerp(0.66, 0.9, t2), lerp(0.46, 0.84, t2)];
+      const haze = young * 0.3 * clamp(1 - rad * rad) + 0.07 * limb * edge;
+      let R = b * lerp(warm[0], hot[0], young) + haze * 0.55, G = b * lerp(warm[1], hot[1], young) + haze * 0.68, B = b * lerp(warm[2], hot[2], young) + haze;
+      const top = Math.max(R, G, B);
+      if (top <= 0.003) continue;
+      const a = Math.min(1, top) * fade, sc = 1 / top, q = k * 4;
+      out[q] = R * sc * 255; out[q + 1] = G * sc * 255; out[q + 2] = B * sc * 255; out[q + 3] = a * 255;
+    }
+  }
+  tex.ctx.putImageData(img, 0, 0);
+}
 
 const starColor = (T) => blackbody(Math.min(T, 40000)).map((v) => v * 255);
 
@@ -66,42 +194,18 @@ function cloudScene(g, cx, cy, U, o, time, narrow) {
     g.beginPath(); g.arc(cx + f.x * U * 1.3, cy + f.y * U * 1.05, 0.4 + f.m * 0.8, 0, TAU); g.fill();
   }
 
-  // The dust itself, which blocks what is behind it.
+  // The cloud: dust that hides what is behind it, and whatever light the star draws from it.
+  const tex = cloudField(narrow ? 420 : 640);
+  paintCloud(tex, o, c, -(0.04 * U) / px);
   g.globalCompositeOperation = 'source-over';
-  const dark = (b, a) => {
-    const x = cx + b.x * R, y = cy + b.y * R, rr = b.size * R * 1.25;
-    const gr = g.createRadialGradient(x, y, 0, x, y, rr);
-    gr.addColorStop(0, `rgba(4,5,11,${a})`); gr.addColorStop(0.55, `rgba(4,5,11,${a * 0.7})`); gr.addColorStop(1, 'rgba(4,5,11,0)');
-    g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.fill();
-  };
-  for (const b of BLOBS) if (!b.front) dark(b, 0.7);
-
-  // The light it gives back. Each blob is lit by the starlight that reaches it.
-  g.globalCompositeOperation = 'lighter';
-  const starLy = [o.d, -0.04 * U / px];
-  const blue = mix(c, [110, 150, 255], 0.65);
-  for (const b of BLOBS) {
-    const x = cx + b.x * R, y = cy + b.y * R, rr = b.size * R * 1.2;
-    const dist = Math.hypot(b.x * CLOUD_R - starLy[0], b.y * CLOUD_R - starLy[1]);
-    const breath = 1 + 0.05 * Math.sin(time * 0.5 + b.k * 20);
-    if (o.kind === 'emission' && dist < o.bubble) {
-      // Inside the ionized bubble: red hydrogen, turning teal near the star and brightest at the bubble's edge.
-      const f = dist / o.bubble, col = mix(mix([120, 220, 210], [255, 70, 95], clamp(f * 2.2)), [255, 150, 120], clamp((f - 0.75) * 4));
-      glow(x, y, rr, [[0, rgba(col, 0.1 + 0.05 * b.k)], [1, rgba(col, 0)]], breath * lerp(0.7, 1, clamp((f - 0.6) * 2.5)));
-    } else {
-      const lit = clamp(Math.log10(Math.max(o.L / Math.max(dist, 1) ** 2, 1e-9)) / 3);
-      if (lit > 0.02) glow(x, y, rr, [[0, rgba(blue, 0.07 + 0.05 * b.k)], [1, rgba(blue, 0)]], lit * breath);
-    }
-  }
-  if (o.kind === 'emission') {
-    // The edge of the bubble: the ionization front, where ultraviolet light runs out.
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(tex.canvas, cx - SPAN * R, cy - SPAN * R, 2 * SPAN * R, 2 * SPAN * R);
+  if (o.bubble * px > 6 && o.bubble > o.gap) {
+    // How far the star's ultraviolet light would reach in gas of even density.
     const rb = Math.min(o.bubble * px, U * 1.6);
-    g.strokeStyle = 'rgba(255,170,150,.22)'; g.lineWidth = 1.2; g.setLineDash([3, 5]);
+    g.strokeStyle = 'rgba(255,170,150,.2)'; g.lineWidth = 1; g.setLineDash([3, 5]);
     g.beginPath(); g.arc(sx, sy, rb, 0, TAU); g.stroke(); g.setLineDash([]);
   }
-  // Lanes of dust in front of the glow.
-  g.globalCompositeOperation = 'source-over';
-  for (const b of BLOBS) if (b.front) dark(b, 0.5);
 
   g.globalCompositeOperation = 'lighter';
   point(g, sx, sy, clamp(1.6 + Math.log10(o.L + 1) * 0.55, 1.6, 5.5), c, off ? 0.7 : 1);
@@ -109,7 +213,7 @@ function cloudScene(g, cx, cy, U, o, time, narrow) {
   if (off) label(g, 'the star is off this picture, farther right →', sx, sy + 34, FAINT, font(11.5), 'right');
   else label(g, 'the star', sx, sy + 30, FAINT, font(11.5));
   if (o.kind === 'emission' && !narrow) label(g, 'dashed: how far its ultraviolet light reaches', sx, Math.max(sy - Math.min(o.bubble * px, U * 0.9) - 8, 84), FAINT, font(11.5));
-  return px;
+  return { px, bottom: cy + R * 1.18 };
 }
 
 function planetaryScene(g, cx, cy, U, o, time) {
@@ -131,32 +235,24 @@ function planetaryScene(g, cx, cy, U, o, time) {
   }
   g.restore();
   disk(cx, cy, U * 0.02, lit ? HOT : c, lerp(1, 0.75, clamp((o.age - 12000) / 13000)));
-  return Rpx / o.radius;
+  return { px: Rpx / o.radius, bottom: cy + Rpx * 1.02 };
 }
 
-function remnantScene(g, cx, cy, U, o, time) {
-  const Rpx = U * lerp(0.16, 0.66, clamp(Math.log10(o.age / 10) / 4));
-  const young = clamp(1 - Math.log10(o.age / 100) / 1.6); // 1 when a century old, 0 by about 4,000 years
+function remnantScene(g, cx, cy, U, o, time, narrow) {
+  const Rpx = U * lerp(0.2, 0.68, clamp(Math.log10(o.age / 10) / 4));
+  const young = clamp(1 - Math.log10(o.age / 150) / 1.5); // 1 when new, 0 by about 5,000 years
+  const tex = shellField(narrow ? 420 : 640);
+  paintShell(tex, young, o.fade);
   g.globalCompositeOperation = 'lighter';
-  // The shock front: hot and blue-white when young, breaking into red and teal threads as it cools.
-  shell(cx, cy, Rpx * 1.03, mix([150, 190, 255], WHITE, young * 0.5), o.fade * (0.25 + 0.6 * young), 0.1);
-  if (young > 0) glow(cx, cy, Rpx * 0.9, [[0, rgba([170, 200, 255], 0.3)], [0.7, rgba([150, 180, 255], 0.12)], [1, rgba([150, 180, 255], 0)]], young * o.fade);
-  g.lineCap = 'round';
-  const palette = [[255, 90, 95], TEAL, [255, 170, 120], [150, 190, 255]];
-  for (const t of THREADS) {
-    const col = mix(WHITE, palette[Math.floor(t.k * palette.length)], clamp(1.2 - young));
-    const a = t.a + 0.03 * Math.sin(time * 0.2 + t.k * 30), rr = Rpx * t.rf * (1 - young * 0.25 * t.k);
-    g.strokeStyle = rgba(col, (0.25 + 0.4 * (1 - young)) * o.fade); g.lineWidth = t.w;
-    // Young debris streams outward; old threads lie along the shell.
-    g.beginPath();
-    if (young > 0.45) { g.moveTo(cx + Math.cos(a) * rr * (1 - t.len * 0.5), cy + Math.sin(a) * rr * (1 - t.len * 0.5)); g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
-    else g.arc(cx, cy, rr, a, a + t.len * 0.7);
-    g.stroke();
-  }
-  clumps(cx, cy, Rpx * 0.82, [[255, 90, 95], TEAL, AMBER], o.fade * 0.7, time);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(tex.canvas, cx - 1.25 * Rpx, cy - 1.25 * Rpx, 2.5 * Rpx, 2.5 * Rpx);
+  // The shock front itself: a thin, sharp edge, bright in X-rays while the remnant is young.
+  g.strokeStyle = rgba([170, 200, 255], (0.18 + 0.5 * young) * o.fade); g.lineWidth = 1.2;
+  g.beginPath(); g.arc(cx, cy, Rpx, 0, TAU); g.stroke();
   // What the explosion left in the middle, if it was a collapsing star.
-  disk(cx, cy, U * 0.008, HOT, 0.9);
-  return Rpx / o.radius;
+  disk(cx, cy, Math.max(1.5, U * 0.006), HOT, 0.9);
+  void time;
+  return { px: Rpx / o.radius, bottom: cy + Rpx * 1.02 };
 }
 
 /** Draw the scene for `o` (from model.js) in the window w by h. */
@@ -165,10 +261,11 @@ export function drawNebula(ctx, w, h, o, time) {
   const narrow = w <= 860;
   const cx = w / 2 + (narrow ? 0 : w * 0.02), cy = h * (narrow ? 0.47 : 0.46), U = narrow ? Math.min(w * 0.44, h * 0.24) : Math.min(w * 0.3, h * 0.5);
   ctx.save();
-  let px;
-  if (o.kind === 'planetary') px = planetaryScene(ctx, cx, cy, U, o, time);
-  else if (o.kind === 'remnant') px = remnantScene(ctx, cx, cy, U, o, time);
-  else px = cloudScene(ctx, cx, cy, U, o, time, narrow);
+  let made;
+  if (o.kind === 'planetary') made = planetaryScene(ctx, cx, cy, U, o, time);
+  else if (o.kind === 'remnant') made = remnantScene(ctx, cx, cy, U, o, time, narrow);
+  else made = cloudScene(ctx, cx, cy, U, o, time, narrow);
   ctx.restore();
-  ruler(ctx, cx, cy + U * (narrow ? 1.02 : 0.76), px, U * 0.7);
+  // The ruler sits just under whatever was drawn.
+  ruler(ctx, cx, made.bottom + 18, made.px, U * 0.7);
 }

@@ -20,14 +20,24 @@ function initNav() {
     btn.setAttribute('aria-expanded', String(on));
   };
   btn.addEventListener('click', () => open(!nav.classList.contains('open')));
-  // A group's menu opens on hover or focus by CSS alone; a tap toggles it, for touch screens.
+  // A group's menu opens on hover, keyboard focus or a tap.
   const groups = [...nav.querySelectorAll('.group')];
   const shut = (except) => { for (const g of groups) if (g !== except) { g.classList.remove('open'); g.firstElementChild.setAttribute('aria-expanded', 'false'); } };
+  const hover = matchMedia('(hover: hover)');
+  const show = (g, on) => { g.classList.toggle('open', on); g.firstElementChild.setAttribute('aria-expanded', String(on)); };
   for (const g of groups) {
-    g.firstElementChild.addEventListener('click', () => {
-      shut(g);
-      g.firstElementChild.setAttribute('aria-expanded', String(g.classList.toggle('open')));
+    // With a mouse: open while the pointer is over the group, and close when it leaves.
+    g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !phone.matches) { shut(g); show(g, true); } });
+    g.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse' || phone.matches) return;
+      show(g, false);
+      if (g.contains(document.activeElement)) document.activeElement.blur();
     });
+    // By touch: a tap opens it and a second tap closes it. With a mouse a click just keeps it open.
+    g.firstElementChild.addEventListener('click', () => { shut(g); show(g, hover.matches ? true : !g.classList.contains('open')); });
+    // By keyboard: open while focus is inside.
+    g.addEventListener('focusin', () => { if (g.firstElementChild.matches(':focus-visible') || g.querySelector('a:focus-visible')) show(g, true); });
+    g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget)) show(g, false); });
   }
   addEventListener('pointerdown', (e) => { if (!nav.contains(e.target)) { open(false); shut(); } });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { open(false); shut(); document.activeElement?.blur?.(); } });

@@ -34,7 +34,8 @@ html.intro body.landing h1 { color: transparent; text-shadow: none; transition: 
 /* Five columns. Each group of cards takes as many columns as it has cards, under its own heading,
    so groups sit side by side while they fit and start a new row when they do not. */
 .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px 14px; margin-top: clamp(28px, 6vh, 64px); }
-.cardGroup { grid-column: span var(--n); display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 10px 14px; }
+/* The heading keeps its own height and the cards take the rest, so cards in neighboring groups line up. */
+.cardGroup { grid-column: span var(--n); display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: auto 1fr; gap: 10px 14px; }
 .cardGroup > h2 { grid-column: 1 / -1; font: 500 13px/1.2 var(--sans); color: var(--faint); }
 .card {
   display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 20px;
