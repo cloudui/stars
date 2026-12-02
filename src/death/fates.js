@@ -51,7 +51,7 @@ export const FATES = [
       '<b>Planetary nebulae</b> have nothing to do with planets. William Herschel named them in the 1780s because they looked like planets’ disks in his telescope.',
       'The colors are real: blue-green from oxygen, red from hydrogen and nitrogen.',
       'A teaspoon of white dwarf would weigh about 5 tons.',
-      'No white dwarf can be heavier than 1.4 Suns, the <b>Chandrasekhar limit</b>. One pushed toward it by a companion star explodes as a <b>Type Ia supernova</b>, a different event from the supernovae further up this scale.',
+      'No white dwarf can be heavier than 1.4 Suns, the <b>Chandrasekhar limit</b>. One pushed toward it by a companion star explodes as a <a href="typeia"><b>Type Ia supernova</b></a>, a different event from the supernovae further up this scale.',
     ],
     examples: [{ name: 'the Sun', star: 'sun', u: 0.9 }, { name: 'Sirius B', star: 'siriusb', u: 0.55 }],
   },

@@ -11,6 +11,7 @@ Six pages:
 - **Inside a star** (`star.html`): eight real stars in 3D.
 - **Compare stars** (`compare.html`): the eight stars side by side by size, lifetime and brightness.
 - **How stars are born** (`birth.html`) and **How stars die** (`death.html`).
+- **Pairs of stars** (`binary.html`) and **Type Ia supernovae** (`typeia.html`).
 
 On a phone the navigation folds into a menu and the side panels open as sheets, so the picture stays visible.
 
@@ -47,6 +48,14 @@ Every timeline starts at the star's birth, so the remnants can be scrubbed back 
 
 `death.html`. Set the mass a star is born with and watch how it ends: a quiet fade, a planetary nebula and white dwarf, a supernova and neutron star, or a black hole. A scale shows where the dividing lines fall and which known stars sit where. Each ending links back to the star that goes through it.
 
+## Pairs of stars
+
+`binary.html`. Two stars in orbit, seen from above. Set the two masses and the gap between them, choose what each one is, and swell the first star until it fills its Roche lobe and spills gas onto the other. The page works out the orbit and names the kind of pair. Seven real pairs to start from, from Sirius and Algol to Cygnus X-1 and the Hulse–Taylor pulsar.
+
+## Type Ia supernovae
+
+`typeia.html`. A white dwarf gains mass, from a companion or by merging with another white dwarf, until its carbon ignites near the 1.44-Sun limit and it is destroyed. With the light curve and what is left behind.
+
 ## Run it
 
 ```bash
@@ -74,6 +83,8 @@ Two things are deliberately not to scale in the normal view: the star's on-scree
 - `src/compare/` – the compare page: sizes at one scale, lifetimes on one axis, apparent against absolute magnitude
 - `site.js` – the list of pages, and the Vite plugin that writes the shared head tags and nav into each one
 - `src/birth/` – the star birth page, same layout as `src/death/`
+- `src/binary/` – the pairs page: the orbit and Roche lobe model with its real pairs, the drawing, and the panels
+- `src/typeia/` – the Type Ia page, same layout as `src/death/`
 - `src/death/` – the star death page: the classification and remnant model, the animated endings, and the mass scale
 - `scripts/og.html` – draws the link-preview image
 

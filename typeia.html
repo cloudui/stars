@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="event typeia">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="Animation of a white dwarf gaining mass and exploding"></canvas>
+
+    <section class="ident">
+      <!-- nav -->
+      <div class="about" data-tab="Facts">
+        <p class="kicker">Type Ia supernova</p>
+        <h1 id="fate"></h1>
+        <p class="phase" id="act"></p>
+        <p class="blurb" id="actText"></p>
+        <dl class="vitals" id="vitals"></dl>
+        <p class="unit" id="honest"></p>
+        <p class="examples" id="examples"></p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" data-tab="Limit and light">
+      <h2>One limit decides</h2>
+      <p class="hint">No white dwarf can hold more than 1.44 Suns. Carbon ignites just before it gets there.</p>
+      <svg id="gauge" viewBox="0 0 300 78" role="img" aria-label="The white dwarf's mass against the Chandrasekhar limit"></svg>
+      <h4>The light it gives off</h4>
+      <svg id="curve" viewBox="0 0 300 172" role="img" aria-label="Brightness of a Type Ia supernova over 150 days, compared with a Type II"></svg>
+      <p class="note" id="curveNote"></p>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <div class="choice" id="routes"></div>
+      <label class="mass">
+        <span><span id="massLabel"></span> <output id="massOut" for="mass"></output></span>
+        <input id="mass" type="range" min="0" max="1000" step="1" />
+      </label>
+      <button id="play" type="button" aria-pressed="false">Play</button>
+      <div class="timeline">
+        <output id="ageBubble" for="scrub"></output>
+        <div class="track" id="track"></div>
+        <input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Progress through the supernova" />
+      </div>
+    </footer>
+
+    <script type="module" src="/src/typeia/main.js"></script>
+  </body>
+</html>

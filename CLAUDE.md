@@ -43,14 +43,15 @@ The direction the owner has described, still being worked out:
   - Lifetimes: all eight born together, one bar each on a shared time axis (stretched by default, with an even scale to show how lopsided it is), colored by the star's surface as it ages. The slider is the time since birth and shows what each star is at that moment.
   - Brightness: apparent magnitude against absolute magnitude. The slider moves all eight to one distance, from 1 AU to 100,000 light-years, with a button for 10 parsecs. Magnitudes are for visible light with no dust correction, and the page says so. This is about the stars' own light; how distances are measured still belongs in `../how-things-work`.
 - `birth.html`, an event page: how stars are born. Five acts (cold cloud, collapse and fragmentation, protostar, disk and jets, first light) with a slider for the mass of the clump, which decides what forms: brown dwarf, red dwarf, Sun-like, intermediate or massive star. Shows the class it becomes, how common that is, the time to ignition and its Hayashi/Henyey path on an HR diagram. Accepts `?m=<mass>`.
+- `binary.html`, an object page for pairs of stars, seen from above the orbit. Sliders for the two masses, the gap between them and how far the first star has swelled; a chooser for what each one is (star, white dwarf, neutron star, black hole); and seven real pairs to start from (Sirius, Alpha Centauri, Algol, W Ursae Majoris, T Coronae Borealis, Cygnus X-1, the Hulse–Taylor pulsar). The page works out the orbit (Kepler's third law), the balance point and the Roche lobes, draws gas spilling across when a star fills its lobe, and names the kind of pair: detached, semi-detached, contact, common envelope, cataclysmic variable, X-ray binary, compact pair. Accepts `?pair=<id>` or `?k1=&m1=&k2=&m2=&a=&w=`.
+- `typeia.html`, an event page: Type Ia supernovae. Two routes chosen in the dock (a white dwarf fed by a companion, or two white dwarfs merging), a slider for the mass, and three acts like the death page. The panel shows the dwarf's mass against the 1.44-Sun limit and a light curve (against a Type II) with a marker that follows the timeline. Two white dwarfs that stay under 1.38 Suns together merge without exploding. Accepts `?route=feed|merge&m=<mass>`.
 - `death.html`, an event page: how stars die. One slider for the mass a star is born with, five endings (helium white dwarf, planetary nebula and white dwarf, the 8 to 10 borderline, supernova and neutron star, black hole), each animated in three acts, with a mass scale showing the classification and the remnant mass against the Chandrasekhar and neutron-star limits. Accepts `?m=<mass>`. Each ending links to the star that goes through it, and each star links here.
 
 ## Ideas the owner has raised
 
-- More event pages as they come up (Type Ia supernovae with binaries, for one)
+- More event pages as they come up (novae and kilonovae could follow the pairs page)
 - More stars only where they teach something new: a T Tauri star (before the main sequence), Rigel, Vega
 - Star clusters on the HR diagram, where the main-sequence turnoff gives the cluster's age
-- Binaries and mass transfer (leads to Type Ia supernovae)
 - Neutron stars, black holes, nebulae and gas clouds
 - A constellation or sky view for picking famous stars
 - Formation of the Solar System (probably its own explorer)
@@ -82,9 +83,11 @@ Add a new star only if it shows something the existing ones do not.
 - `src/landing/`: the landing page (`main.js`, `landing.css`). `wordmark.js` draws the Cosmodex wordmark: Righteous, with the o as a black hole (gas falling in, a jet), and on the first visit of a session an opening: the page starts dark (an `intro` class on `<html>`, set by a script in `index.html`'s head), a star collapses into the hole, and its flash brings the page up. Any click, key or scroll skips it; clicking the wordmark replays it; reduced motion skips it.
 - `src/home/`: the life map page (`life.html`). `map.js` is the stages, their text and links; `main.js` lays out and draws the SVG map; `home.css`.
 - `src/ui.js`, `src/main.js`: panels, timeline, HR diagram and the render loop for the star page.
-- `src/event.css`: styles shared by the event pages (stage canvas, mass scale, mass slider).
+- `src/event.css`: styles shared by the event pages and the pages built like them (stage canvas, mass scale, mass slider, the `.rows` list, the `.choice` row of buttons).
 - `src/compare/`: the compare page. `main.js` owns the sky, dock and switching; `sizes.js`, `lives.js` and `light.js` are the three views, each drawing on one 2D canvas and filling the panels; `common.js` is formatting and how a star is drawn in 2D. Each star's `distLy` and `vmag` (distance and apparent visual magnitude) live in its data file.
 - `src/birth/`: the star birth page, laid out like `src/death/`: `model.js`, `stage.js`, `main.js`.
+- `src/binary/`: the pairs page. `model.js` is the physics (sizes, Kepler, Roche lobes, the classification and its text) and the real pairs with their sources; `stage.js` draws the pair on a 2D canvas; `main.js` is the sliders and panels. `window.__binary` exposes `load(id)`, `set({...})` and `state`.
+- `src/typeia/`: the Type Ia page. `model.js` is the two routes, their text, the light curves and facts; `stage.js` draws them using the glow and explosion helpers exported from `src/death/stage.js`; `main.js` is the panels. `window.__typeia` exposes `setRoute`, `setMass`, `setP`.
 - `src/death/`: the star death page. `fates.js` is the classification, text and remnant model; `stage.js` draws the endings on a 2D canvas; `main.js` is the panels and mass scale.
 
 ### Things to know before changing the star page

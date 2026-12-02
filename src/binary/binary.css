@@ -1,0 +1,18 @@
+/* The pairs page. Reuses the panels, dock and type from style.css and event.css. */
+body.binary .dock { padding: 12px 18px; gap: 18px; }
+body.binary .mass { flex: 1 1 180px; margin-bottom: 0; min-width: 0; }
+body.binary .mass span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.binary .mass input::-webkit-slider-runnable-track { background: rgba(190, 205, 240, 0.28); }
+body.binary .mass input::-moz-range-track { background: rgba(190, 205, 240, 0.28); }
+body.binary .mass input:disabled { opacity: 0.35; }
+body.binary .blurb b { color: var(--bone); font-weight: 600; }
+body.binary .vitals small { display: block; font-size: 12px; color: var(--faint); }
+
+body.binary .choice button { padding: 6px 4px; }
+
+@media (max-width: 860px) {
+  body.binary .dock { flex-wrap: wrap; gap: 8px 14px; padding: 10px 12px; }
+  body.binary .mass { flex: 1 1 40%; font-size: 12px; }
+  body.binary .mass span { white-space: normal; }
+  body.binary .mass output { display: block; font-size: 12.5px; margin-left: 0; }
+}

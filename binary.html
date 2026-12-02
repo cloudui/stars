@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="event binary">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="Two stars in orbit around each other, seen from above"></canvas>
+
+    <section class="ident">
+      <!-- nav -->
+      <div class="about" data-tab="Facts">
+        <p class="kicker">Pairs of stars</p>
+        <h1 id="name"></h1>
+        <p class="phase" id="cls"></p>
+        <p class="blurb" id="text"></p>
+        <dl class="vitals" id="vitals"></dl>
+        <p class="unit" id="honest"></p>
+        <p class="examples" id="links"></p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" data-tab="Real pairs">
+      <h2>Real pairs</h2>
+      <p class="hint">Pick a pair, then change it with the sliders below: move the two apart, or swell one until it spills.</p>
+      <ul class="rows" id="rows"></ul>
+      <h4>What the first one is</h4>
+      <div class="choice" id="kind1"></div>
+      <h4>What the second one is</h4>
+      <div class="choice" id="kind2"></div>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <label class="mass">
+        <span>First one’s mass <output id="m1Out" for="m1"></output></span>
+        <input id="m1" type="range" min="0" max="1000" step="1" />
+      </label>
+      <label class="mass">
+        <span>Second one’s mass <output id="m2Out" for="m2"></output></span>
+        <input id="m2" type="range" min="0" max="1000" step="1" />
+      </label>
+      <label class="mass">
+        <span>Distance apart <output id="aOut" for="a"></output></span>
+        <input id="a" type="range" min="0" max="1000" step="1" />
+      </label>
+      <label class="mass">
+        <span>Swell the first star <output id="wOut" for="w"></output></span>
+        <input id="w" type="range" min="0" max="1000" step="1" />
+      </label>
+    </footer>
+
+    <script type="module" src="/src/binary/main.js"></script>
+  </body>
+</html>

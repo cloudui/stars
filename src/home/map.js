@@ -50,7 +50,7 @@ export const LANES = [
         links: [death(60, 'Watch the collapse'), star('eta', 'Eta Carinae’s last moments', 0.87)] },
       { id: 'hole', kind: 'hole', name: 'Black hole', sub: 'Eta Carinae’s end',
         text: 'A collapsed core heavier than about 2.2 Suns (the limit is uncertain, perhaps as high as 3). Inside its event horizon, a few tens of kilometers across, nothing gets out, light included. Cygnus X-1, the first one identified, holds about 21 Suns.',
-        links: [star('eta', 'What Eta Carinae leaves', 0.95), death(60)] },
+        links: [star('eta', 'What Eta Carinae leaves', 0.95), death(60), { href: 'binary?pair=cygx1', label: 'Cygnus X-1 and its star' }] },
     ],
   },
   {
@@ -67,7 +67,7 @@ export const LANES = [
         links: [death(18, 'Watch the explosion'), star('betelgeuse', 'From inside Betelgeuse', 0.925), star('crab', 'The supernova of 1054', 0.785)] },
       { id: 'ns', kind: 'ns', name: 'Neutron star', sub: 'the Crab Pulsar',
         text: 'More than the Sun’s mass in a ball about 24 km across, held up by neutron degeneracy pressure: neutrons refusing to be packed any closer. The Crab Pulsar, 6,500 light-years away, spins 30 times a second and sweeps beams of radiation past Earth.',
-        links: [star('crab', 'The Crab Pulsar'), death(18)] },
+        links: [star('crab', 'The Crab Pulsar'), death(18), { href: 'binary?pair=psr', label: 'Two neutron stars in orbit' }] },
     ],
   },
   {
@@ -101,7 +101,7 @@ export const LANES = [
         links: [death(1, 'Watch it happen'), star('sun', 'The Sun shedding its layers', 0.93), star('siriusb', 'Sirius B, 120 million years ago', 0.57)] },
       { id: 'wd', kind: 'wd', T: 25000, name: 'White dwarf', sub: 'Sirius B',
         text: 'The core left behind: roughly the Sun’s mass in a ball the size of Earth, held up by electron degeneracy pressure, which is electrons refusing to be packed any closer. No fusion. It only cools. About 97% of all stars end this way. Sirius B, 8.6 light-years away, is the nearest.',
-        links: [star('siriusb', 'Sirius B'), star('sun', 'The Sun as a white dwarf', 0.98), death(1)] },
+        links: [star('siriusb', 'Sirius B'), star('sun', 'The Sun as a white dwarf', 0.98), death(1), { href: 'binary?pair=sirius', label: 'Sirius A and B as a pair' }, { href: 'typeia', label: 'With a close partner: a Type Ia supernova' }] },
     ],
   },
   {

@@ -24,7 +24,7 @@ export const PAGES = {
     css: ['/src/event.css', '/src/home/home.css'],
   },
   'star.html': {
-    path: 'star', nav: 'Inside a star',
+    path: 'star', nav: 'Inside',
     title: 'Inside a star, through its life · Cosmodex',
     description: 'Rotate a 3D star, cut it open layer by layer and scrub through its life from birth to remnant. Eight stars from Proxima Centauri to the Crab Pulsar, with real numbers, fusion shells and an HR diagram.',
     css: [],
@@ -34,6 +34,18 @@ export const PAGES = {
     title: 'Compare stars: size, lifetime and brightness · Cosmodex',
     description: 'Eight real stars side by side. Fly from a neutron star the size of a city to a supergiant wider than the orbit of Mars, race their lifetimes, and move them to the same distance to see which is truly brightest.',
     css: ['/src/event.css', '/src/compare/compare.css'],
+  },
+  'binary.html': {
+    path: 'binary', nav: 'Pairs',
+    title: 'Pairs of stars: orbits, Roche lobes and mass transfer · Cosmodex',
+    description: 'Two stars in orbit, seen from above. Set their masses and the gap between them, swell one until it spills gas onto the other, and see what kind of pair that makes, from Sirius and Algol to Cygnus X-1.',
+    css: ['/src/event.css', '/src/binary/binary.css'],
+  },
+  'typeia.html': {
+    path: 'typeia', nav: 'Type Ia',
+    title: 'Type Ia supernovae: a white dwarf pushed past its limit · Cosmodex',
+    description: 'Feed a white dwarf from a companion star, or merge two, and watch it reach the Chandrasekhar limit and destroy itself. With the light curve, what is left behind and the supernovae of 1006, 1572 and 1604.',
+    css: ['/src/event.css', '/src/typeia/typeia.css'],
   },
   'birth.html': {
     path: 'birth', nav: 'Birth',
@@ -49,9 +61,10 @@ export const PAGES = {
   },
 };
 
-// The nav, in groups: home, single stars, events. A thin rule separates the
-// groups. New kinds of page (pairs of stars, nebulae, clusters) get a group.
-const NAV = [['index.html'], ['life.html', 'star.html', 'compare.html'], ['birth.html', 'death.html']];
+// The nav, in groups: home, single stars, births and deaths, pairs of stars and the
+// supernova they cause. A thin rule separates the groups. New kinds of page
+// (nebulae, clusters, galaxies) get a group.
+const NAV = [['index.html'], ['life.html', 'star.html', 'compare.html'], ['birth.html', 'death.html'], ['binary.html', 'typeia.html']];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 

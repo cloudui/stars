@@ -1,18 +1,18 @@
 // Draws the last three acts of a star's life on a 2D canvas, with additive
 // glows. p runs 0..1: the last act of the living star, the end, what is left.
 
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const lerp = (a, b, t) => a + (b - a) * t;
-const seg = (p, a, b) => clamp((p - a) / (b - a));
-const ease = (t) => t * t * (3 - 2 * t);
-const mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
-const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp(a)})`;
+export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const seg = (p, a, b) => clamp((p - a) / (b - a));
+export const ease = (t) => t * t * (3 - 2 * t);
+export const mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+export const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp(a)})`;
 
 export const ACT_ENDS = [0.4, 0.7, 1];
 
-const WHITE = [255, 255, 255];
-const RED = [255, 96, 52], ORANGE = [255, 150, 78], BLUE = [170, 200, 255], HOT = [205, 226, 255];
-const TEAL = [70, 215, 190], CRIMSON = [225, 60, 80], AMBER = [255, 140, 50];
+export const WHITE = [255, 255, 255];
+export const RED = [255, 96, 52], ORANGE = [255, 150, 78], BLUE = [170, 200, 255], HOT = [205, 226, 255];
+export const TEAL = [70, 215, 190], CRIMSON = [225, 60, 80], AMBER = [255, 140, 50];
 
 function rng(seed) {
   let s = seed;
@@ -23,8 +23,10 @@ const BLOBS = Array.from({ length: 70 }, () => ({ a: r1() * 6.283, rf: 0.72 + r1
 const SHARDS = Array.from({ length: 340 }, () => ({ a: r1() * 6.283, s: 0.35 + 0.65 * Math.pow(r1(), 0.5), len: 0.05 + r1() * 0.16, k: r1(), w: 0.6 + r1() * 1.6 }));
 
 let g;
+/** The drawing helpers below are shared with the Type Ia page, which sets the canvas to draw on here. */
+export function useCtx(ctx) { g = ctx; }
 
-function glow(x, y, r, stops, alpha = 1) {
+export function glow(x, y, r, stops, alpha = 1) {
   if (r <= 0 || alpha <= 0) return;
   const gr = g.createRadialGradient(x, y, 0, x, y, r);
   for (const [o, c] of stops) gr.addColorStop(o, c);
@@ -34,14 +36,14 @@ function glow(x, y, r, stops, alpha = 1) {
 }
 
 /** A star's disk with a soft halo. */
-function star(x, y, r, c, bright = 1) {
+export function star(x, y, r, c, bright = 1) {
   if (bright <= 0) return;
   glow(x, y, r * 2.8, [[0, rgba(c, 0.3)], [0.36, rgba(c, 0.14)], [1, rgba(c, 0)]], bright);
   glow(x, y, r, [[0, rgba(mix(c, WHITE, 0.8), 1)], [0.5, rgba(mix(c, WHITE, 0.3), 1)], [0.9, rgba(c, 0.92)], [1, rgba(c, 0)]], bright);
 }
 
 /** A hollow shell seen in projection: bright at its edge. */
-function shell(x, y, r, c, alpha, thick = 0.35) {
+export function shell(x, y, r, c, alpha, thick = 0.35) {
   if (r <= 0 || alpha <= 0) return;
   const gr = g.createRadialGradient(x, y, r * (1 - thick), x, y, r * 1.06);
   gr.addColorStop(0, rgba(c, 0.05)); gr.addColorStop(0.8, rgba(c, 0.5)); gr.addColorStop(0.93, rgba(c, 0.7)); gr.addColorStop(1, rgba(c, 0));
@@ -50,7 +52,7 @@ function shell(x, y, r, c, alpha, thick = 0.35) {
   g.globalAlpha = 1;
 }
 
-function clumps(x, y, r, colors, alpha, time) {
+export function clumps(x, y, r, colors, alpha, time) {
   for (const b of BLOBS) {
     const c = colors[Math.floor(b.k * colors.length)];
     const a = b.a + time * 0.01 * (b.k - 0.5);
@@ -92,7 +94,7 @@ function nebula(cx, cy, U, p, time, heavy) {
   }
 }
 
-function explosion(cx, cy, U, e, late, time, strength, palette) {
+export function explosion(cx, cy, U, e, late, time, strength, palette) {
   // e: 0..1 through the blast; late: 0..1 through the aftermath.
   const flash = e < 0.1 ? e / 0.1 : Math.exp(-(e - 0.1) * 7);
   const R = U * (0.3 + 0.62 * Math.pow(e, 0.6)) * (1 + 0.14 * late);

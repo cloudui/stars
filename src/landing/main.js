@@ -15,6 +15,7 @@ mountWordmark(document.querySelector('.hero h1'), { still });
 
 // ---------- the ways in ----------
 
+const rays = (r0, r1, n = 8) => Array.from({ length: n }, (_, i) => `<path d="M0,${-r0}V${-r1}" transform="rotate(${(i * 360) / n})"/>`).join('');
 const CARDS = [
   {
     href: 'life', title: 'The life of a star', tag: 'Start here',
@@ -87,12 +88,32 @@ const CARDS = [
       <ellipse cx="110" cy="48" rx="42" ry="36" fill="url(#dNeb)" filter="url(#dRag)" transform="rotate(-24 110 48)"/>
       <circle cx="110" cy="48" r="7" fill="url(#dWd)"/><circle cx="110" cy="48" r="1.8" fill="#fff"/>`,
   },
+  {
+    href: 'binary', title: 'Pairs of stars', tag: 'Seven real pairs',
+    text: 'Two stars, one orbit. Swell one until it spills.',
+    art: `<g fill="none" stroke="rgba(255,198,92,.5)" stroke-dasharray="2 4">
+        <path d="M122,48C108,26 62,22 46,48C62,74 108,70 122,48Z"/><path d="M122,48C132,34 160,32 172,48C160,64 132,62 122,48Z"/></g>
+      <path d="M118,47C134,46 142,42 150,40" fill="none" stroke="#ffe2be" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
+      <path d="M122,48C108,28 66,24 50,48C66,72 108,68 122,48Z" fill="#ff9a5c"/>
+      <circle cx="154" cy="48" r="11" fill="none" stroke="rgba(255,170,110,.6)" stroke-width="5"/>
+      <circle cx="154" cy="48" r="4" fill="#dbe8ff"/>`,
+  },
+  {
+    href: 'typeia', title: 'Type Ia supernova', tag: 'One limit: 1.44 Suns',
+    text: 'A white dwarf gains too much and is destroyed.',
+    art: `<g transform="translate(126,48)">
+        <circle r="38" fill="rgba(150,190,255,.08)" stroke="rgba(190,215,255,.7)" stroke-width="1.5"/>
+        <g stroke="#ffc65c" stroke-width="1.4" stroke-linecap="round">${rays(14, 32, 20)}</g>
+        <circle r="9" fill="#fff"/></g>
+      <circle cx="44" cy="56" r="20" fill="#ff8a5a"/>`,
+  },
 ];
 
 // The cards in groups, the same groups as the nav. A new kind of page gets a group here too.
 const CARD_GROUPS = [
   ['Single stars', ['life', 'star', 'compare']],
   ['Births and deaths', ['birth', 'death']],
+  ['Pairs of stars', ['binary', 'typeia']],
 ];
 $('cards').innerHTML = CARD_GROUPS.map(([name, hrefs]) => `
   <section class="cardGroup" style="--n:${hrefs.length}">
