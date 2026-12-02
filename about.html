@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="about">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="land">
+      <!-- nav -->
+      <main class="prose">
+        <p class="kicker"><a href="./">Cosmodex</a></p>
+        <h1>How this was made, and how far to trust it</h1>
+        <p class="lede">Cosmodex is a personal project: textbook astronomy turned into things you can turn over in your hands. It is meant to be right at the level of a good textbook, and honest about where it is not.</p>
+
+        <section>
+          <h2>Made with AI</h2>
+          <p>The code, drawings and text on this site were written with Claude, an AI model made by Anthropic, working to the direction of the site’s author, who chose what to build and reviewed each page. The figures were taken from the published sources listed below.</p>
+          <p>AI can state wrong things with confidence. The numbers on the pairs and Type Ia pages were checked against published values in December 2026, and several were corrected. The older pages have not had the same pass. If you find a mistake, please <a href="https://github.com/cloudui/stars/issues">report it</a>.</p>
+        </section>
+
+        <section>
+          <h2>How accurate it is</h2>
+          <p>It depends on which part of a page you are looking at. There are four kinds of content here, from firmest to loosest.</p>
+          <dl class="tiers">
+            <div>
+              <dt>Computed from exact physics</dt>
+              <dd>Orbital periods and speeds (Kepler’s third law), the balance point of a pair, Roche lobes, the path of a gas stream between two stars, the distance modulus that links apparent and absolute magnitude, and the width of a black hole’s event horizon. These are worked out by the page, not drawn.</dd>
+            </div>
+            <div>
+              <dt>Measured values of real objects</dt>
+              <dd>Masses, widths, temperatures, distances and periods of the named stars and pairs come from the papers below. Some are known to a percent (Sirius, the Hulse–Taylor pulsar); others are uncertain by a tenth or more (Betelgeuse, Eta Carinae, T Coronae Borealis), and the page says so where it matters.</dd>
+            </div>
+            <div>
+              <dt>Rounded and representative</dt>
+              <dd>Each star’s life is a handful of moments taken from published evolution models, with everything in between filled in smoothly. A real stellar evolution code would differ by 10 to 30 percent for the giants. The dividing masses between endings are approximate: published values for the line between white dwarf and supernova run from 7 to 11 Suns. Light curves are typical shapes, not fits to one supernova.</dd>
+            </div>
+            <div>
+              <dt>Illustrations</dt>
+              <dd>The animations (a cloud collapsing, a star exploding, a disk of gas, a nebula) are drawn to look right and to happen in the right order. None is a fluid simulation. Sizes are often compressed so that small things stay visible, and every page says where.</dd>
+            </div>
+          </dl>
+          <p>Some of the science is itself unsettled, and the pages say so: which route makes most Type Ia supernovae, what happens inside a common envelope, how stars of 8 to 10 Suns end, and how Eta Carinae will die.</p>
+        </section>
+
+        <section>
+          <h2>Sources</h2>
+          <p>The full citations, and notes on what was rounded, are in comments at the top of each data file in the <a href="https://github.com/cloudui/stars">source code</a>.</p>
+          <h3>The eight stars</h3>
+          <ul>
+            <li><b>The Sun:</b> Schröder &amp; Smith (2008), “Distant future of the Sun and Earth revisited”.</li>
+            <li><b>Proxima Centauri:</b> Boyajian et al. (2012); Kervella et al. (2017); its far future from Laughlin, Bodenheimer &amp; Adams (1997), “The end of the main sequence”.</li>
+            <li><b>Sirius A and B:</b> Bond et al. (2017); Davis et al. (2011); Holberg et al. (1998); crystallization timing after Tremblay et al. (2019).</li>
+            <li><b>Delta Cephei:</b> Mérand et al. (2015); Anderson et al. (2015); distance from Benedict et al. (2002).</li>
+            <li><b>Betelgeuse:</b> Joyce et al. (2020); its future from Woosley, Heger &amp; Weaver (2002).</li>
+            <li><b>Eta Carinae:</b> Hillier et al. (2001); Smith (2006).</li>
+            <li><b>The Crab Pulsar:</b> Lyne et al. (2015); Weisskopf et al. (2011).</li>
+            <li>Apparent magnitudes are from the SIMBAD database, and Proxima’s distance from its Gaia parallax.</li>
+          </ul>
+          <h3>Birth and death</h3>
+          <ul>
+            <li>White dwarf masses from the initial–final mass relation of Kalirai et al. (2008). Neutron star and black hole masses are representative.</li>
+            <li>Birth figures are rounded textbook values for gas with the Sun’s composition, with times to ignition from standard pre-main-sequence tracks.</li>
+          </ul>
+          <h3>Compare</h3>
+          <ul>
+            <li>Planet and Moon sizes from the NASA planetary fact sheets.</li>
+            <li>Sagittarius A*: GRAVITY Collaboration (2022). M87*: Event Horizon Telescope Collaboration (2019).</li>
+          </ul>
+          <h3>Pairs of stars</h3>
+          <ul>
+            <li>Roche lobe sizes from Eggleton (1983); where a stream settles from Frank, King &amp; Raine, <i>Accretion Power in Astrophysics</i>; merger times from Peters (1964); white dwarf widths from Nauenberg (1972).</li>
+            <li><b>Alpha Centauri:</b> Akeson et al. (2021). <b>Algol:</b> Baron et al. (2012). <b>W Ursae Majoris:</b> Gazeas et al. (2021). <b>T Coronae Borealis:</b> Hinkle et al. (2025); Fekel et al. (2000). <b>Cygnus X-1:</b> Miller-Jones et al. (2021). <b>The Hulse–Taylor pulsar:</b> Weisberg &amp; Huang (2016).</li>
+            <li>How common pairs are: Raghavan et al. (2010); Moe &amp; Di Stefano (2017); Winters et al. (2019).</li>
+          </ul>
+          <h3>Type Ia supernovae</h3>
+          <ul>
+            <li>Standard values from the review literature: a limit of 1.44 Suns, carbon ignition near 1.38, a peak of about 5 billion Suns some 18 days after the explosion, and about 0.6 Suns of nickel-56. Brightness of the supernova of 1006 from Winkler, Gupta &amp; Long (2003).</li>
+          </ul>
+        </section>
+
+        <p class="back"><a href="./">Back to the start</a></p>
+      </main>
+    </div>
+    <script type="module" src="/src/about/main.js"></script>
+  </body>
+</html>

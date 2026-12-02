@@ -1,0 +1,22 @@
+/* The about page: plain text over the sky. The one page with nothing to manipulate. */
+body.about #sky { cursor: default; pointer-events: none; }
+.prose { width: min(720px, 100%) !important; text-shadow: 0 1px 14px rgba(3, 4, 10, 0.95); }
+.prose .kicker { margin-bottom: 10px; }
+.prose a { color: var(--gold); text-underline-offset: 3px; }
+.prose .kicker a { color: var(--dim); text-decoration: none; }
+.prose h1 { font-size: clamp(32px, 4.4vw, 54px); line-height: 1.04; margin: 0 0 16px; }
+.prose .lede { color: var(--dim); font-size: clamp(16px, 1.35vw, 19px); line-height: 1.5; }
+.prose section { margin-top: 38px; padding: 22px 24px 24px; background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 14px; text-shadow: none; }
+.prose h2 { font-size: 24px; font-weight: 400; margin-bottom: 10px; }
+.prose h3 { font: 500 13px/1.2 var(--sans); font-variation-settings: normal; color: var(--gold); margin: 20px 0 6px; }
+.prose p, .prose li, .prose dd { color: var(--dim); font-size: 14.5px; line-height: 1.55; }
+.prose p + p { margin-top: 10px; }
+.prose b, .prose dt { color: var(--bone); font-weight: 600; }
+.prose ul { padding-left: 18px; }
+.prose li { margin-top: 5px; }
+.tiers { margin: 14px 0; }
+.tiers div { padding: 10px 0; border-top: 1px solid var(--line); }
+.tiers dt { font-size: 14.5px; margin-bottom: 2px; }
+.tiers dd { margin: 0; }
+.prose .back { margin: 28px 0 10px; }
+@media (max-width: 860px) { .prose section { padding: 16px 16px 18px; } }

@@ -17,6 +17,13 @@ export const PAGES = {
     // The wordmark's font.
     preload: ['/node_modules/@fontsource/righteous/files/righteous-latin-400-normal.woff2'],
   },
+  // Not in the nav: linked from the foot of the landing page.
+  'about.html': {
+    path: 'about', nav: 'About',
+    title: 'How Cosmodex was made, and how accurate it is',
+    description: 'What on this site is computed, what is measured, what is rounded and what is only an illustration; that it was built with AI; and the published sources behind the numbers.',
+    css: ['/src/landing/landing.css', '/src/about/about.css'],
+  },
   'life.html': {
     path: 'life', nav: 'Life map',
     title: 'The life of a star, from cloud to remnant · Cosmodex',
