@@ -11,7 +11,7 @@
 <title>Cosmodex wordmark mockups</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&family=Unbounded:wght@800&family=Instrument+Sans:wght@400..700&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&family=Unbounded:wght@800&family=Righteous&family=Instrument+Sans:wght@400..700&display=swap" />
 <style>
   :root { --void: #03040a; --bone: #efe8d8; --dim: #a9b0c4; --faint: #6f7893; --gold: #ffc65c;
     --line: rgba(190, 205, 240, 0.16); --glass: rgba(9, 13, 28, 0.62); }
@@ -34,7 +34,7 @@
 
   main { padding: 26px clamp(18px, 4vw, 56px) 80px; }
   .intro { color: var(--dim); max-width: 75ch; margin-bottom: 22px; }
-  .row { display: grid; grid-template-columns: 230px 1fr 1fr; gap: 12px; margin-bottom: 12px; align-items: stretch; }
+  .row { display: grid; grid-template-columns: 230px repeat(3, 1fr); gap: 12px; margin-bottom: 12px; align-items: stretch; }
   .label h2 { font: 500 19px/1.2 'Fraunces', serif; margin-bottom: 4px; }
   .label p { color: var(--dim); font-size: 13px; line-height: 1.45; }
   .label .icons { display: flex; align-items: end; gap: 10px; margin-top: 10px; color: var(--faint); font-size: 11px; }
@@ -44,7 +44,7 @@
     text-align: left; transition: border-color .15s, transform .15s; overflow: hidden; }
   .tile:hover { border-color: rgba(255,198,92,.45); transform: translateY(-2px); }
   .tile[aria-current="true"] { border-color: var(--gold); }
-  .tile .wmBox { font-size: clamp(44px, 5vw, 76px); line-height: 1.15; white-space: nowrap; }
+  .tile .wmBox { font-size: clamp(32px, 3.1vw, 58px); line-height: 1.15; white-space: nowrap; }
   .tile .font { font-size: 12px; color: var(--faint); margin-top: 6px; }
 
   /* The wordmark: the o's slot keeps the font's own advance width, and the object is drawn in the glyph's measured box. */
@@ -80,6 +80,7 @@
 const FONTS = [
   { id: 'fraunces', name: 'Fraunces Black, wonky', family: 'Fraunces', w: 900, ls: -0.03, vs: "'opsz' 144, 'SOFT' 100, 'WONK' 1" },
   { id: 'unbounded', name: 'Unbounded', family: 'Unbounded', w: 800, ls: -0.02 },
+  { id: 'righteous', name: 'Righteous', family: 'Righteous', w: 400, ls: 0 },
 ];
 
 // Objects are drawn in a box from -50 to 50, the o's measured outline. t is the o's stroke, in the same units.
@@ -281,7 +282,7 @@ function icon(obj, px) {
 
 // ---------- page ----------
 const $ = (id) => document.getElementById(id);
-const sel = { f: 1, o: OBJECTS.findIndex((o) => o.id === 'jet') };
+const sel = { f: 2, o: OBJECTS.findIndex((o) => o.id === 'jet') };
 function hero() {
   const f = FONTS[sel.f], obj = OBJECTS[sel.o];
   $('heroMark').innerHTML = wordmark(f, obj);
