@@ -168,14 +168,16 @@ export function drawPair(g, R, s, o, phase, time, names) {
   const at = (x) => [cx + Math.cos(phase) * (x - mu2 * S), cy + Math.sin(phase) * (x - mu2 * S)];
   const below = (x, r, lines) => {
     const [X, Y] = at(x);
-    // Each name sits on the side of its star away from the other one, so it never crosses the pair.
-    const side = Math.sin(phase) * (x - mu2 * S) >= 0 ? 1 : -1;
-    const y0 = side > 0 ? Y + Math.min(r, S * 0.5) + 20 : Y - Math.min(r, S * 0.5) - 12 - (lines.length - 1) * 15;
-    const lx = clamp(X, R.x + 60, R.x + R.w - 60), ly = clamp(y0, R.y + 14, R.y + R.h - 52 - (lines.length - 1) * 15);
+    // Each name sits on the far side of its star from the balance point, and swings around with it.
+    const out = x - mu2 * S >= 0 ? 1 : -1, dx = Math.cos(phase) * out, dy = Math.sin(phase) * out;
+    g.font = lines[0][2];
+    const half = g.measureText(lines[0][0]).width / 2;
+    const d = Math.min(r, S * 0.6) * 1.12 + 16 + Math.abs(dx) * half + Math.abs(dy) * 4;
+    const lx = clamp(X + dx * d, R.x + half + 4, R.x + R.w - half - 4), ly = clamp(Y + dy * d + 4, R.y + 14, R.y + R.h - 52 - (lines.length - 1) * 15);
     lines.forEach(([text, color, f], i) => label(g, text, lx, ly + i * 15, color, f));
   };
-  if (o.cls !== 'envelope') below(0, Math.max(o.over1 ? o.sh.out1[18] * S : r1, 4), [[names[0], BONE, font(13, 500)]]);
-  below(S, Math.max(o.over2 ? o.sh.out2[18] * S : r2, 4), [[names[1], BONE, font(13, 500)]]);
+  if (o.cls !== 'envelope') below(0, Math.max(o.over1 ? o.sh.out1[36] * S : r1, 4), [[names[0], BONE, font(13, 500)]]);
+  below(S, Math.max(o.over2 ? o.sh.out2[36] * S : r2, 4), [[names[1], BONE, font(13, 500)]]);
 
   // The balance point.
   g.strokeStyle = BONE; g.lineWidth = 1.2;
