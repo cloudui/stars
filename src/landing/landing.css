@@ -8,7 +8,8 @@ body.landing #sky { cursor: default; pointer-events: none; }
 .land main { margin: auto; width: min(1180px, 100%); padding: 5vh 0 3vh; }
 
 .hero { max-width: 720px; text-shadow: 0 1px 18px rgba(3, 4, 10, 0.95); }
-body.landing h1 { font-size: clamp(72px, 11vw, 168px); line-height: 0.9; margin: 0 0 22px -6px; }
+body.landing h1 { font-size: clamp(72px, 10vw, 150px); line-height: 0.9; margin: 0 0 14px -6px; }
+.hero .tagline { font: 400 clamp(20px, 2vw, 28px)/1.2 var(--serif); font-variation-settings: 'opsz' 36; color: var(--gold); margin-bottom: 18px; }
 .hero .lede { color: var(--dim); font-size: clamp(16px, 1.35vw, 19px); line-height: 1.5; max-width: 58ch; }
 
 .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: clamp(28px, 6vh, 64px); }
@@ -45,7 +46,7 @@ body.landing h1 { font-size: clamp(72px, 11vw, 168px); line-height: 0.9; margin:
 @media (max-width: 1000px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 860px) {
   .land { padding-top: calc(var(--edge) + 44px); }
-  body.landing h1 { font-size: 72px; margin-bottom: 14px; }
+  body.landing h1 { font-size: clamp(54px, 17vw, 72px); margin: 0 0 10px -3px; }
   .land main { padding-top: 2vh; }
 }
 @media (max-width: 560px) {

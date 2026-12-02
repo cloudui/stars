@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cloudui.github.io/stars/sitemap.xml
+Sitemap: https://stars.echen.io/sitemap.xml

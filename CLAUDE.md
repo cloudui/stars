@@ -1,6 +1,6 @@
-# Stars
+# Cosmodex
 
-An explorer for celestial objects. Repo: https://github.com/cloudui/stars (public, branch `main`). Live at https://cloudui.github.io/stars/, deployed by `.github/workflows/deploy.yml` on every push to `main`.
+A field guide to stars, and an explorer for celestial objects. The site is called Cosmodex (like a Pokédex, for space); the repo and folder are still `stars`. Repo: https://github.com/cloudui/stars (public, branch `main`). Live at https://stars.echen.io/ (the old `cloudui.github.io/stars` address redirects there), deployed by `.github/workflows/deploy.yml` on every push to `main`. If it ever gets its own domain, replace `stars.echen.io` in the pages' head tags, `public/sitemap.xml` and `public/robots.txt`.
 
 ## What this is for
 
@@ -57,6 +57,7 @@ Add a new star only if it shows something the existing ones do not.
 
 - Vite 5, vanilla JS (ES modules), three.js, no framework. Node 18 or newer (`.nvmrc`); the machine's default `node` may be older, so check `node -v` if the build fails with a syntax error.
 - `npm run dev` to work, `npm run build` to check. Pages are listed in `vite.config.js`; add new ones there.
+- The link-preview image `public/og-image.jpg` is drawn by `scripts/og.html`; the command to re-render it is in a comment at the top of that file.
 - Fonts: Fraunces (display, serif) and Instrument Sans (text), from `@fontsource-variable`.
 - Palette and tokens are CSS variables at the top of `src/style.css`: void `#03040a`, bone `#efe8d8`, gold `#ffc65c` as the single accent.
 - `src/style.css` holds the shared tokens, panels, dock and site nav, plus the star page's styles. Page-specific styles go next to the page's code.

@@ -1,7 +1,7 @@
 {
-  "name": "Stars",
-  "short_name": "Stars",
-  "description": "Textbook diagrams of stars you can poke: inside a star, how stars are born, how they die.",
+  "name": "Cosmodex",
+  "short_name": "Cosmodex",
+  "description": "A field guide to stars: cut one open in 3D, follow its life from cold cloud to remnant, and see how its birth mass decides the ending.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#03040a",

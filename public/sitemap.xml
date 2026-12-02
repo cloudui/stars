@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://cloudui.github.io/stars/</loc></url>
-  <url><loc>https://cloudui.github.io/stars/birth.html</loc></url>
-  <url><loc>https://cloudui.github.io/stars/death.html</loc></url>
+  <url><loc>https://stars.echen.io/</loc></url>
+  <url><loc>https://stars.echen.io/life.html</loc></url>
+  <url><loc>https://stars.echen.io/star.html</loc></url>
+  <url><loc>https://stars.echen.io/birth.html</loc></url>
+  <url><loc>https://stars.echen.io/death.html</loc></url>
 </urlset>

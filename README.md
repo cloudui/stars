@@ -1,8 +1,8 @@
-# Stars
+# Cosmodex
 
 A full-screen 3D explorer for the insides and life stories of stars.
 
-**Live:** https://cloudui.github.io/stars/
+**Live:** https://stars.echen.io/
 
 Eight stars, chosen so that every stage of life and every ending has one:
 

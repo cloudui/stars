@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Draws the link-preview image, public/og-image.jpg. To re-render, from the repo root:
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --allow-file-access-from-files --window-size=1200,630 --virtual-time-budget=4000 --screenshot=og.png "file://$PWD/scripts/og.html?v=e"
+  sips -s format jpeg -s formatOptions 88 og.png --out public/og-image.jpg && rm og.png
+?v=e is the one in use; a to d are the other drafts. --><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Fr;src:url(../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2);font-weight:100 900}
+@font-face{font-family:In;src:url(../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2);font-weight:400 700}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;background:#03040a;color:#efe8d8;font-family:In;position:relative}
+#sky{position:absolute;inset:0}
+.haze{position:absolute;inset:0;background:radial-gradient(ellipse 900px 420px at 78% 30%,rgba(92,78,150,.30),transparent 70%),radial-gradient(ellipse 700px 380px at 15% 95%,rgba(60,90,150,.20),transparent 70%)}
+h1{font:340 200px/0.9 Fr;font-variation-settings:'opsz' 144,'SOFT' 100;letter-spacing:-.02em}
+.tag{font-size:31px;line-height:1.35;color:#a9b0c4;max-width:17em}
+.url{position:absolute;left:80px;bottom:56px;font-size:22px;color:#6f7893}
+.v{position:absolute;inset:0;display:none}
+body[data-v=a] .a,body[data-v=b] .b,body[data-v=c] .c,body[data-v=d] .d,body[data-v=e] .d{display:block}
+.d .txt{position:absolute;left:80px;top:128px}.d h1{margin:0 0 28px -10px}.d svg{position:absolute;right:40px;top:65px;filter:drop-shadow(0 0 60px rgba(255,150,70,.45))}.d .dots{top:452px}
+body[data-v=e] .d h1{font-size:132px;margin:26px 0 30px -6px}body[data-v=e] .d .dots{top:440px}
+.a .txt{position:absolute;left:80px;top:150px}.a h1{margin:0 0 30px -10px}
+.dots{position:absolute;left:84px;top:468px;display:flex;gap:26px;align-items:center}
+.dots i{display:block;border-radius:50%;box-shadow:0 0 22px currentColor}
+.b .txt{position:absolute;left:80px;top:70px}.b h1{font-size:120px;margin:0 0 14px -6px}.b .tag{font-size:27px;max-width:30em}
+.b svg{position:absolute;left:60px;top:250px}
+.c .txt{position:absolute;left:80px;top:150px}.c h1{margin:0 0 30px -10px}
+.c svg{position:absolute;right:40px;top:65px;filter:drop-shadow(0 0 60px rgba(255,150,70,.45))}
+</style></head><body>
+<svg id="sky" width="1200" height="630"></svg><div class="haze"></div>
+
+<div class="v a"><div class="txt"><h1>Stars</h1><p class="tag">Cut one open. Watch it live and die.</p></div>
+<div class="dots" id="dots"></div></div>
+
+<div class="v b"><div class="txt"><h1>Stars</h1><p class="tag">The mass a star is born with decides everything.</p></div>
+<svg width="1080" height="340" viewBox="0 0 1080 340">
+<g fill="none" stroke="rgba(190,205,240,.3)" stroke-width="2.5">
+<path d="M40,170H170C260,170 250,40 340,40H1030"/><path d="M170,170C260,170 250,300 340,300H1030"/></g>
+<path d="M40,170H1030" fill="none" stroke="#ffc65c" stroke-width="3.5"/>
+<circle cx="40" cy="170" r="30" fill="rgba(150,172,230,.3)"/><circle cx="170" cy="170" r="13" fill="#ff9a5c"/>
+<circle cx="400" cy="40" r="17" fill="#a9c4ff"/><circle cx="640" cy="40" r="30" fill="#ff8a5a"/>
+<g transform="translate(850,40)" stroke="#ffc65c" stroke-width="2.5" stroke-linecap="round" fill="none"><circle r="12"/><path d="M0,-18V-28M0,18V28M-18,0H-28M18,0H28M13,13L20,20M-13,13L-20,20M13,-13L20,-20M-13,-13L-20,-20"/></g>
+<circle cx="1030" cy="40" r="14" fill="#000" stroke="#ffab5c" stroke-width="2.5"/><ellipse cx="1030" cy="40" rx="28" ry="7" fill="none" stroke="#ffab5c" stroke-width="2" transform="rotate(-18 1030 40)"/>
+<circle cx="400" cy="170" r="13" fill="#fff1dc"/><circle cx="640" cy="170" r="24" fill="#ffb37a"/><circle cx="850" cy="170" r="17" fill="none" stroke="#7fe3d0" stroke-width="3" opacity=".8"/><circle cx="850" cy="170" r="4" fill="#dbe8ff"/><circle cx="1030" cy="170" r="7" fill="#dbe8ff"/>
+<circle cx="400" cy="300" r="9" fill="#ff7a4a"/><circle cx="700" cy="300" r="9" fill="#ffd9b0"/><circle cx="1030" cy="300" r="6" fill="#ffe2c4"/>
+</svg></div>
+
+<div class="v c"><div class="txt"><h1>Stars</h1><p class="tag">Cut one open. Watch it live and die.</p></div>
+<svg width="500" height="500" viewBox="-250 -250 500 500">
+<defs><radialGradient id="g"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".8" stop-color="#ffb060"/><stop offset="1" stop-color="#e88a3c"/></radialGradient></defs>
+<circle r="230" fill="url(#g)"/>
+<path d="M0,0L230,0A230,230 0 0 0 0,-230Z" fill="#a83a18"/>
+<path d="M0,0L164,0A164,164 0 0 0 0,-164Z" fill="#e06a26"/>
+<path d="M0,0L100,0A100,100 0 0 0 0,-100Z" fill="#ffc65c"/>
+<path d="M0,0L46,0A46,46 0 0 0 0,-46Z" fill="#fff6dc"/>
+</svg></div>
+
+<div class="v d"><div class="txt"><h1 id="dh">Stars</h1><p class="tag" id="dt">Cut one open. Watch it live and die.</p></div>
+<div class="dots" id="dots2"></div>
+<svg width="500" height="500" viewBox="-250 -250 500 500">
+<defs><radialGradient id="g2"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".8" stop-color="#ffb060"/><stop offset="1" stop-color="#e88a3c"/></radialGradient></defs>
+<circle r="230" fill="url(#g2)"/>
+<path d="M0,0L230,0A230,230 0 0 0 0,-230Z" fill="#a83a18"/>
+<path d="M0,0L164,0A164,164 0 0 0 0,-164Z" fill="#e06a26"/>
+<path d="M0,0L100,0A100,100 0 0 0 0,-100Z" fill="#ffc65c"/>
+<path d="M0,0L46,0A46,46 0 0 0 0,-46Z" fill="#fff6dc"/>
+</svg></div>
+
+
+<p class="url" id="url">cloudui.github.io/stars</p>
+<script>
+const v=new URLSearchParams(location.search).get('v')||'a';document.body.dataset.v=v;
+let s=7;const r=()=>(s=(s*1664525+1013904223)%4294967296)/4294967296;
+let o='';for(let i=0;i<420;i++){const m=r();o+=`<circle cx="${(r()*1200).toFixed(1)}" cy="${(r()*630).toFixed(1)}" r="${(m<.9?.5+r()*.7:1.2+r()*1.1).toFixed(2)}" fill="${['#fff','#cfdcff','#ffe6c8'][i%3]}" opacity="${(.25+r()*.6).toFixed(2)}"/>`}
+document.getElementById('sky').innerHTML=o;
+// The eight stars, coloured by surface temperature (same hues the site uses), sized loosely by kind.
+const D=[['#ffd2a1',26,'#ff'],['#ff9c5a',14],['#cfdcff',30],['#fff0dc',44],['#ffa066',70],['#b9ccff',54],['#bcd0ff',10],['#a9c2ff',7]];
+document.getElementById('dots').innerHTML=D.map(([c,d])=>`<i style="width:${d}px;height:${d}px;background:${c};color:${c}"></i>`).join('');
+document.getElementById('dots2').innerHTML=document.getElementById('dots').innerHTML;
+if(v==='d'||v==='e')document.getElementById('url').remove();
+if(v==='e'){document.getElementById('dh').textContent='Cosmodex';document.getElementById('dt').textContent='A field guide to stars.';}
+</script></body></html>
