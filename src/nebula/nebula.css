@@ -1,0 +1,24 @@
+/* The nebulae page. Reuses the panels, dock and type from style.css and event.css. */
+body.nebula .dock { padding: 12px 18px; gap: 18px; align-items: center; }
+body.nebula .choice { flex: none; }
+body.nebula .choice button { padding: 6px 12px; }
+body.nebula .mass { flex: 1 1 200px; margin-bottom: 0; min-width: 0; }
+body.nebula .mass input::-webkit-slider-runnable-track { background: rgba(190, 205, 240, 0.28); }
+body.nebula .mass input::-moz-range-track { background: rgba(190, 205, 240, 0.28); }
+/* The temperature slider is colored the way a star of that temperature is. */
+body.nebula .mass.heat input::-webkit-slider-runnable-track { background: linear-gradient(90deg, #ff7a4a, #ffd9a0 22%, #fff 40%, #bcd0ff 62%, #8db4ff); }
+body.nebula .mass.heat input::-moz-range-track { background: linear-gradient(90deg, #ff7a4a, #ffd9a0 22%, #fff 40%, #bcd0ff 62%, #8db4ff); }
+body.nebula .vitals small { display: block; font-size: 12px; color: var(--faint); }
+body.nebula .rows a em { color: var(--gold); }
+
+#spectrum { width: 100%; display: block; margin-top: 10px; }
+#spectrum text { font: 400 10.5px var(--sans); fill: var(--faint); }
+#spectrum .frame { fill: none; stroke: var(--line); }
+
+@media (max-width: 860px) {
+  body.nebula .dock { flex-wrap: wrap; gap: 8px 14px; padding: 10px 12px; }
+  body.nebula .choice { flex: 1 1 100%; }
+  body.nebula .choice button { padding: 6px 2px; font-size: 12px; }
+  body.nebula .mass { flex: 1 1 40%; font-size: 12px; }
+  body.nebula .mass output { display: block; margin-left: 0; font-size: 12.5px; }
+}

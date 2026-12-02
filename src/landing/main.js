@@ -107,6 +107,13 @@ const CARDS = [
         <circle r="9" fill="#fff"/></g>
       <circle cx="44" cy="56" r="20" fill="#ff8a5a"/>`,
   },
+  {
+    href: 'nebula', title: 'Nebulae', tag: 'Five kinds of cloud',
+    text: 'Heat a star and watch a dark cloud turn blue, then red.',
+    art: `<g class="blur"><ellipse cx="96" cy="50" rx="58" ry="30" fill="rgba(255,80,110,.5)"/><ellipse cx="140" cy="42" rx="40" ry="24" fill="rgba(110,150,255,.5)"/>
+        <ellipse cx="84" cy="58" rx="16" ry="10" fill="rgba(3,4,10,.9)"/></g>
+      <path d="M118,34V58M106,46H130" stroke="rgba(255,255,255,.6)"/><circle cx="118" cy="46" r="3" fill="#fff"/>`,
+  },
 ];
 
 // The cards in groups, the same groups as the nav. A new kind of page gets a group here too.
@@ -114,6 +121,7 @@ const CARD_GROUPS = [
   ['Single stars', ['life', 'star', 'compare']],
   ['Births and deaths', ['birth', 'death']],
   ['Pairs of stars', ['binary', 'typeia']],
+  ['Nebulae', ['nebula']],
 ];
 $('cards').innerHTML = CARD_GROUPS.map(([name, hrefs]) => `
   <section class="cardGroup" style="--n:${hrefs.length}">

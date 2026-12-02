@@ -146,9 +146,16 @@ dt { color: var(--faint); font-size: 12.5px; }
   background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--line); border-radius: var(--r-bar);
 }
-.pages a { border-radius: var(--r); padding: 5px 7px; white-space: nowrap; color: var(--dim); text-decoration: none; font-size: 13px; }
-.pages a:hover { background: rgba(190, 205, 240, 0.1); color: var(--bone); }
-.pages a[aria-current] { background: rgba(255, 198, 92, 0.16); color: var(--bone); }
+.pages a, .pages .group > button { border-radius: var(--r); padding: 5px 10px; white-space: nowrap; color: var(--dim); text-decoration: none; font-size: 13px; }
+.pages .group > button { background: none; border: 0; font-family: inherit; cursor: pointer; }
+.pages .group > button::after { content: ''; display: inline-block; margin-left: 6px; border: 3.5px solid transparent; border-top-color: currentColor; border-bottom: 0; vertical-align: 2px; opacity: 0.7; }
+.pages a:hover, .pages .group > button:hover, .pages .group:focus-within > button, .pages .group.open > button { background: rgba(190, 205, 240, 0.1); color: var(--bone); }
+.pages a[aria-current], .pages .group.here > button { background: rgba(255, 198, 92, 0.16); color: var(--bone); }
+/* A group of pages: a label that opens a small menu, on hover, focus or a tap. */
+.pages .group { position: relative; }
+.pages .menu { display: none; position: absolute; top: 100%; left: -4px; padding-top: 9px; z-index: 20; }
+.pages .menu > div { display: flex; flex-direction: column; gap: 2px; padding: 4px; min-width: 100%; background: rgba(7, 10, 22, 0.96); border: 1px solid var(--line); border-radius: var(--r-bar); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); }
+.pages .group:hover .menu, .pages .group:focus-within .menu, .pages .group.open .menu { display: block; }
 /* A thin rule between groups of pages. */
 .pages i { flex: none; width: 1px; margin: 5px 2px; background: var(--line); }
 .navToggle { display: none; }
@@ -282,10 +289,16 @@ input[type='range']::-moz-range-thumb {
     flex-direction: column; align-items: stretch; gap: 2px; padding: 3px;
   }
   .navToggle { display: grid; place-items: center; width: 38px; height: 34px; background: none; border: 0; border-radius: var(--r); color: var(--bone); }
-  .pages a, .pages i { display: none; }
-  .pages.open i { display: block; width: auto; height: 1px; margin: 3px 10px; }
-  .pages.open { background: rgba(7, 10, 22, 0.96); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
-  .pages.open a { display: block; padding: 10px 18px 10px 12px; font-size: 15px; }
+  /* Folded into the menu button; opened, every group is listed in full under its label. */
+  .pages > a, .pages .group { display: none; }
+  .pages.open { background: rgba(7, 10, 22, 0.96); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); max-height: calc(100vh - 2 * var(--edge)); overflow-y: auto; }
+  .pages.open > a, .pages.open .group { display: block; }
+  .pages.open a { display: block; padding: 9px 18px 9px 12px; font-size: 15px; }
+  .pages.open .group { border-top: 1px solid var(--line); margin-top: 3px; padding-top: 3px; }
+  .pages.open .group > button { display: block; padding: 6px 12px 2px; font-size: 12px; color: var(--faint); background: none; pointer-events: none; }
+  .pages.open .group > button::after { display: none; }
+  .pages.open .menu { display: block; position: static; padding: 0; }
+  .pages.open .menu > div { background: none; border: 0; box-shadow: none; padding: 0; }
 
   /* Above the star picker (4), so the menu inside it opens over the picker. */
   .ident { left: var(--edge); right: var(--edge); width: auto; top: calc(var(--edge) + 52px); bottom: auto; gap: 8px; z-index: 5; }

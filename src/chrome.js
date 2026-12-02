@@ -20,8 +20,17 @@ function initNav() {
     btn.setAttribute('aria-expanded', String(on));
   };
   btn.addEventListener('click', () => open(!nav.classList.contains('open')));
-  addEventListener('pointerdown', (e) => { if (!nav.contains(e.target)) open(false); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+  // A group's menu opens on hover or focus by CSS alone; a tap toggles it, for touch screens.
+  const groups = [...nav.querySelectorAll('.group')];
+  const shut = (except) => { for (const g of groups) if (g !== except) { g.classList.remove('open'); g.firstElementChild.setAttribute('aria-expanded', 'false'); } };
+  for (const g of groups) {
+    g.firstElementChild.addEventListener('click', () => {
+      shut(g);
+      g.firstElementChild.setAttribute('aria-expanded', String(g.classList.toggle('open')));
+    });
+  }
+  addEventListener('pointerdown', (e) => { if (!nav.contains(e.target)) { open(false); shut(); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { open(false); shut(); document.activeElement?.blur?.(); } });
 }
 
 function initSheets() {

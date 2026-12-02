@@ -84,7 +84,7 @@ if(v==='e'){document.getElementById('dh').textContent='Cosmodex';document.getEle
 // f: the wordmark as on the landing page (src/landing/wordmark.js), drawn still: the o is a black hole with
 // gas falling in and a jet. The o's box and stroke are measured from the font so the hole sits where the o would.
 if(v==='f')document.fonts.load('400 100px Ri','Cosmodex').then(()=>{
-  document.getElementById('dt').textContent='A field guide to stars';
+  document.getElementById('dt').textContent='A field guide to the universe';
   const cv=document.createElement('canvas');cv.width=cv.height=600;const cx=cv.getContext('2d');cx.font='400 400px Ri';
   const m=cx.measureText('o'),L=-m.actualBoundingBoxLeft,R=m.actualBoundingBoxRight,A=m.actualBoundingBoxAscent,De=m.actualBoundingBoxDescent;
   cx.fillStyle='#fff';cx.fillText('o',100,450);const row=cx.getImageData(0,Math.round(450-(A-De)/2),600,1).data;

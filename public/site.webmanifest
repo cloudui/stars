@@ -1,7 +1,7 @@
 {
   "name": "Cosmodex",
   "short_name": "Cosmodex",
-  "description": "A field guide to stars: cut one open in 3D, follow its life from cold cloud to remnant, and see how its birth mass decides the ending.",
+  "description": "A field guide to the universe: cut a star open in 3D, follow its life from cold cloud to remnant, set two stars in orbit, and light up a nebula.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#03040a",

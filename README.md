@@ -1,6 +1,6 @@
 # Cosmodex
 
-A field guide to stars: textbook diagrams you can poke. Cut a real star open in 3D, follow its life from cold cloud to remnant, and see how the mass it is born with decides the ending.
+A field guide to the universe: textbook diagrams you can poke. Cut a real star open in 3D, follow its life from cold cloud to remnant, set two stars in orbit, and light up a nebula.
 
 **Live:** https://stars.echen.io/
 
@@ -12,6 +12,7 @@ Six pages:
 - **Compare stars** (`compare.html`): the eight stars side by side by size, lifetime and brightness.
 - **How stars are born** (`birth.html`) and **How stars die** (`death.html`).
 - **Pairs of stars** (`binary.html`) and **Type Ia supernovae** (`typeia.html`).
+- **Nebulae** (`nebula.html`): five kinds of cloud, three of them one scene with a star you heat and move.
 - **How this was made** (`about.html`): what is computed, measured, rounded or only illustrated, that the site was built with AI, and its sources.
 
 On a phone the navigation folds into a menu and the side panels open as sheets, so the picture stays visible.
@@ -86,6 +87,7 @@ Two things are deliberately not to scale in the normal view: the star's on-scree
 - `src/birth/` – the star birth page, same layout as `src/death/`
 - `src/binary/` – the pairs page: the orbit and Roche lobe model with its real pairs, the drawing, and the panels
 - `src/typeia/` – the Type Ia page, same layout as `src/death/`
+- `src/nebula/` – the nebulae page: the classification and its physics, the drawing, and the spectrum panel
 - `src/about/` – the about page: accuracy, the AI disclosure and sources
 - `src/death/` – the star death page: the classification and remnant model, the animated endings, and the mass scale
 - `scripts/og.html` – draws the link-preview image
@@ -95,4 +97,3 @@ Two things are deliberately not to scale in the normal view: the star's on-scree
 - Star clusters on the HR diagram
 - A star before the main sequence (a T Tauri star)
 - A sky or galaxy view to pick well-known stars from, with constellations and each star's place on the HR diagram
-- Nebulae and other objects

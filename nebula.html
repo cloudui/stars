@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="event nebula">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="A nebula, drawn for the kind and settings chosen below"></canvas>
+
+    <section class="ident">
+      <!-- nav -->
+      <div class="about" data-tab="Facts">
+        <p class="kicker">Nebulae</p>
+        <h1 id="name"></h1>
+        <p class="phase" id="lit"></p>
+        <p class="blurb" id="text"></p>
+        <dl class="vitals" id="vitals"></dl>
+        <p class="unit" id="honest"></p>
+        <p class="examples" id="links"></p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" data-tab="Spectrum">
+      <h2>What its light is made of</h2>
+      <p class="hint">Spread a nebula’s light into its colors and it tells you which kind it is.</p>
+      <svg id="spectrum" viewBox="0 0 300 96" role="img" aria-label="The nebula's spectrum in visible light"></svg>
+      <p class="note" id="specNote"></p>
+      <h4>Real ones</h4>
+      <ul class="rows" id="rows"></ul>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <div class="choice" id="kinds"></div>
+      <label class="mass" id="ctlA">
+        <span><span id="aLabel"></span> <output id="aOut" for="a"></output></span>
+        <input id="a" type="range" min="0" max="1000" step="1" />
+      </label>
+      <label class="mass" id="ctlB">
+        <span>The star’s distance <output id="bOut" for="b"></output></span>
+        <input id="b" type="range" min="0" max="1000" step="1" />
+      </label>
+    </footer>
+
+    <script type="module" src="/src/nebula/main.js"></script>
+  </body>
+</html>

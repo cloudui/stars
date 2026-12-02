@@ -7,12 +7,12 @@ import { basename } from 'node:path';
 
 const ORIGIN = 'https://stars.echen.io';
 
-/** file -> { path (its URL, without .html), nav (its label), title, description, css, preload (extra fonts) } */
+/** file -> { path (its URL, without .html), nav (its name in the nav), title, description, css, preload (extra fonts) } */
 export const PAGES = {
   'index.html': {
     path: '', nav: 'Home',
-    title: 'Cosmodex: a field guide to stars',
-    description: 'Interactive 3D stars you can rotate and cut open, from the Sun to Betelgeuse to the Crab Pulsar. Follow a star from cold cloud to white dwarf, neutron star or black hole, and see how its birth mass decides which.',
+    title: 'Cosmodex: a field guide to the universe',
+    description: 'An interactive field guide to the universe. Cut a star open in 3D, follow its life from cold cloud to white dwarf, neutron star or black hole, set two stars in orbit, watch a supernova, and light up a nebula.',
     css: ['/src/landing/landing.css'],
     // The wordmark's font.
     preload: ['/node_modules/@fontsource/righteous/files/righteous-latin-400-normal.woff2'],
@@ -25,53 +25,65 @@ export const PAGES = {
     css: ['/src/landing/landing.css', '/src/about/about.css'],
   },
   'life.html': {
-    path: 'life', nav: 'Life map',
+    path: 'life', nav: 'The life of a star',
     title: 'The life of a star, from cloud to remnant · Cosmodex',
     description: 'A map of every path a star can take, from cold cloud to white dwarf, neutron star or black hole. Pick a birth mass, follow its life, and open any stage as a real star you can cut open.',
     css: ['/src/event.css', '/src/home/home.css'],
   },
   'star.html': {
-    path: 'star', nav: 'Inside',
+    path: 'star', nav: 'Inside a star',
     title: 'Inside a star, through its life · Cosmodex',
     description: 'Rotate a 3D star, cut it open layer by layer and scrub through its life from birth to remnant. Eight stars from Proxima Centauri to the Crab Pulsar, with real numbers, fusion shells and an HR diagram.',
     css: [],
   },
   'compare.html': {
-    path: 'compare', nav: 'Compare',
+    path: 'compare', nav: 'Compare stars',
     title: 'Compare stars: size, lifetime and brightness · Cosmodex',
     description: 'Eight real stars side by side. Fly from a neutron star the size of a city to a supergiant wider than the orbit of Mars, race their lifetimes, and move them to the same distance to see which is truly brightest.',
     css: ['/src/event.css', '/src/compare/compare.css'],
   },
   'binary.html': {
-    path: 'binary', nav: 'Pairs',
+    path: 'binary', nav: 'Pairs of stars',
     title: 'Pairs of stars: orbits, Roche lobes and mass transfer · Cosmodex',
     description: 'Two stars in orbit, seen from above. Set their masses and the gap between them, swell one until it spills gas onto the other, and see what kind of pair that makes, from Sirius and Algol to Cygnus X-1.',
     css: ['/src/event.css', '/src/binary/binary.css'],
   },
   'typeia.html': {
-    path: 'typeia', nav: 'Type Ia',
+    path: 'typeia', nav: 'Type Ia supernovae',
     title: 'Type Ia supernovae: a white dwarf pushed past its limit · Cosmodex',
     description: 'Feed a white dwarf from a companion star, or merge two, and watch it reach the Chandrasekhar limit and destroy itself. With the light curve, what is left behind and the supernovae of 1006, 1572 and 1604.',
     css: ['/src/event.css', '/src/typeia/typeia.css'],
   },
+  'nebula.html': {
+    path: 'nebula', nav: 'Nebulae',
+    title: 'Nebulae: five kinds of glowing and dark cloud · Cosmodex',
+    description: 'Move a star toward a cloud of gas and dust and turn up its heat: the cloud goes from a dark nebula to a blue reflection nebula to a glowing red emission nebula. Then age a planetary nebula and a supernova remnant, with their spectra.',
+    css: ['/src/event.css', '/src/nebula/nebula.css'],
+  },
   'birth.html': {
-    path: 'birth', nav: 'Birth',
+    path: 'birth', nav: 'How stars are born',
     title: 'How stars are born: from cold cloud to first light · Cosmodex',
     description: 'Watch a cold gas cloud collapse into a star. Drag the mass of the clump to see whether it becomes a brown dwarf, red dwarf, Sun-like or massive star, how long it takes, and its path on the HR diagram.',
     css: ['/src/event.css'],
   },
   'death.html': {
-    path: 'death', nav: 'Death',
+    path: 'death', nav: 'How stars die',
     title: 'How stars die: mass decides everything · Cosmodex',
     description: 'One slider for a star’s birth mass decides its ending: white dwarf, planetary nebula, supernova, neutron star or black hole, with remnant masses against the Chandrasekhar and neutron-star limits.',
     css: ['/src/event.css'],
   },
 };
 
-// The nav, in groups: home, single stars, births and deaths, pairs of stars and the
-// supernova they cause. A thin rule separates the groups. New kinds of page
-// (nebulae, clusters, galaxies) get a group.
-const NAV = [['index.html'], ['life.html', 'star.html', 'compare.html'], ['birth.html', 'death.html'], ['binary.html', 'typeia.html']];
+// The nav: Home, then one entry per group of pages. A group with several pages is a label that
+// opens a small menu; a group with one page is a plain link. New kinds of page (clusters,
+// galaxies) get a group here, and a matching group of cards on the landing page.
+const NAV = [
+  { pages: ['index.html'] },
+  { label: 'Stars', pages: ['life.html', 'star.html', 'compare.html'] },
+  { label: 'Births and deaths', pages: ['birth.html', 'death.html'] },
+  { label: 'Pairs', pages: ['binary.html', 'typeia.html'] },
+  { pages: ['nebula.html'] },
+];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
@@ -106,11 +118,13 @@ function head(page) {
 }
 
 function nav(file) {
-  const links = NAV.map((group) => group.map((f) => {
-    const p = PAGES[f];
-    return `<a href="${p.path || './'}"${f === file ? ' aria-current="page"' : ''}>${p.nav}</a>`;
-  }).join('')).join('<i></i>');
-  return `<nav class="pages">${links}</nav>`;
+  const link = (f) => `<a href="${PAGES[f].path || './'}"${f === file ? ' aria-current="page"' : ''}>${PAGES[f].nav}</a>`;
+  const items = NAV.map((g) => {
+    if (g.pages.length === 1) return link(g.pages[0]);
+    const here = g.pages.includes(file);
+    return `<div class="group${here ? ' here' : ''}"><button type="button" aria-expanded="false">${g.label}</button><div class="menu"><div>${g.pages.map(link).join('')}</div></div></div>`;
+  });
+  return `<nav class="pages">${items.join('')}</nav>`;
 }
 
 export function sitePlugin() {

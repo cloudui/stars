@@ -16,7 +16,7 @@ export const START = [
   {
     id: 'cloud', kind: 'cloud', name: 'Cold cloud', sub: 'where every star begins',
     text: 'A giant molecular cloud: hydrogen and a little dust at 10 to 20 degrees above absolute zero, tens of light-years across and holding up to a million Suns of gas. Gravity breaks it into clumps, and each clump becomes a star. The nearest large one is the Orion Nebula, about 1,300 light-years away.',
-    links: [{ href: 'birth', label: 'Watch stars being born' }],
+    links: [{ href: 'birth', label: 'Watch stars being born' }, { href: 'nebula?kind=dark', label: 'Dark, reflection and emission nebulae' }],
   },
   {
     id: 'proto', kind: 'proto', name: 'Protostar', sub: 'shining before fusion starts',
@@ -64,7 +64,7 @@ export const LANES = [
         links: [star('betelgeuse', 'Betelgeuse'), star('betelgeuse', 'Its last day, fusing silicon', 0.88)] },
       { id: 'sn', kind: 'event', name: 'Supernova', sub: 'core collapse, Type II',
         text: 'The core fuses its way up to iron, which gives no energy back. It collapses in under a second and the rebound, driven by a flood of neutrinos, blows the star apart. With hydrogen still on the star it is classed as Type II. Supernova 1987A was one; the supernova of 1054 left the Crab Nebula.',
-        links: [death(18, 'Watch the explosion'), star('betelgeuse', 'From inside Betelgeuse', 0.925), star('crab', 'The supernova of 1054', 0.785)] },
+        links: [death(18, 'Watch the explosion'), { href: 'nebula?kind=remnant', label: 'What the explosion leaves: a supernova remnant' }, star('betelgeuse', 'From inside Betelgeuse', 0.925), star('crab', 'The supernova of 1054', 0.785)] },
       { id: 'ns', kind: 'ns', name: 'Neutron star', sub: 'the Crab Pulsar',
         text: 'More than the Sun’s mass in a ball about 24 km across, held up by neutron degeneracy pressure: neutrons refusing to be packed any closer. The Crab Pulsar, 6,500 light-years away, spins 30 times a second and sweeps beams of radiation past Earth.',
         links: [star('crab', 'The Crab Pulsar'), death(18), { href: 'binary?pair=psr', label: 'Two neutron stars in orbit' }] },
@@ -98,7 +98,7 @@ export const LANES = [
         links: [star('deltacep', 'Delta Cephei')] },
       { id: 'pn', kind: 'event', name: 'Planetary nebula', sub: 'the outer layers drift away',
         text: 'Pulses and a dense wind lift the giant’s outer layers away, and the bare, hot core lights them up for 10,000 to 20,000 years. Nothing to do with planets: William Herschel named them for how they looked in his telescope.',
-        links: [death(1, 'Watch it happen'), star('sun', 'The Sun shedding its layers', 0.93), star('siriusb', 'Sirius B, 120 million years ago', 0.57)] },
+        links: [death(1, 'Watch it happen'), { href: 'nebula?kind=planetary', label: 'Age a planetary nebula' }, star('sun', 'The Sun shedding its layers', 0.93), star('siriusb', 'Sirius B, 120 million years ago', 0.57)] },
       { id: 'wd', kind: 'wd', T: 25000, name: 'White dwarf', sub: 'Sirius B',
         text: 'The core left behind: roughly the Sun’s mass in a ball the size of Earth, held up by electron degeneracy pressure, which is electrons refusing to be packed any closer. No fusion. It only cools. About 97% of all stars end this way. Sirius B, 8.6 light-years away, is the nearest.',
         links: [star('siriusb', 'Sirius B'), star('sun', 'The Sun as a white dwarf', 0.98), death(1), { href: 'binary?pair=sirius', label: 'Sirius A and B as a pair' }, { href: 'typeia', label: 'With a close partner: a Type Ia supernova' }] },
