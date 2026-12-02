@@ -105,41 +105,59 @@ export async function mountWordmark(h1, { still }) {
   document.body.appendChild(flash);
   let introStart = null;     // when the opening began (ms), or null when it is not playing
 
+  // Times in seconds. The page starts dark (the `intro` class on <html>, set by a script in index.html's head
+  // so it is dark from the first paint); the star fades in, swells, falls in on itself, and its flash lights the page.
+  const BOOM = 1.15, END = 2.8;
+  const root = document.documentElement;
+  let revealed = true;
+  function reveal() { if (!revealed) { revealed = true; root.classList.remove('intro'); } }
+
   function pose(s) {
-    // 0 to 0.6 s: a hot blue-white star, swelling. 0.6 to 0.85: it falls in on itself.
-    const swell = 1 + 0.07 * easeOut(s / 0.6);
-    const fall = 1 - easeIn((s - 0.6) / 0.25);
-    star.setAttribute('opacity', s < 0.85 ? 1 : 0);
+    // 0 to 0.3 s the star fades in out of the dark; it swells until 0.9 s, then collapses by BOOM.
+    const swell = 1 + 0.07 * easeOut(s / 0.9);
+    const fall = 1 - easeIn((s - 0.9) / (BOOM - 0.9));
+    star.setAttribute('opacity', s < BOOM ? clamp01(s / 0.3).toFixed(3) : 0);
     disk.setAttribute('r', (50 * swell * fall).toFixed(2));
     halo.setAttribute('r', (90 * swell * (0.3 + 0.7 * fall)).toFixed(2));
     halo.setAttribute('opacity', (0.7 + 0.3 * (1 - fall)).toFixed(3));
-    // 0.85 s: the flash. A shell races out and the page lights up, then fades over about a second and a half.
-    const k = (s - 0.85) / 1.1;
+    // BOOM: a shell races out, the flash washes over the page and the page comes up out of the dark.
+    if (s >= BOOM) reveal();
+    const k = (s - BOOM) / 1.1;
     shock.setAttribute('opacity', k > 0 && k < 1 ? (0.8 * (1 - k)).toFixed(3) : 0);
     shock.setAttribute('r', (8 + 300 * easeOut(k)).toFixed(1));
     shock.setAttribute('stroke-width', (10 * (1 - k) + 1).toFixed(2));
-    const fl = s < 0.85 ? 0 : s < 0.95 ? (s - 0.85) / 0.1 : Math.pow(1 - clamp01((s - 0.95) / 1.5), 2);
+    const fl = s < BOOM ? 0 : s < BOOM + 0.1 ? (s - BOOM) / 0.1 : Math.pow(1 - clamp01((s - BOOM - 0.1) / 1.5), 2);
     flash.style.opacity = fl.toFixed(3);
-    // The hole and its ring settle in from 0.9 s; the jet launches from 1.3 s.
-    const h = easeOut((s - 0.9) / 0.7);
+    // The hole and its ring settle in just after; the jet launches a moment later.
+    const h = easeOut((s - BOOM - 0.05) / 0.7);
     hole.setAttribute('opacity', h.toFixed(3));
     hole.setAttribute('transform', `scale(${(0.55 + 0.45 * h).toFixed(3)})`);
     core.setAttribute('opacity', (0.9 * h).toFixed(3));
-    jet.setAttribute('transform', `scale(1,${easeOut((s - 1.3) / 0.7).toFixed(3)})`);
+    jet.setAttribute('transform', `scale(1,${easeOut((s - BOOM - 0.45) / 0.7).toFixed(3)})`);
   }
   function play() {
     const r = svg.getBoundingClientRect();
     flash.style.setProperty('--x', `${r.left + r.width / 2}px`);
     flash.style.setProperty('--y', `${r.top + r.height / 2}px`);
+    root.classList.add('intro');
+    revealed = false;
     introStart = performance.now();
+    pose(0);
   }
-  const END = 2.5;
+  // Any click, key, scroll or touch skips to the finished page.
+  let skippedAt = 0;
+  function skip() {
+    if (introStart == null) return;
+    introStart = null; skippedAt = performance.now();
+    pose(END); reveal();
+  }
+  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, skip, { passive: true });
 
-  if (still) { step(0); pose(END); return; }
-  let seen = false;
-  try { seen = sessionStorage.getItem('cosmodex-intro') === '1'; sessionStorage.setItem('cosmodex-intro', '1'); } catch {}
-  if (seen) pose(END); else { pose(0); play(); }
-  h1.addEventListener('click', play);
+  if (still) { root.classList.remove('intro'); step(0); pose(END); return; }
+  try { sessionStorage.setItem('cosmodex-intro', '1'); } catch {}
+  if (root.classList.contains('intro')) play(); else pose(END);
+  // Clicking the wordmark plays it again (but not the click that just skipped it).
+  h1.addEventListener('click', () => { if (introStart == null && performance.now() - skippedAt > 400) play(); });
 
   let last = performance.now();
   requestAnimationFrame(function frame(now) {

@@ -13,6 +13,16 @@ body.landing h1 { font-size: clamp(72px, 10vw, 150px); line-height: 0.9; margin:
 body.landing h1 { font-family: 'Righteous', var(--sans); font-weight: 400; font-variation-settings: normal; letter-spacing: 0; cursor: default; }
 .wmSlot { display: inline-block; position: relative; height: 0; }
 .wmSlot svg { position: absolute; overflow: visible; pointer-events: none; }
+/* The opening: everything but the wordmark's star is hidden at once, then comes up after the flash,
+   nearest first: the wordmark, then the text under it, the cards, the nav, and the sky last and slowest. */
+#sky, .land > *, .hero > *, .land main > * { transition: opacity 1.2s ease-out; }
+body.landing h1 { transition: color 0.7s ease-out; }
+.hero > :not(h1) { transition-delay: 0.12s; }
+.land main > :not(.hero) { transition-delay: 0.3s; }
+.land > :not(main) { transition-delay: 0.45s; }
+#sky { transition-duration: 2.2s; }
+html.intro #sky, html.intro .land > :not(main), html.intro .hero > :not(h1), html.intro .land main > :not(.hero) { opacity: 0; transition: none; }
+html.intro body.landing h1 { color: transparent; text-shadow: none; transition: none; }
 /* The light of the collapse, washing over the page from the o. */
 .wmFlash {
   position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: 0; mix-blend-mode: screen;

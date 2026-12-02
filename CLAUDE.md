@@ -73,7 +73,7 @@ Add a new star only if it shows something the existing ones do not.
 - `src/scene/star.js`: the cutaway star, shaders, picking, nebula and supernova effects. `src/scene/background.js`: the sky, reused by every page.
 - `src/scene/refs.js`: the reference objects for true-size mode.
 - `src/chrome.js`: page furniture shared by every page, for phones (860px and narrower): the nav folds into a menu button, and the left text and right panel become sheets opened from two buttons under the title. Each page's stylesheets are linked from its HTML, not imported from its script, so pages never show unstyled.
-- `src/landing/`: the landing page (`main.js`, `landing.css`). `wordmark.js` draws the Cosmodex wordmark: Righteous, with the o as a black hole (gas falling in, a jet), and on the first visit of a session a star collapsing into it with a flash that lights the page. Clicking the wordmark replays it.
+- `src/landing/`: the landing page (`main.js`, `landing.css`). `wordmark.js` draws the Cosmodex wordmark: Righteous, with the o as a black hole (gas falling in, a jet), and on the first visit of a session an opening: the page starts dark (an `intro` class on `<html>`, set by a script in `index.html`'s head), a star collapses into the hole, and its flash brings the page up. Any click, key or scroll skips it; clicking the wordmark replays it; reduced motion skips it.
 - `src/home/`: the life map page (`life.html`). `map.js` is the stages, their text and links; `main.js` lays out and draws the SVG map; `home.css`.
 - `src/ui.js`, `src/main.js`: panels, timeline, HR diagram and the render loop for the star page.
 - `src/event.css`: styles shared by the event pages (stage canvas, mass scale, mass slider).
