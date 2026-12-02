@@ -89,13 +89,21 @@ const CARDS = [
   },
 ];
 
-$('cards').innerHTML = CARDS.map((c, i) => `
-  <a class="card${i === 0 ? ' lead' : ''}" href="${c.href}">
-    <svg viewBox="0 0 220 96" aria-hidden="true">${c.art}</svg>
-    <small>${c.tag}</small>
-    <h2>${c.title}</h2>
-    <p>${c.text}</p>
-  </a>`).join('');
+// The cards in groups, the same groups as the nav. A new kind of page gets a group here too.
+const CARD_GROUPS = [
+  ['Single stars', ['life', 'star', 'compare']],
+  ['Births and deaths', ['birth', 'death']],
+];
+$('cards').innerHTML = CARD_GROUPS.map(([name, hrefs]) => `
+  <section class="cardGroup" style="--n:${hrefs.length}">
+    <h2>${name}</h2>${hrefs.map((href) => CARDS.find((c) => c.href === href)).map((c) => `
+    <a class="card${c.href === 'life' ? ' lead' : ''}" href="${c.href}">
+      <svg viewBox="0 0 220 96" aria-hidden="true">${c.art}</svg>
+      <small>${c.tag}</small>
+      <h3>${c.title}</h3>
+      <p>${c.text}</p>
+    </a>`).join('')}
+  </section>`).join('');
 
 // ---------- the named stars ----------
 
