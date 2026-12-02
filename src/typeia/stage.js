@@ -10,48 +10,99 @@ import {
 const PALETTE = [AMBER, [255, 214, 150], [150, 190, 255], TEAL];
 const TAU = Math.PI * 2;
 
-/** A disk of gas around a white dwarf, tilted toward us. `front` draws the near half. */
+const TILT = -0.25, SQUASH = 0.3;
+
+/**
+ * A disk of gas around a white dwarf, tilted toward us and turning counterclockwise:
+ * hot and pale at the center, cooler and redder at the rim. `front` draws the near half.
+ */
 function disk(g, x, y, r0, r1, time, alpha, front) {
-  g.save(); g.translate(x, y); g.rotate(-0.25); g.scale(1, 0.3);
+  if (alpha <= 0) return;
+  g.save(); g.translate(x, y); g.rotate(TILT); g.scale(1, SQUASH);
   g.beginPath(); g.rect(-r1 * 1.2, front ? 0 : -r1 * 1.2, r1 * 2.4, r1 * 1.2); g.clip();
-  for (let i = 0; i < 22; i++) {
-    const f = i / 21, rr = lerp(r0, r1, f), a = time * lerp(2.2, 0.7, f) + i * 1.7;
-    g.strokeStyle = rgba(mix([225, 236, 255], [255, 130, 60], f), 0.3 * alpha);
-    g.lineWidth = Math.max(1, (r1 - r0) / 22 * 0.9);
-    g.beginPath(); g.arc(0, 0, rr, a, a + 4.2); g.stroke();
+  const gr = g.createRadialGradient(0, 0, r0, 0, 0, r1);
+  gr.addColorStop(0, rgba([225, 236, 255], 0.55 * alpha)); gr.addColorStop(0.35, rgba([255, 214, 170], 0.36 * alpha));
+  gr.addColorStop(0.8, rgba([255, 140, 70], 0.22 * alpha)); gr.addColorStop(1, rgba([255, 120, 50], 0));
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r1, 0, TAU); g.arc(0, 0, r0, 0, TAU, true); g.fill();
+  // A few faint streaks, faster near the middle, to show it turning.
+  g.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const f = i / 8, rr = lerp(r0 * 1.3, r1 * 0.9, f), a = -time * lerp(2.4, 0.8, f) + i * 2.1;
+    g.strokeStyle = rgba(mix([235, 242, 255], [255, 170, 100], f), 0.16 * alpha);
+    g.lineWidth = Math.max(0.8, (r1 - r0) / 14);
+    g.beginPath(); g.arc(0, 0, rr, a, a + 1.7); g.stroke();
   }
   g.restore();
+}
+
+/** A point on a cubic curve and the direction it is heading there. */
+function cubic(P, t) {
+  const u = 1 - t;
+  const at = (k) => u * u * u * P[0][k] + 3 * u * u * t * P[1][k] + 3 * u * t * t * P[2][k] + t * t * t * P[3][k];
+  const d = (k) => 3 * u * u * (P[1][k] - P[0][k]) + 6 * u * t * (P[2][k] - P[1][k]) + 3 * t * t * (P[3][k] - P[2][k]);
+  const dx = d(0), dy = d(1), n = Math.hypot(dx, dy) || 1;
+  return [at(0), at(1), dx / n, dy / n];
 }
 
 function feed(g, cx, cy, U, o, time) {
   const { a1, a2, a3, boom } = o;
   const e = seg(a2, boom, 1); // through the blast
   const wx = cx + U * 0.3, wy = cy; // the white dwarf
-  // The companion, a red giant, which is flung away once the dwarf is gone.
-  const away = ease(a3) * U * 0.45;
-  const gx = cx - U * 0.4 - away * 0.25, gy = cy + away, gr = U * 0.28;
+  // The companion, a red giant. Once the dwarf is gone nothing holds it, and it carries on in a
+  // straight line at the speed it was orbiting: steadily, from the moment of the blast.
+  const fly = (e * 0.4 + a3 * 0.6) * (e > 0 ? 1 : 0);
+  // We see the orbit tilted, so heading away along it reads as drifting up the screen and shrinking with distance.
+  const gx = cx - U * 0.4 + fly * U * 0.05, gy = cy - fly * U * 0.24, gr = U * 0.28 * (1 - 0.42 * fly);
   const lit = clamp(e * 3) * (1 - a3 * 0.7); // the blast lighting the side that faces it
-  star(gx, gy, gr * (1 + 0.012 * Math.sin(time * 1.4)), mix(mix(ORANGE, RED, 0.45), WHITE, lit * 0.22), 1 - a3 * 0.35);
+  const giant = mix(mix(ORANGE, RED, 0.45), WHITE, lit * 0.22);
+  // Gas the blast strips from its outer layers, trailing away from the explosion.
+  if (e > 0) glow(gx - gr * (0.5 + 0.9 * fly), gy, gr * (0.9 + 0.5 * fly), [[0, rgba(ORANGE, 0.22)], [1, rgba(ORANGE, 0)]], clamp(e * 4) * (1 - a3));
+  star(gx, gy, gr * (1 + 0.012 * Math.sin(time * 1.4)), giant, 1 - a3 * 0.35);
 
   const fed = 1 - clamp(seg(a2, boom * 0.6, boom) + e * 4);
-  if (fed > 0) {
-    // The stream from the giant, turned aside by the spin of the pair, and the disk it feeds.
-    const rd = U * 0.17;
-    g.lineCap = 'round';
-    const draw = (width, color, dash) => {
-      g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash ? [7, 8] : []); g.lineDashOffset = -time * 40;
-      g.beginPath(); g.moveTo(gx + gr * 0.93, gy);
-      g.quadraticCurveTo(lerp(gx + gr, wx, 0.6), wy + U * 0.02, wx - rd * 0.7, wy - rd * 0.19);
-      g.stroke(); g.setLineDash([]);
-    };
-    draw(U * 0.03, rgba(ORANGE, 0.22 * fed), false);
-    draw(Math.max(1.2, U * 0.008), rgba([255, 226, 190], 0.8 * fed), true);
-    disk(g, wx, wy, U * 0.03, rd, time, fed, false);
-  }
+  const rd = U * 0.17, r0 = U * 0.03;
+  if (fed > 0) disk(g, wx, wy, r0, rd, time, fed, false);
   // The dwarf itself: smaller and brighter as it gains, flickering as the carbon starts to simmer.
   const simmer = seg(a2, 0, boom), flick = simmer > 0 && e <= 0 ? 0.25 * simmer * (0.5 + 0.5 * Math.sin(time * 9) * Math.sin(time * 5.3)) : 0;
   if (e < 0.08) star(wx, wy, U * lerp(0.03, 0.019, ease(a1)) * (1 + flick), mix(HOT, WHITE, a1 * 0.5 + simmer * 0.5), 1 + flick);
-  if (fed > 0) disk(g, wx, wy, U * 0.03, U * 0.17, time, fed, true);
+  if (fed > 0) {
+    disk(g, wx, wy, r0, rd, time, fed, true);
+    // The stream. The giant is drawn out to a point toward the dwarf; gas leaves from the tip, is
+    // turned aside by the spin of the pair, and slides into the near edge of the disk the way the disk turns.
+    const tip = [gx + gr * 1.24, gy];
+    const A = 0.62 * Math.PI, ct = Math.cos(TILT), st = Math.sin(TILT);
+    const rim = (x, y) => [x * ct - y * SQUASH * st, x * st + y * SQUASH * ct];
+    const [ex, ey] = rim(rd * 0.93 * Math.cos(A), rd * 0.93 * Math.sin(A));
+    const [vx, vy] = rim(Math.sin(A), -Math.cos(A));
+    const vn = Math.hypot(vx, vy), reach = (wx + ex - tip[0]) * 0.45;
+    const P = [tip, [tip[0] + reach, tip[1]], [wx + ex - (vx / vn) * reach, wy + ey - (vy / vn) * reach], [wx + ex, wy + ey]];
+    // The point of the teardrop.
+    g.fillStyle = rgba(giant, 0.9 * fed);
+    const th = 0.55, rr = gr * 0.955;
+    g.beginPath(); g.moveTo(gx + rr * Math.cos(th), gy - rr * Math.sin(th));
+    g.quadraticCurveTo(gx + gr * 1.04, gy - gr * 0.07, tip[0], tip[1]);
+    g.quadraticCurveTo(gx + gr * 1.04, gy + gr * 0.07, gx + rr * Math.cos(th), gy + rr * Math.sin(th));
+    g.arc(gx, gy, rr, th, -th, true); g.fill();
+    // A ribbon that narrows as it falls, pale where it is hottest.
+    const N = 28, w0 = U * 0.02, w1 = U * 0.007, left = [], right = [];
+    for (let k = 0; k <= N; k++) {
+      const [x, y, dx, dy] = cubic(P, k / N), w = lerp(w0, w1, k / N);
+      left.push([x - dy * w, y + dx * w]); right.push([x + dy * w, y - dx * w]);
+    }
+    const gr2 = g.createLinearGradient(tip[0], tip[1], wx + ex, wy + ey);
+    gr2.addColorStop(0, rgba(giant, 0.75 * fed)); gr2.addColorStop(1, rgba([255, 228, 196], 0.8 * fed));
+    g.fillStyle = gr2; g.beginPath();
+    left.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y)));
+    right.reverse().forEach(([x, y]) => g.lineTo(x, y));
+    g.fill();
+    // Brighter knots moving along it, speeding up as they fall.
+    for (let k = 0; k < 6; k++) {
+      const t = ((time * 0.35 + k / 6) % 1) ** 0.7, [x, y] = cubic(P, t);
+      glow(x, y, lerp(w0, w1, t) * 2.2, [[0, rgba([255, 240, 220], 0.7)], [1, rgba([255, 200, 150], 0)]], fed * Math.sin(Math.PI * t) ** 0.5);
+    }
+    // The hot spot where the stream meets the disk.
+    glow(wx + ex, wy + ey, U * 0.03, [[0, rgba(WHITE, 0.9)], [1, rgba([255, 200, 150], 0)]], fed);
+  }
   if (e > 0) explosion(wx, wy, U, e, a3, time, 1, PALETTE);
 }
 
