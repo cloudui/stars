@@ -35,12 +35,16 @@ body.home h1 { font-size: clamp(26px, 2.6vw, 38px); margin: 0 0 0 4px; }
 .node .body { filter: drop-shadow(0 0 7px currentColor); }
 .node .name { font-size: 15px; fill: var(--bone); }
 .node .sub { font-size: 13px; fill: var(--faint); }
-/* Beside the lane's line, on the side its branch does not come in from. */
-#lifeMap .node .massLabel { font-size: 12px; fill: var(--faint); text-anchor: end; }
+/* The mass range that sends a star down this lane: a tag of its own, sitting on the line. */
+.massTag { cursor: pointer; }
+.massTag rect { fill: #0b1020; stroke: rgba(190, 205, 240, 0.28); stroke-width: 1; transition: stroke 0.25s, fill 0.25s; }
+#lifeMap .massTag text { font-size: 13px; fill: var(--dim); transition: fill 0.25s; }
+.massTag:hover rect { stroke: rgba(190, 205, 240, 0.6); }
+.massTag.on rect { fill: #1d1a16; stroke: var(--gold); }
+#lifeMap .massTag.on text { fill: var(--gold); font-weight: 600; }
 #lifeMap.compact .node:not(.on):not(.sel):not(:hover) .sub { display: none; }
 .node[data-lane]:not([data-lane='']) { opacity: 0.62; transition: opacity 0.25s; }
 .node.on, .node.sel, .node:hover, .node:focus-visible { opacity: 1 !important; }
-#lifeMap .node.on .massLabel { fill: var(--gold); }
 .node.sel .sub, .node:hover .sub { fill: var(--dim); }
 .node:hover .name { text-decoration: underline; text-underline-offset: 3px; }
 

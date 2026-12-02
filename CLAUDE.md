@@ -50,6 +50,7 @@ The direction the owner has described, still being worked out:
 - Neutron stars, black holes, nebulae and gas clouds
 - A constellation or sky view for picking famous stars
 - Formation of the Solar System (probably its own explorer)
+- A small build step that injects the shared nav and head tags, which are copied into every HTML file today. Agreed 2026-12-02 to do this when it starts to hurt (the next page or two), not before. No framework: revisit only for a large generated catalog (then Astro) or app-like features.
 - "Star of the day" was considered and set aside: most stars repeat the same few structures
 
 Add a new star only if it shows something the existing ones do not.

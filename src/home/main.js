@@ -46,18 +46,21 @@ function layoutVertical() {
 }
 
 function layout() {
-  const W = Math.max(940, wrap.clientWidth - 2 * parseFloat(getComputedStyle(wrap).paddingLeft));
+  const W = Math.max(1100, wrap.clientWidth - 2 * parseFloat(getComputedStyle(wrap).paddingLeft));
   const H = Math.max(428, wrap.clientHeight);
   const TOP = 64, gap = (H - TOP - 60) / 4; // five lanes; the brown dwarf hangs below the protostar
   Object.assign(G, {
     W, H,
     cloud: 70,
-    proto: 70 + clamp(W * 0.11, 130, 210),
+    proto: 70 + clamp(W * 0.11, 110, 210),
     k: clamp(gap / 92, 1, 1.35), // glyphs grow a little when there is room
     compact: gap < 92, // too tight for every lane's second line of text
   });
-  G.fan = G.proto + clamp(W * 0.09, 115, 180);
-  G.ms = G.fan + 104; // a straight run long enough for the lane's mass range to sit beside
+  G.fan = G.proto + clamp(W * 0.09, 100, 180);
+  // Each lane's mass range gets a tag of its own on the straight run before the first star.
+  const run = clamp(W * 0.1, 128, 160);
+  G.ms = G.fan + run;
+  G.tag = G.fan + run / 2 - 14;
   G.end = W - 96;
   LANES.forEach((lane, i) => {
     lane.y = TOP + i * gap;
@@ -106,12 +109,10 @@ function nodeSvg(n) {
   }
   const r = (n.r || 0) * G.k;
   const below = n.kind === 'cloud' ? 38 : n.kind === 'proto' ? 46 : Math.max(r, 10) + 21;
-  const above = Math.max(r, 9) + 10;
   return `<a class="node" data-node="${n.id}" data-lane="${n.lane || ''}" href="${n.links[0].href}" transform="translate(${n.x},${n.y})" aria-label="${n.name}: ${n.sub}">
     <circle class="hit" r="30"/>
     <circle class="halo" r="${Math.max(r, 10) + 8}"/>
     ${glyph(n)}
-    ${n.mass && n.kind !== 'brown' ? `<text class="massLabel" x="${-above}" y="${n.y > G.mid ? 17 : -9}">${n.mass}</text>` : ''}
     <text class="name" y="${below}">${n.name}</text>
     <text class="sub" y="${below + 17}">${n.sub}</text>
   </a>`;
@@ -151,6 +152,11 @@ function draw() {
     ${LANES.map((l) => `<path class="laneHit" data-lane="${l.fate}" d="${fan(l.y, G.end)}"/>`).join('')}
     ${LANES.map((l) => `<path class="route" id="route-${l.fate}" d="M${G.cloud},${G.mid}L${G.proto},${G.mid}${fan(l.y, G.end).replace(/^M[^C]+/, '')}"/>`).join('')}
     ${NODES.map(nodeSvg).join('')}
+    ${LANES.map((l) => {
+      const w = l.mass.length * 7.1 + 24;
+      return `<g class="massTag" data-lane="${l.fate}" transform="translate(${G.tag},${l.y})">
+        <rect x="${-w / 2}" y="-13" width="${w}" height="26" rx="9"/><text y="4.5">${l.mass}</text></g>`;
+    }).join('')}
     <circle id="traveller" r="4.5"/>`;
 }
 
@@ -218,7 +224,7 @@ map.addEventListener('click', (e) => {
     }
     return;
   }
-  const hit = e.target.closest('.laneHit');
+  const hit = e.target.closest('.laneHit, .massTag');
   if (hit) setMass(LANES.find((l) => l.fate === hit.dataset.lane).pick);
 });
 
@@ -263,7 +269,7 @@ function frame(now) {
 function redraw() {
   draw();
   renderMass();
-  show(current?.id || 'sunlike', true);
+  show(current?.id || LANES.find((l) => l.fate === fateOf(mass).id).nodes[0].id, true);
 }
 redraw();
 new ResizeObserver(() => { if (wrap.clientWidth !== G.seenW || wrap.clientHeight !== G.seenH) { G.seenW = wrap.clientWidth; G.seenH = wrap.clientHeight; redraw(); } }).observe(wrap);
