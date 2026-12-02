@@ -12,19 +12,19 @@ Eight stars, chosen so that every stage of life and every ending has one:
 - **Delta Cephei** – a yellow supergiant that swells and shrinks every 5.4 days, the original Cepheid variable
 - **Betelgeuse** – a red supergiant that ends with an onion of burning shells around an iron core, then a supernova
 - **Eta Carinae** – too massive to turn red: a luminous blue variable, then a Wolf–Rayet star, then a black hole
-- **Sirius B** – a white dwarf, the mass of the Sun in the size of Earth, slowly crystallising
+- **Sirius B** – a white dwarf, the mass of the Sun in the size of Earth, slowly crystallizing
 - **The Crab Pulsar** – a neutron star born in the supernova of 1054
 
 Every timeline starts at the star's birth, so the remnants can be scrubbed back through the lives that made them.
 
 - **Rotate and cut it open.** Drag to spin the star, use *Cut open* to slice a wedge out of it, and click any layer (on the star or in the panel) to see its temperature, size, how energy moves through it and what it is made of. Hover a cut face to read the temperature at that depth.
-- **Scrub through its life.** The timeline runs from each star's birth to its remnant. Fusion zones glow in a colour per fuel, so you can watch burning move from the core into shells. The left side counts down to the star's next milestones.
-- **Hertzsprung–Russell diagram.** Shows every star's place today, the labelled regions (main sequence, giants, supergiants, white dwarfs) and the current star's path through life. Click a star on it to switch.
+- **Scrub through its life.** The timeline runs from each star's birth to its remnant. Fusion zones glow in a color per fuel, so you can watch burning move from the core into shells. The left side counts down to the star's next milestones.
+- **Hertzsprung–Russell diagram.** Shows every star's place today, the labeled regions (main sequence, giants, supergiants, white dwarfs) and the current star's path through life. Click a star on it to switch.
 - **True-scale orbits.** The orbits of the planets out to Saturn are drawn relative to the star's real size, so they close in as the Sun swells, and give a ruler for the other stars.
 
 ## How stars are born
 
-`birth.html`. Scrub from a cold cloud through collapse, protostar, disc and jets to first light, and set the mass of the clump to see what it becomes, from a brown dwarf that never ignites to a massive blue star.
+`birth.html`. Scrub from a cold cloud through collapse, protostar, disk and jets to first light, and set the mass of the clump to see what it becomes, from a brown dwarf that never ignites to a massive blue star.
 
 ## How stars die
 

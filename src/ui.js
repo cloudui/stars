@@ -278,7 +278,7 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
     if (L) {
       $('dT').textContent = s.hole ? 'cannot be measured' : `${fmtTemp(L.tIn)} inside, ${fmtTemp(L.tOut)} at its outer edge`;
       $('dR').textContent = L.rIn < 1e-7
-        ? `the centre out to ${fmtRadius(L.rOut)}`
+        ? `the center out to ${fmtRadius(L.rOut)}`
         : `${fmtRadius(L.rIn)} to ${fmtRadius(L.rOut)}`;
       const comp = L.info.comp(s).filter(([, f]) => f > 0.00005);
       const max = Math.max(...comp.map(([, f]) => f));

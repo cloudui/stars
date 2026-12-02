@@ -59,21 +59,21 @@ export default makeStar({
       b: {
         name: 'Core', fuel: 'H', transport: 'Convection', comp: mixed,
         compNote: 'The whole star is one mixing bowl, so every layer has the same recipe.',
-        text: 'Hydrogen fuses slowly here at under 5 million K, about a third of the temperature at the Sun’s centre. There is no boundary around it: the gas that fuses is carried away and replaced by fresh fuel from above.',
+        text: 'Hydrogen fuses slowly here at under 5 million K, about a third of the temperature at the Sun’s center. There is no boundary around it: the gas that fuses is carried away and replaced by fresh fuel from above.',
       },
       conv: {
         name: 'Convective zone', transport: 'Convection', comp: mixed,
-        text: 'In a red dwarf the convective zone reaches from the surface all the way to the centre. There is no radiative zone at all. Helium ash is spread through the whole star instead of piling up in the core.',
+        text: 'In a red dwarf the convective zone reaches from the surface all the way to the center. There is no radiative zone at all. Helium ash is spread through the whole star instead of piling up in the core.',
       },
       photo: {
         name: 'Photosphere', transport: 'Light escapes to space', comp: mixed,
-        text: 'A dim red surface near 3,000 K, cool enough for molecules such as titanium oxide and water vapour to form. Strong magnetic fields here drive frequent, violent flares.',
+        text: 'A dim red surface near 3,000 K, cool enough for molecules such as titanium oxide and water vapor to form. Strong magnetic fields here drive frequent, violent flares.',
       },
     },
     bd: {
       a: {
         name: 'Helium core', transport: 'Radiation', comp: () => HE,
-        text: 'The first part of the star to run out of hydrogen. For the first time in trillions of years the centre is no longer being stirred.',
+        text: 'The first part of the star to run out of hydrogen. For the first time in trillions of years the center is no longer being stirred.',
       },
       b: {
         name: 'Hydrogen-burning shell', fuel: 'H', transport: 'Radiation', comp: () => [['Helium', 0.85], ['Hydrogen', 0.13], ['Heavier elements', 0.02]],

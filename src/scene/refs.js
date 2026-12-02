@@ -53,7 +53,7 @@ export function createRefs(scene, camera, host) {
   function update(on, unit, starSize, pxPerUnit, hideSun) {
     right.setFromMatrixColumn(camera.matrixWorld, 0);
     up.setFromMatrixColumn(camera.matrixWorld, 1);
-    // Everything that fits. If nothing does, the largest thing too small to draw, as a labelled speck.
+    // Everything that fits. If nothing does, the largest thing too small to draw, as a labeled speck.
     let speck = null;
     const shown = [];
     for (const it of items) {

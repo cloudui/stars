@@ -43,7 +43,7 @@ const heEnvelope = {
   name: 'Helium envelope', transport: 'Radiation', comp: () => STRIPPED,
   text: 'All that remains above the core: helium, with the carbon and nitrogen made earlier now exposed. The hydrogen is gone, blown into space.',
 };
-const wrWind = wind('What we see of a Wolf–Rayet star is not a surface but a wind so dense it is opaque, leaving at over a thousand kilometres a second and carrying off a Sun’s worth of gas every hundred thousand years.', STRIPPED);
+const wrWind = wind('What we see of a Wolf–Rayet star is not a surface but a wind so dense it is opaque, leaving at over a thousand kilometers a second and carrying off a Sun’s worth of gas every hundred thousand years.', STRIPPED);
 
 export default makeStar({
   id: 'eta',

@@ -2,7 +2,7 @@
 // Present-day values follow Bond et al. (2017) and Holberg et al. (1998). It
 // began as a star of about 5 solar masses; its earlier life is rounded from
 // 5 solar-mass evolution tracks, and its future from white dwarf cooling
-// models (crystallisation timing after Tremblay et al. 2019).
+// models (crystallization timing after Tremblay et al. 2019).
 
 import { makeStar, photo, rad, reword, CO_CORE, PRIMORDIAL } from './model.js';
 import { SETS as SIRIUS } from './sirius.js';
@@ -40,13 +40,13 @@ const K = [
 const old = Object.fromEntries(Object.entries(SIRIUS).map(([k, set]) => [k, reword(set, 'Sirius', 'Sirius B')]));
 const whiteDwarf = {
   a: { name: 'Crystal core', transport: 'Conduction', comp: () => [['Oxygen', 0.7], ['Carbon', 0.28], ['Neon and others', 0.02]],
-    text: 'As the white dwarf cools, its carbon and oxygen nuclei lock into a lattice, starting at the centre and growing outward: a diamond-like crystal the size of a planet. Freezing releases heat, which slows the cooling for about a billion years.' },
+    text: 'As the white dwarf cools, its carbon and oxygen nuclei lock into a lattice, starting at the center and growing outward: a diamond-like crystal the size of a planet. Freezing releases heat, which slows the cooling for about a billion years.' },
   b: { name: 'Carbon–oxygen interior', transport: 'Conduction', comp: () => CO_CORE,
     text: 'A hot, dense fluid of carbon and oxygen nuclei in a sea of electrons, about a million times denser than water. The electrons are packed so tightly that they resist further squeezing whatever the temperature: degeneracy pressure. It conducts heat like a metal, so the whole interior is nearly one temperature.' },
   c: { name: 'Helium layer', transport: 'Radiation', comp: () => [['Helium', 0.99], ['Others', 0.01]],
     text: 'A thin blanket of leftover helium, about a hundredth of the star’s mass. It acts as insulation and sets how fast the interior can cool.' },
   d: { name: 'Hydrogen atmosphere', transport: 'Light escapes to space', comp: () => [['Hydrogen', 0.999], ['Others', 0.001]],
-    text: 'A skin of pure hydrogen only a few hundred metres deep. Surface gravity is about 400,000 times Earth’s, so everything heavier has sunk out of sight. Its light is measurably reddened by climbing out of that gravity, one of the first tests of general relativity.' },
+    text: 'A skin of pure hydrogen only a few hundred meters deep. Surface gravity is about 400,000 times Earth’s, so everything heavier has sunk out of sight. Its light is measurably reddened by climbing out of that gravity, one of the first tests of general relativity.' },
 };
 
 export default makeStar({
@@ -75,8 +75,8 @@ export default makeStar({
       blurb: 'The envelope leaves. Of the 5 Suns it was born with, only 1 remains.' },
     wd: { name: 'White dwarf', set: 'wd',
       blurb: 'One Sun of carbon and oxygen in a ball slightly smaller than Earth. No fusion: it shines by cooling. It is so faint beside Sirius A that it was not seen until 1862.' },
-    xtal: { name: 'Crystallising white dwarf', set: 'wd',
-      blurb: 'Below about 14,000 K at the surface the interior begins to freeze from the centre outward. Over billions of years it fades toward a cold, dark crystal: a black dwarf.' },
+    xtal: { name: 'Crystallizing white dwarf', set: 'wd',
+      blurb: 'Below about 14,000 K at the surface the interior begins to freeze from the center outward. Over billions of years it fades toward a cold, dark crystal: a black dwarf.' },
   },
   sets: {
     ms: { ...old.ms, photo: photo('A blue-white surface near 17,000 K: a class B star.') , rad: rad('Outside the core, energy flows outward as light through calm, layered gas.', PRIMORDIAL) },
@@ -87,7 +87,7 @@ export default makeStar({
     ['Main sequence', 0, 0.2],
     ['Giant phases', 0.2, 0.56],
     ['White dwarf', 0.56, 0.8],
-    ['Crystallising', 0.8, 1],
+    ['Crystallizing', 0.8, 1],
   ],
   nowU: 0.75,
   shedU: 0.54,
@@ -95,6 +95,6 @@ export default makeStar({
   notToScale: ['rgb', 'hb', 'agb', 'pn', 'wd', 'xtal'],
   milestones: [
     { age: WD_AGE, before: 'Becomes a white dwarf in', after: 'Became a white dwarf' },
-    { age: 0.9, before: 'Starts to crystallise in about', after: 'Started to crystallise' },
+    { age: 0.9, before: 'Starts to crystallize in about', after: 'Started to crystallize' },
   ],
 });

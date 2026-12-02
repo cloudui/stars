@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { SLOTS, FUELS } from '../data/model.js';
 import { NOISE_GLSL } from './background.js';
 
-// Pseudo-colour for interior temperature (log10 K -> colour). The interior
-// really glows in X-rays; this scale just reads as "hotter toward the centre".
+// Pseudo-color for interior temperature (log10 K -> color). The interior
+// really glows in X-rays; this scale just reads as "hotter toward the center".
 const RAMP = [
   [3.4, '#3d0705'], [4.3, '#8f150a'], [5.3, '#d8480b'], [6.2, '#ff8f1c'],
   [6.8, '#ffcd52'], [7.2, '#fff0bd'], [7.7, '#ffffff'], [8.3, '#cfe2ff'], [9.7, '#93adff'],
@@ -19,7 +19,7 @@ export function rampCss(T) {
   return `#${c.getHexString()}`;
 }
 
-/** Approximate colour of a black body at T kelvin, as sRGB 0..1. */
+/** Approximate color of a black body at T kelvin, as sRGB 0..1. */
 export function blackbody(T) {
   const t = Math.min(40000, Math.max(1000, T)) / 100;
   let r, g, b;
@@ -73,7 +73,7 @@ void main(){
       float g = fbm(q*11. + vec3(0.,uTime*.07,0.));
       float spots = smoothstep(.66,.72,fbm(q*3.5+3.));
       float gr = smoothstep(.3,.7,g);
-      // Hot granule centres, cooler and redder lanes between them, and an edge
+      // Hot granule centers, cooler and redder lanes between them, and an edge
       // that darkens and reddens the way a real star's limb does.
       col = uStarColor*(.74+.62*g)*mix(vec3(1.,.8,.62), vec3(1.), gr);
       col *= (1.-.45*spots)*mix(vec3(.5,.36,.27), vec3(1.), pow(mu,.55));
@@ -122,7 +122,7 @@ export function surfaceGain(T) {
 const SUN_LEVEL = 0.98;
 const tmpColor = new THREE.Color();
 
-/** Soft disc with long thin spikes, for the supernova flash. */
+/** Soft disk with long thin spikes, for the supernova flash. */
 function flareTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 512;
@@ -166,7 +166,7 @@ void main(){
     col = mix(vec3(1.,.97,.9), vec3(.35,.6,1.), smoothstep(0.,.4,uAge));
     a = rim*(.55+.9*n) + ridge*.05;
   } else {
-    // The star's own layers, torn into filaments. Colours follow what glows:
+    // The star's own layers, torn into filaments. Colors follow what glows:
     // oxygen blue-green, hydrogen and sulfur red-orange.
     vec3 cool = mix(vec3(1.,.38,.1), vec3(.12,.75,.62), smoothstep(.4,.62,warp));
     cool = mix(cool, vec3(.8,.12,.3), smoothstep(.55,.8,fbm(d*3.+7.+uSeed)));
@@ -287,7 +287,7 @@ export class Star {
       return { mesh, u, size, shock };
     });
 
-    // Debris: clumped into fingers pointing away from the centre.
+    // Debris: clumped into fingers pointing away from the center.
     const N = 7000;
     const pos = new Float32Array(N * 3), tint = new Float32Array(N);
     let seed = 7;
@@ -390,7 +390,7 @@ export class Star {
     this.beams.visible = false;
     scene.add(this.beams);
 
-    // Gas spiralling into a black hole.
+    // Gas spiraling into a black hole.
     this.discU = { uTime: this.shared.uTime, uOpacity: { value: 0 } };
     this.disc = new THREE.Mesh(
       new THREE.RingGeometry(1.5, 3.6, 128, 1),
@@ -434,7 +434,7 @@ export class Star {
     this.scale = S;
     this.group.scale.setScalar(S);
 
-    // Surface colour: the hue of a black body at this temperature, with its
+    // Surface color: the hue of a black body at this temperature, with its
     // brightness set by surfaceGain so that stars compare correctly.
     const [r, g, b] = blackbody(state.Teff);
     const gain = surfaceGain(state.Teff) * (1 + 0.3 * (still ? 0 : state.pulse * Math.sin(time * 2.4 + 1.3)));

@@ -75,7 +75,7 @@ export default makeStar({
     cep: {
       ...old.hb,
       rad: rad('A deep, calm envelope that carries the core’s energy outward as light. It takes no part in driving the pulse; it rides on it.', DREDGED),
-      conv: { ...conv('The engine of the pulse. In this thin layer helium is losing its second electron. When the star is squeezed, the layer soaks up heat and turns more opaque, trapping energy and pushing the surface outward. Once expanded it turns transparent, lets the heat go, and the star falls back. It works like a valve, and it repeats every 5.4 days.', DREDGED), name: 'Helium ionisation zone' },
+      conv: { ...conv('The engine of the pulse. In this thin layer helium is losing its second electron. When the star is squeezed, the layer soaks up heat and turns more opaque, trapping energy and pushing the surface outward. Once expanded it turns transparent, lets the heat go, and the star falls back. It works like a valve, and it repeats every 5.4 days.', DREDGED), name: 'Helium ionization zone' },
       photo: photo('A yellow-white surface that swings between about 5,500 K and 6,800 K. It is hottest and brightest not when the star is smallest but while it is expanding fastest.', DREDGED),
     },
     hb: { ...old.hb, rad: rad('Carries the energy of both fusion zones outward as light. The star is now too hot for the helium valve to work.', DREDGED), photo: photo('A white surface near 7,500 K, steady again.', DREDGED) },

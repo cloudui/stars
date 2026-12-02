@@ -57,9 +57,9 @@ const neutronStar = {
   c: { name: 'Inner crust', transport: 'Conduction', comp: () => [['Free neutrons', 0.7], ['Neutron-rich nuclei', 0.25], ['Electrons', 0.05]],
     text: 'A lattice of bloated, neutron-heavy nuclei soaked in neutrons that have dripped out of them. At the bottom the nuclei merge into sheets and tubes that physicists call nuclear pasta, thought to be the strongest material in the universe.' },
   d: { name: 'Outer crust', transport: 'Conduction', comp: () => [['Iron and heavier nuclei', 0.95], ['Electrons', 0.05]],
-    text: 'A solid shell of iron nuclei a few hundred metres thick, ten billion times stronger than steel. When it cracks under the strain of the slowing spin, the pulsar’s rhythm jumps: a glitch.' },
+    text: 'A solid shell of iron nuclei a few hundred meters thick, ten billion times stronger than steel. When it cracks under the strain of the slowing spin, the pulsar’s rhythm jumps: a glitch.' },
   e: { name: 'Atmosphere', transport: 'Light escapes to space', comp: () => [['Hydrogen and helium', 0.9], ['Heavier elements', 0.1]],
-    text: 'A layer of hot gas a few centimetres deep, flattened by gravity 200 billion times Earth’s. The magnetic field here is about a trillion times Earth’s, and it channels particles into the two beams that sweep past us 30 times a second.' },
+    text: 'A layer of hot gas a few centimeters deep, flattened by gravity 200 billion times Earth’s. The magnetic field here is about a trillion times Earth’s, and it channels particles into the two beams that sweep past us 30 times a second.' },
 };
 
 export default makeStar({

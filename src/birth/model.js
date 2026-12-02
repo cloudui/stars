@@ -15,7 +15,7 @@ export const KINDS = [
     title: 'A brown dwarf: almost a star',
     mapName: 'Brown dwarf', classes: 'L, T, Y', becomes: 'Brown dwarf',
     share: 'roughly 1 for every 4 or 5 stars',
-    young: 'A young brown dwarf looks much like a small T Tauri star, with its own disc and even weak jets.',
+    young: 'A young brown dwarf looks much like a small T Tauri star, with its own disk and even weak jets.',
     facts: [
       'The dividing line is about <b>0.08 Suns</b>, or 80 Jupiters. Below it the core never gets hot or dense enough to keep hydrogen fusing.',
       'Above about <b>13 Jupiters</b> a brown dwarf does fuse deuterium, a rare heavy form of hydrogen, for a few million years. Below that it counts as a planet.',
@@ -28,7 +28,7 @@ export const KINDS = [
     title: 'A red dwarf is born',
     mapName: 'Red dwarf', classes: 'M', becomes: 'Red dwarf (class M)',
     share: 'about 3 in every 4 stars',
-    young: 'It is now a T Tauri star: visible at last, still shrinking, and flickering as gas falls on to it from the disc.',
+    young: 'It is now a T Tauri star: visible at last, still shrinking, and flickering as gas falls onto it from the disk.',
     facts: [
       'Red dwarfs are convective all the way through, so they slide straight down the Hayashi track and never turn on to the Henyey track.',
       'They are slow at everything. The smallest take about a billion years just to settle on to the main sequence.',
@@ -40,11 +40,11 @@ export const KINDS = [
     title: 'A star like the Sun is born',
     mapName: 'Sun-like star', classes: 'K, G, F', becomes: 'Sun-like star',
     share: 'about 1 in 5 stars',
-    young: 'It is now a T Tauri star: visible at last, still shrinking, and flickering as gas falls on to it from the disc.',
+    young: 'It is now a T Tauri star: visible at last, still shrinking, and flickering as gas falls onto it from the disk.',
     facts: [
       '<b>T Tauri</b>, the star these are named after, was noticed in 1852 because its brightness kept changing.',
       'The Sun took about 40 to 50 million years to reach the main sequence. The oldest solids in the Solar System, found in meteorites, are 4.567 billion years old.',
-      'Planets form in the leftover disc within the first few million years, before the young star’s wind and light clear the gas away.',
+      'Planets form in the leftover disk within the first few million years, before the young star’s wind and light clear the gas away.',
     ],
   },
   {
@@ -52,11 +52,11 @@ export const KINDS = [
     title: 'A hot white star is born',
     mapName: 'Intermediate star', classes: 'A, B', becomes: 'Hot white or blue-white star',
     share: 'about 1 in 50 stars',
-    young: 'It is now a Herbig Ae/Be star, the heavier counterpart of a T Tauri star: hot, still wrapped in its disc, and not yet fusing hydrogen.',
+    young: 'It is now a Herbig Ae/Be star, the heavier counterpart of a T Tauri star: hot, still wrapped in its disk, and not yet fusing hydrogen.',
     facts: [
       '<b>Herbig Ae/Be stars</b> are named after George Herbig, who picked them out in 1960.',
       'These stars spend little time on the Hayashi track. Most of their approach to the main sequence is sideways, along the Henyey track.',
-      'Vega and Sirius formed this way. Vega still has a disc of dust around it.',
+      'Vega and Sirius formed this way. Vega still has a disk of dust around it.',
     ],
   },
   {
@@ -64,10 +64,10 @@ export const KINDS = [
     title: 'A massive blue star is born',
     mapName: 'Massive star', classes: 'O, B', becomes: 'Massive blue star',
     share: 'fewer than 1 in 300 stars',
-    young: 'A massive star forms so fast that it is already fusing hydrogen while gas is still falling on to it. It has no visible youth: by the time its cocoon clears it is on the main sequence.',
+    young: 'A massive star forms so fast that it is already fusing hydrogen while gas is still falling onto it. It has no visible youth: by the time its cocoon clears it is on the main sequence.',
     facts: [
       'A massive star’s ultraviolet light strips the electrons from hydrogen for light-years around. The gas glows pink-red as they recombine: an <b>H II region</b>, such as the Orion Nebula.',
-      'How they form at all was a puzzle, because their own light should push the infalling gas away. The answer is the disc: gas reaches the star through it, in the shadow.',
+      'How they form at all was a puzzle, because their own light should push the infalling gas away. The answer is the disk: gas reaches the star through it, in the shadow.',
       'They end the party. Their winds, light and eventual supernovae blow the rest of the cloud away, and can also squeeze nearby gas into forming more stars.',
       'They live only millions of years, so they are always found close to where they were born.',
     ],
@@ -87,13 +87,13 @@ export const ACTS = [
   { name: 'Collapse and fragmentation', when: () => 'about 100,000 to a million years',
     text: () => 'The cloud’s own weight, or a shove from a nearby supernova or a spiral arm of the galaxy, tips a region into collapse. As it falls in it breaks into hundreds of clumps, which is why stars are born in clusters and not alone.' },
   { name: 'Protostar', when: () => 'about 100,000 to 500,000 years',
-    text: () => 'The centre of the clump grows dense enough to trap its own heat. This hot core is a protostar. It shines because it is shrinking and gas is crashing on to it, not because of fusion, and it is hidden inside its dusty cocoon, visible only in infrared and radio.' },
-  { name: 'Disc and jets', when: (o) => (o.kind.id === 'big' ? 'tens of thousands of years' : `most of the ${o.timeText} it takes`),
-    text: (o) => `The clump was turning slowly, and as it shrinks it spins faster and flattens into a disc. Magnetic fields fling some of the gas out along the poles in twin jets at hundreds of kilometres a second. Where a jet strikes the cloud it makes a glowing knot called a Herbig–Haro object. ${o.kind.young}` },
+    text: () => 'The center of the clump grows dense enough to trap its own heat. This hot core is a protostar. It shines because it is shrinking and gas is crashing onto it, not because of fusion, and it is hidden inside its dusty cocoon, visible only in infrared and radio.' },
+  { name: 'Disk and jets', when: (o) => (o.kind.id === 'big' ? 'tens of thousands of years' : `most of the ${o.timeText} it takes`),
+    text: (o) => `The clump was turning slowly, and as it shrinks it spins faster and flattens into a disk. Magnetic fields fling some of the gas out along the poles in twin jets at hundreds of kilometers a second. Where a jet strikes the cloud it makes a glowing knot called a Herbig–Haro object. ${o.kind.young}` },
   { name: 'First light', when: (o) => `${o.timeText} after the collapse began`,
     text: (o) => (o.kind.id === 'bd'
       ? 'This one never makes it. Its core stops heating up before hydrogen fusion can take hold, because electron degeneracy pressure halts the squeeze first. It glows dull red from leftover heat, then cools and fades for the rest of time.'
-      : 'The core reaches about 10 million K and hydrogen begins fusing into helium. The pressure from that heat pushes outward exactly as hard as gravity pulls in, the shrinking stops, and the star settles on to the main sequence. Whatever is left of the disc can become planets.') },
+      : 'The core reaches about 10 million K and hydrogen begins fusing into helium. The pressure from that heat pushes outward exactly as hard as gravity pulls in, the shrinking stops, and the star settles onto the main sequence. Whatever is left of the disk can become planets.') },
 ];
 
 // Zero-age main sequence: [mass, surface temperature in K].

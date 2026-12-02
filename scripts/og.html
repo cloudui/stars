@@ -70,7 +70,7 @@ const v=new URLSearchParams(location.search).get('v')||'a';document.body.dataset
 let s=7;const r=()=>(s=(s*1664525+1013904223)%4294967296)/4294967296;
 let o='';for(let i=0;i<420;i++){const m=r();o+=`<circle cx="${(r()*1200).toFixed(1)}" cy="${(r()*630).toFixed(1)}" r="${(m<.9?.5+r()*.7:1.2+r()*1.1).toFixed(2)}" fill="${['#fff','#cfdcff','#ffe6c8'][i%3]}" opacity="${(.25+r()*.6).toFixed(2)}"/>`}
 document.getElementById('sky').innerHTML=o;
-// The eight stars, coloured by surface temperature (same hues the site uses), sized loosely by kind.
+// The eight stars, colored by surface temperature (same hues the site uses), sized loosely by kind.
 const D=[['#ffd2a1',26,'#ff'],['#ff9c5a',14],['#cfdcff',30],['#fff0dc',44],['#ffa066',70],['#b9ccff',54],['#bcd0ff',10],['#a9c2ff',7]];
 document.getElementById('dots').innerHTML=D.map(([c,d])=>`<i style="width:${d}px;height:${d}px;background:${c};color:${c}"></i>`).join('');
 document.getElementById('dots2').innerHTML=document.getElementById('dots').innerHTML;

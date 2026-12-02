@@ -186,7 +186,7 @@ export default makeStar({
     ns: {
       a: {
         name: 'Neutron star', transport: 'Conduction', comp: () => [['Neutrons', 0.9], ['Protons, electrons and others', 0.1]],
-        text: 'Matter crushed until electrons and protons merge into neutrons. A teaspoon of it would weigh billions of tonnes. It is born at billions of degrees and cools to about a million within a few centuries.',
+        text: 'Matter crushed until electrons and protons merge into neutrons. A teaspoon of it would weigh billions of tons. It is born at billions of degrees and cools to about a million within a few centuries.',
       },
     },
   },

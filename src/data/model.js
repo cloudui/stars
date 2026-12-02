@@ -4,7 +4,7 @@
 
 export const R_SUN_KM = 695700;
 
-// Layer slots, from the centre outward. A slot that a keyframe leaves out has
+// Layer slots, from the center outward. A slot that a keyframe leaves out has
 // zero thickness at that moment. What a slot *is* depends on the phase.
 export const SLOTS = ['a', 'b', 'c', 'd', 'e', 'f', 'rad', 'conv', 'photo'];
 

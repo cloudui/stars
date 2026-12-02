@@ -45,7 +45,7 @@ export const PHASES = {
   ms: {
     name: 'Main sequence',
     set: 'ms',
-    blurb: 'Hydrogen fuses into helium in the core. The Sun slowly brightens as helium ash builds up at the centre.',
+    blurb: 'Hydrogen fuses into helium in the core. The Sun slowly brightens as helium ash builds up at the center.',
   },
   sg: {
     name: 'Subgiant',
@@ -101,8 +101,8 @@ export const LAYER_SETS = {
     b: {
       name: 'Core', fuel: 'H', transport: 'Radiation',
       comp: (s) => [['Hydrogen', s.Xc], ['Helium', 0.98 - s.Xc], ['Heavier elements', 0.02]],
-      compNote: 'At the very centre. Hydrogen here drops as it is fused.',
-      text: 'Where the Sun’s power is made. Protons fuse into helium through the proton–proton chain, turning about 4 million tonnes of mass into energy every second. The gas is around 150 times denser than water.',
+      compNote: 'At the very center. Hydrogen here drops as it is fused.',
+      text: 'Where the Sun’s power is made. Protons fuse into helium through the proton–proton chain, turning about 4 million tons of mass into energy every second. The gas is around 150 times denser than water.',
     },
     rad: rad('Energy travels outward as light, but the gas is so dense that each photon is absorbed and re-emitted countless times. The trip through this zone takes on the order of 100,000 years.'),
     conv: conv('Here the gas is cool enough to trap light, so heat is carried by motion instead. Hot gas rises, cools at the surface and sinks again, like a pot at a rolling boil.'),
@@ -115,11 +115,11 @@ export const LAYER_SETS = {
     },
     b: {
       name: 'Hydrogen-burning shell', fuel: 'H', transport: 'Radiation', comp: () => H_SHELL,
-      text: 'Fusion has moved off-centre into a shell wrapped around the helium core. As the core contracts the shell gets hotter and burns faster, so the Sun grows brighter even though its core is spent.',
+      text: 'Fusion has moved off-center into a shell wrapped around the helium core. As the core contracts the shell gets hotter and burns faster, so the Sun grows brighter even though its core is spent.',
     },
     rad: rad('Still carries the shell’s energy outward as light, but it is thinning as convection reaches deeper into the star.'),
     conv: conv('As the surface cools the convective zone deepens, eating into the radiative zone below it.'),
-    photo: photo('The surface is expanding and cooling, shifting the Sun’s colour from yellow-white toward orange.'),
+    photo: photo('The surface is expanding and cooling, shifting the Sun’s color from yellow-white toward orange.'),
   },
   rgb: {
     a: {
@@ -173,7 +173,7 @@ export const LAYER_SETS = {
   wd: {
     a: {
       name: 'Carbon–oxygen interior', transport: 'Conduction', comp: () => CO_CORE,
-      text: 'Nearly all of the white dwarf. Matter here is about a million times denser than water and held up by electron degeneracy pressure. Over billions of years it will slowly crystallise.',
+      text: 'Nearly all of the white dwarf. Matter here is about a million times denser than water and held up by electron degeneracy pressure. Over billions of years it will slowly crystallize.',
     },
     b: {
       name: 'Helium layer', transport: 'Radiation', comp: () => [['Helium', 0.99], ['Others', 0.01]],

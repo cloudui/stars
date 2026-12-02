@@ -239,15 +239,15 @@ function frame() {
     const show = rad > S * 1.02 && rad < camera.position.length() * 0.8;
     o.line.visible = show;
     o.line.scale.setScalar(rad);
-    let labelled = false;
+    let labeled = false;
     if (show) {
       v.set(rad * Math.cos(ang), 0, rad * Math.sin(ang)).project(camera);
       if (v.z < 1 && Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.98) {
-        labelled = true;
+        labeled = true;
         o.label.style.transform = `translate(${((v.x + 1) / 2) * innerWidth}px, ${((1 - v.y) / 2) * innerHeight}px)`;
       }
     }
-    o.label.hidden = !labelled;
+    o.label.hidden = !labeled;
   });
 
   composer.render();

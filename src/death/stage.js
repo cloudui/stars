@@ -33,7 +33,7 @@ function glow(x, y, r, stops, alpha = 1) {
   g.globalAlpha = 1;
 }
 
-/** A star's disc with a soft halo. */
+/** A star's disk with a soft halo. */
 function star(x, y, r, c, bright = 1) {
   if (bright <= 0) return;
   glow(x, y, r * 2.8, [[0, rgba(c, 0.3)], [0.36, rgba(c, 0.14)], [1, rgba(c, 0)]], bright);

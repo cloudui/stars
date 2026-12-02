@@ -20,14 +20,14 @@ export const START = [
   },
   {
     id: 'proto', kind: 'proto', name: 'Protostar', sub: 'shining before fusion starts',
-    text: 'A clump falls in on itself and heats up. It shines from the heat of shrinking, not from fusion, feeds through a spinning disc and fires jets from its poles. The Sun took 40 to 50 million years to get from here to steady fusion. Young stars still settling are called T Tauri stars.',
+    text: 'A clump falls in on itself and heats up. It shines from the heat of shrinking, not from fusion, feeds through a spinning disk and fires jets from its poles. The Sun took 40 to 50 million years to get from here to steady fusion. Young stars still settling are called T Tauri stars.',
     links: [birth(1, 'Watch a Sun-like star form'), birth(20, 'A massive one')],
   },
 ];
 
 export const BROWN = {
   id: 'brown', kind: 'brown', name: 'Brown dwarf', mass: 'under 0.08 Suns', sub: 'under 0.08 Suns: never a star',
-  text: 'Below about 0.08 Suns (80 Jupiters) the centre never gets hot enough for lasting hydrogen fusion. Above 13 Jupiters it fuses deuterium, a rare heavy form of hydrogen, for a few million years, then cools and fades. Not a star, and not a planet.',
+  text: 'Below about 0.08 Suns (80 Jupiters) the center never gets hot enough for lasting hydrogen fusion. Above 13 Jupiters it fuses deuterium, a rare heavy form of hydrogen, for a few million years, then cools and fades. Not a star, and not a planet.',
   links: [birth(0.05, 'Watch one fail to ignite')],
 };
 
@@ -43,13 +43,13 @@ export const LANES = [
         text: 'A star so bright that its own light nearly blows it apart. It throws off whole shells of gas in outbursts. Eta Carinae, 7,500 light-years away, shed more than ten Suns of gas in its Great Eruption of the 1840s and briefly became the second-brightest star in the sky.',
         links: [star('eta', 'Eta Carinae')] },
       { id: 'wr', kind: 'star', T: 80000, r: 7, name: 'Wolf–Rayet star', sub: 'Eta Carinae, stripped bare',
-        text: 'A massive star with its hydrogen envelope gone. What is left is the bare helium core: small, hotter than 50,000 K, and losing mass in a wind of thousands of kilometres a second. A few hundred thousand years remain.',
+        text: 'A massive star with its hydrogen envelope gone. What is left is the bare helium core: small, hotter than 50,000 K, and losing mass in a wind of thousands of kilometers a second. A few hundred thousand years remain.',
         links: [star('eta', 'Eta Carinae as a Wolf–Rayet star', 0.64)] },
       { id: 'collapse', kind: 'event', name: 'Core collapse', sub: 'with or without a supernova',
         text: 'The iron core collapses, and it is too heavy for neutrons to hold up. Either a supernova begins and much of it falls back in, or the star vanishes with barely a flash. Stars that lost their hydrogen first explode as Type Ib or Ic supernovae.',
         links: [death(60, 'Watch the collapse'), star('eta', 'Eta Carinae’s last moments', 0.87)] },
       { id: 'hole', kind: 'hole', name: 'Black hole', sub: 'Eta Carinae’s end',
-        text: 'A collapsed core heavier than about 2.2 Suns (the limit is uncertain, perhaps as high as 3). Inside its event horizon, a few tens of kilometres across, nothing gets out, light included. Cygnus X-1, the first one identified, holds about 21 Suns.',
+        text: 'A collapsed core heavier than about 2.2 Suns (the limit is uncertain, perhaps as high as 3). Inside its event horizon, a few tens of kilometers across, nothing gets out, light included. Cygnus X-1, the first one identified, holds about 21 Suns.',
         links: [star('eta', 'What Eta Carinae leaves', 0.95), death(60)] },
     ],
   },

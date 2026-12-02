@@ -1,5 +1,5 @@
 // Draws a star forming, in five acts, on a 2D canvas with additive glows.
-// p runs 0..1: cloud, collapse, protostar, disc and jets, first light.
+// p runs 0..1: cloud, collapse, protostar, disk and jets, first light.
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
