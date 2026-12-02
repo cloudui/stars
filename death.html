@@ -11,6 +11,9 @@
     <!-- Fonts are otherwise found only after the JS and CSS load, so text swaps late. -->
     <link rel="preload" href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Linked here, not imported from the script, so the page never shows unstyled. -->
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/event.css" />
     <title>How stars die: mass decides everything</title>
     <meta name="description" content="One slider for a star's birth mass decides its ending: white dwarf, planetary nebula, supernova, neutron star or black hole, with remnant masses against the Chandrasekhar and neutron-star limits." />
     <link rel="canonical" href="https://cloudui.github.io/stars/death.html" />
@@ -30,8 +33,8 @@
     <canvas id="stage" aria-label="Animation of the star's final stages"></canvas>
 
     <section class="ident">
-      <nav class="pages"><a href="./">Life of a star</a><a href="star.html">Inside a star</a><a href="birth.html">Birth</a><a href="death.html" aria-current="page">Death</a></nav>
-      <div class="about">
+      <nav class="pages"><a href="./">Home</a><a href="life.html">Life of a star</a><a href="star.html">Inside a star</a><a href="birth.html">Birth</a><a href="death.html" aria-current="page">Death</a></nav>
+      <div class="about" data-tab="Facts">
         <p class="kicker">How stars die</p>
         <h1 id="fate"></h1>
         <p class="phase" id="act"></p>
@@ -49,7 +52,7 @@
       </div>
     </section>
 
-    <aside class="panel" id="panel">
+    <aside class="panel" id="panel" data-tab="Mass scale">
       <h2>Mass decides everything</h2>
       <p class="hint">A star’s fate is set by the mass it is born with. Click anywhere on the scale, or drag the slider below.</p>
       <svg id="map" viewBox="0 0 300 330" role="img" aria-label="Scale of starting mass, divided into the five ways a star can end"></svg>

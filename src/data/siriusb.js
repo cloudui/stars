@@ -55,8 +55,8 @@ export default makeStar({
   short: 'Sirius B',
   spectral: 'DA2',
   group: 'Remnants',
-  kind: 'White dwarf, born with about 5 Suns',
-  why: 'A dead star you can cut open: the mass of the Sun in the size of Earth.',
+  kind: 'White dwarf',
+  born: 'about 5 Suns', // mass at birth
   tagline: 'The nearest white dwarf, 8.6 light-years away, circling Sirius A every 50 years.',
   origin: 'It was once the brighter of the pair: a blue star of about 5 Suns. It ran through its life in a little over 100 million years, swelled into a giant, shed four-fifths of its mass and became a white dwarf about 124 million years ago, while Sirius A is still in its prime.',
   keyframes: K,

@@ -3,22 +3,22 @@ body.home #sky { cursor: default; pointer-events: none; }
 
 .homeHead {
   position: fixed; left: var(--edge); right: var(--edge); top: var(--edge); z-index: 2;
-  display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 14px; pointer-events: none;
   text-shadow: 0 1px 14px rgba(3, 4, 10, 0.95);
 }
 .homeHead > * { pointer-events: auto; }
-body.home h1 { font-size: clamp(30px, 3.6vw, 52px); margin-bottom: 0; }
-.lede { color: var(--dim); max-width: 68ch; font-size: 14.5px; }
+.titleRow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; }
+body.home h1 { font-size: clamp(26px, 2.6vw, 38px); margin: 0 0 0 4px; }
+.lede { color: var(--dim); font-size: 14.5px; }
 
 #mapWrap {
-  position: fixed; left: 0; right: 0; top: clamp(168px, 22vh, 210px); bottom: calc(var(--edge) + 172px);
-  padding: 0 var(--edge); overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  position: fixed; left: 0; right: 0; top: calc(var(--edge) + 112px); bottom: calc(var(--edge) + 176px);
+  padding: 0 var(--edge); overflow: auto; scrollbar-width: none;
 }
-#lifeMap { display: block; width: 100%; height: 100%; min-width: 860px; overflow: visible; --lane: var(--gold); }
+#lifeMap { display: block; overflow: visible; --lane: var(--gold); }
 
 #lifeMap text { font-family: var(--sans); text-anchor: middle; fill: var(--dim); }
-#lifeMap .col { font-size: 12.5px; fill: var(--faint); }
-#lifeMap .scaleNote { font-size: 12px; fill: var(--faint); text-anchor: end; }
+#lifeMap .col { font-size: 13px; fill: var(--faint); }
 
 .trunk, .lane { fill: none; stroke: rgba(190, 205, 240, 0.2); stroke-width: 1.5; }
 .lane { transition: stroke 0.25s, stroke-width 0.25s; }
@@ -33,12 +33,14 @@ body.home h1 { font-size: clamp(30px, 3.6vw, 52px); margin-bottom: 0; }
 .node .halo { fill: none; stroke: var(--gold); stroke-width: 1.3; opacity: 0; transition: opacity 0.15s; }
 .node.sel .halo, .node:focus-visible .halo { opacity: 0.9; }
 .node .body { filter: drop-shadow(0 0 7px currentColor); }
-.node .name { font-size: 14px; fill: var(--bone); }
-.node .sub { font-size: 12px; fill: var(--faint); }
-.node .massLabel { font-size: 11.5px; fill: var(--faint); }
+.node .name { font-size: 15px; fill: var(--bone); }
+.node .sub { font-size: 13px; fill: var(--faint); }
+/* Sits on the lane's own line, with a dark edge to break the line behind it. */
+#lifeMap .node .massLabel { font-size: 12.5px; fill: var(--dim); text-anchor: end; stroke: var(--void); stroke-width: 6px; paint-order: stroke; stroke-linejoin: round; }
+#lifeMap.compact .node:not(.on):not(.sel):not(:hover) .sub { display: none; }
 .node[data-lane]:not([data-lane='']) { opacity: 0.62; transition: opacity 0.25s; }
 .node.on, .node.sel, .node:hover, .node:focus-visible { opacity: 1 !important; }
-.node.on .massLabel { fill: var(--gold); }
+#lifeMap .node.on .massLabel { fill: var(--gold); }
 .node.sel .sub, .node:hover .sub { fill: var(--dim); }
 .node:hover .name { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -54,14 +56,15 @@ body.home h1 { font-size: clamp(30px, 3.6vw, 52px); margin-bottom: 0; }
 
 /* Bottom: the chosen mass on the left, the chosen stage on the right. */
 .dock.homeDock { align-items: stretch; gap: 22px; padding: 14px 18px; height: 160px; }
-.pick { flex: 0 0 min(300px, 30vw); display: flex; flex-direction: column; gap: 6px; padding-right: 22px; border-right: 1px solid var(--line); }
+.pick { flex: 0 0 min(360px, 32vw); display: flex; flex-direction: column; gap: 6px; padding-right: 22px; border-right: 1px solid var(--line); }
 .pick .mass { margin: 0; flex: none; min-width: 0; }
 .sum { color: var(--dim); font-size: 13px; }
 .sum b { color: var(--bone); font-weight: 600; }
+.sum a { color: var(--gold); text-underline-offset: 3px; white-space: nowrap; }
 .go { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 .go a {
   color: var(--bone); text-decoration: none; font-size: 13px; white-space: nowrap;
-  background: rgba(190, 205, 240, 0.08); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+  background: rgba(190, 205, 240, 0.08); border: 1px solid var(--line); border-radius: var(--r); padding: 5px 12px;
 }
 .go a:hover { background: rgba(190, 205, 240, 0.16); }
 .stage .go a:first-child { background: rgba(255, 198, 92, 0.16); border-color: rgba(255, 198, 92, 0.5); }
@@ -71,10 +74,26 @@ body.home h1 { font-size: clamp(30px, 3.6vw, 52px); margin-bottom: 0; }
 .stage h2 small { font: 400 13px var(--sans); color: var(--gold); margin-left: 8px; }
 .stage p { color: var(--dim); font-size: 13.5px; max-width: 110ch; }
 
+@media (max-height: 800px) and (min-width: 861px) {
+  #mapWrap { bottom: calc(var(--edge) + 150px); }
+  .dock.homeDock { height: 138px; padding: 10px 16px; }
+  .stage h2 { font-size: 19px; }
+}
+
+/* Phones: one path, drawn top to bottom, with the text beside each stage. */
+#lifeMap.vertical .node text { text-anchor: start; }
+#lifeMap.vertical .node { opacity: 1 !important; }
+#lifeMap.vertical .node .sub { fill: var(--dim); }
+#lifeMap.vertical > .massLabel { font-size: 12.5px; fill: var(--gold); text-anchor: end; }
+#lifeMap.vertical .cloudG { transform: scale(0.62); }
+#lifeMap.vertical .node .jet { display: none; }
+
 @media (max-width: 860px) {
+  .homeHead { padding-left: 54px; min-height: 42px; justify-content: center; }
+  body.home h1 { font-size: 24px; margin: 0; }
   .lede { display: none; }
-  #mapWrap { top: 120px; bottom: calc(var(--edge) + 262px); }
-  .dock.homeDock { flex-direction: column; flex-wrap: nowrap; height: 250px; gap: 10px; padding: 12px; }
-  .pick { flex: none; border-right: 0; padding-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
-  .pick .go { display: none; }
+  #mapWrap { top: calc(var(--edge) + 50px); bottom: calc(var(--edge) + 246px); }
+  .dock.homeDock { flex-direction: column; flex-wrap: nowrap; height: 236px; gap: 8px; padding: 12px; }
+  .pick { flex: none; border-right: 0; padding-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .stage h2 { font-size: 19px; }
 }

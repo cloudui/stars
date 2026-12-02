@@ -102,8 +102,8 @@ export const SETS = {
 export default makeStar({
   id: 'sirius',
   group: 'In their prime',
-  kind: 'White main-sequence star, 2 Suns',
-  why: 'The Sun inside out: convective core, calm envelope.',
+  kind: 'White main-sequence star',
+  born: '2 Suns', // mass at birth
   origin: 'Formed about 240 million years ago as the smaller star of a pair. Its companion, Sirius B, has already lived and died. Sirius A is about a quarter of the way through its own main sequence.',
   name: 'Sirius A',
   short: 'Sirius',

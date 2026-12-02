@@ -68,8 +68,8 @@ export default makeStar({
   short: 'the Crab Pulsar',
   spectral: 'pulsar',
   group: 'Remnants',
-  kind: 'Neutron star, born from a star of about 10 Suns',
-  why: 'A neutron star with a known birthday: the supernova of 1054.',
+  kind: 'Neutron star',
+  born: 'about 10 Suns', // mass at birth
   tagline: 'A neutron star spinning 30 times a second at the heart of the Crab Nebula, 6,500 light-years away in Taurus.',
   origin: 'A star of about 10 Suns lived for 22 million years, became a red supergiant and collapsed. Its light reached Earth on 4 July 1054, when Chinese astronomers recorded a “guest star” bright enough to see in daylight for 23 days. The Crab Nebula is the wreckage, still expanding at 1,500 km a second.',
   keyframes: K,

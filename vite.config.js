@@ -5,7 +5,7 @@ export default defineConfig({
   base: './',
   build: {
     rollupOptions: {
-      input: { main: 'index.html', star: 'star.html', birth: 'birth.html', death: 'death.html' },
+      input: { main: 'index.html', life: 'life.html', star: 'star.html', birth: 'birth.html', death: 'death.html' },
     },
   },
 });

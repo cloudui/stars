@@ -1,6 +1,6 @@
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/instrument-sans';
-import './style.css';
+import './chrome.js';
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -145,6 +145,8 @@ function select(slot) {
     document.getElementById('cut').value = 100;
   }
   ui.render(star, state, selected, trueSize);
+  // On a phone the layer list is tucked away; bring it out when a layer is chosen.
+  if (selected) dispatchEvent(new CustomEvent('opensheet', { detail: 'panel' }));
 }
 
 // Picking.

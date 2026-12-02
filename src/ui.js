@@ -119,8 +119,7 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
     <section><h4>${g}</h4>${stars.filter((st) => st.group === g).map((st) => `
       <button type="button" data-star="${st.id}">
         <strong>${chip(st)}${st.name}</strong>
-        <span>${st.kind}</span>
-        <em>${st.why}</em>
+        <span>${st.kind} · ${st.born} at birth</span>
       </button>`).join('')}
     </section>`).join('');
   const order = groups.flatMap((g) => stars.filter((st) => st.group === g));

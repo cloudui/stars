@@ -11,6 +11,8 @@
     <!-- Fonts are otherwise found only after the JS and CSS load, so text swaps late. -->
     <link rel="preload" href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Linked here, not imported from the script, so the page never shows unstyled. -->
+    <link rel="stylesheet" href="/src/style.css" />
     <title>Stars: inside a star, through its life</title>
     <meta name="description" content="Rotate a 3D star, cut it open layer by layer and scrub through its life from birth to remnant. Eight stars from Proxima Centauri to the Crab Pulsar, with real numbers, fusion shells and an HR diagram." />
     <link rel="canonical" href="https://cloudui.github.io/stars/star.html" />
@@ -36,8 +38,8 @@
     <div class="starMenu" id="starMenu" hidden></div>
 
     <section class="ident">
-      <nav class="pages"><a href="./">Life of a star</a><a href="star.html" aria-current="page">Inside a star</a><a href="birth.html">Birth</a><a href="death.html">Death</a></nav>
-      <div class="about">
+      <nav class="pages"><a href="./">Home</a><a href="life.html">Life of a star</a><a href="star.html" aria-current="page">Inside a star</a><a href="birth.html">Birth</a><a href="death.html">Death</a></nav>
+      <div class="about" data-tab="Facts">
       <h1 id="starName"></h1>
       <p class="tagline" id="tagline"></p>
       <p class="origin" id="origin"></p>
@@ -62,7 +64,7 @@
       </figure>
     </section>
 
-    <aside class="panel" id="panel">
+    <aside class="panel" id="panel" data-tab="Layers">
       <h2 id="panelTitle"></h2>
       <p class="hint" id="hint">Drag to rotate. Click a layer, on the star or in this list, to open it.</p>
       <ol id="layerList"></ol>

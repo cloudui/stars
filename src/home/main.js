@@ -1,8 +1,6 @@
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/instrument-sans';
-import '../style.css';
-import '../event.css';
-import './home.css';
+import '../chrome.js';
 
 import * as THREE from 'three';
 import { createBackground } from '../scene/background.js';
@@ -23,27 +21,54 @@ function years(y) {
   return `${sig(y / 1e6)} million years`;
 }
 
-// ---------- layout, in viewBox units ----------
+// ---------- layout ----------
+// The map is laid out in screen pixels for whatever room it has, so the text
+// stays one size and the lanes spread to fill the window.
 
-const X_CLOUD = 70, X_PROTO = 215, X_FAN = 340, X_MS = 400, X_END = 1110, Y_MID = 262;
-const LANE_Y = { bh: 78, sn: 172, edge: 262, pn: 352, fade: 442 };
-const Y_BROWN = 522;
-
-START[0].x = X_CLOUD; START[1].x = X_PROTO;
-START[0].y = START[1].y = Y_MID;
-BROWN.x = X_MS; BROWN.y = Y_BROWN;
+const map = $('lifeMap'), wrap = $('mapWrap');
+const G = {}; // geometry for the current size
 for (const lane of LANES) {
-  lane.y = LANE_Y[lane.fate];
   lane.color = FATES.find((f) => f.id === lane.fate).color;
-  lane.nodes.forEach((n, i) => {
-    n.x = X_MS + ((X_END - X_MS) * i) / (lane.nodes.length - 1);
-    n.y = lane.y;
-    n.lane = lane.fate;
-    if (i === 0) n.mass = lane.mass;
-  });
+  lane.nodes.forEach((n, i) => { n.lane = lane.fate; if (i === 0) n.mass = lane.mass; });
 }
 const NODES = [...START, ...LANES.flatMap((l) => l.nodes), BROWN];
-const fan = (y, x1) => `M${X_PROTO},${Y_MID} C${X_PROTO + 62},${Y_MID} ${X_FAN - 62},${y} ${X_FAN},${y} L${x1},${y}`;
+
+// Phones: one path at a time, top to bottom, chosen with the mass slider.
+function layoutVertical() {
+  const W = wrap.clientWidth - 2 * parseFloat(getComputedStyle(wrap).paddingLeft);
+  const H = Math.max(410, wrap.clientHeight);
+  const gap = (H - 56) / 7;
+  const lane = LANES.find((l) => l.fate === fateOf(mass).id);
+  const column = [...START, ...lane.nodes];
+  Object.assign(G, { W, H, k: 1, compact: false, lane, column, x: 40 });
+  column.forEach((n, i) => { n.x = G.x; n.y = 26 + i * gap; });
+  BROWN.x = G.x; BROWN.y = 26 + 7 * gap;
+}
+
+function layout() {
+  const W = Math.max(940, wrap.clientWidth - 2 * parseFloat(getComputedStyle(wrap).paddingLeft));
+  const H = Math.max(428, wrap.clientHeight);
+  const TOP = 64, gap = (H - TOP - 60) / 4; // five lanes; the brown dwarf hangs below the protostar
+  Object.assign(G, {
+    W, H,
+    cloud: 70,
+    proto: 70 + clamp(W * 0.11, 130, 210),
+    k: clamp(gap / 92, 1, 1.35), // glyphs grow a little when there is room
+    compact: gap < 92, // too tight for every lane's second line of text
+  });
+  G.fan = G.proto + clamp(W * 0.09, 115, 180);
+  G.ms = G.fan + 56;
+  G.end = W - 96;
+  LANES.forEach((lane, i) => {
+    lane.y = TOP + i * gap;
+    lane.nodes.forEach((n, j) => { n.x = G.ms + ((G.end - G.ms) * j) / (lane.nodes.length - 1); n.y = lane.y; });
+  });
+  G.mid = LANES[2].y;
+  START[0].x = G.cloud; START[1].x = G.proto;
+  START[0].y = START[1].y = G.mid;
+  BROWN.x = G.proto; BROWN.y = LANES[4].y;
+}
+const fan = (y, x1) => `M${G.proto},${G.mid} C${G.proto + 70},${G.mid} ${G.fan - 70},${y} ${G.fan},${y} L${x1},${y}`;
 
 // ---------- drawing ----------
 
@@ -65,36 +90,69 @@ function glyph(n) {
     case 'brown':
       return `<circle r="6" fill="#8a3f3a" style="color:#8a3f3a" class="body"/>`;
     default:
-      return `<circle r="${n.r}" fill="${c}" style="color:${c}" class="body"/>`;
+      return `<circle r="${n.r * G.k}" fill="${c}" style="color:${c}" class="body"/>`;
   }
 }
 
 function nodeSvg(n) {
-  const below = n.kind === 'cloud' ? 36 : n.kind === 'proto' ? 44 : Math.max(n.r || 0, 10) + 19;
-  const above = Math.max(n.r || 0, 9) + 9;
+  if (G.vertical) {
+    return `<a class="node" data-node="${n.id}" data-lane="${n.lane || ''}" href="${n.links[0].href}" transform="translate(${n.x},${n.y})" aria-label="${n.name}: ${n.sub}">
+      <rect class="hit" x="-34" y="-24" width="${G.W - 8}" height="48"/>
+      <circle class="halo" r="${Math.max(n.r || 0, 10) + 7}"/>
+      ${glyph(n)}
+      <text class="name" x="38" y="-1">${n.name}</text>
+      <text class="sub" x="38" y="16">${n.sub}</text>
+    </a>`;
+  }
+  const r = (n.r || 0) * G.k;
+  const below = n.kind === 'cloud' ? 38 : n.kind === 'proto' ? 46 : Math.max(r, 10) + 21;
+  const above = Math.max(r, 9) + 10;
   return `<a class="node" data-node="${n.id}" data-lane="${n.lane || ''}" href="${n.links[0].href}" transform="translate(${n.x},${n.y})" aria-label="${n.name}: ${n.sub}">
     <circle class="hit" r="30"/>
-    <circle class="halo" r="${Math.max(n.r || 0, 10) + 8}"/>
+    <circle class="halo" r="${Math.max(r, 10) + 8}"/>
     ${glyph(n)}
-    ${n.mass ? `<text class="massLabel" y="${-above}">${n.mass}</text>` : ''}
+    ${n.mass && n.kind !== 'brown' ? `<text class="massLabel" x="${-above}" y="4">${n.mass}</text>` : ''}
     <text class="name" y="${below}">${n.name}</text>
-    <text class="sub" y="${below + 15}">${n.sub}</text>
+    <text class="sub" y="${below + 17}">${n.sub}</text>
   </a>`;
 }
 
-const map = $('lifeMap');
-map.innerHTML = `
-  <text class="col" x="${X_MS}" y="14">Prime of life</text>
-  <text class="col" x="${(X_MS + X_END) / 2}" y="14">Late life and ending</text>
-  <text class="col" x="${X_END}" y="14">What is left</text>
-  <path class="trunk" d="M${X_CLOUD + 30},${Y_MID}H${X_PROTO}"/>
-  <path class="lane brown" d="${fan(Y_BROWN, X_MS)}"/>
-  ${LANES.map((l) => `<path class="lane" data-lane="${l.fate}" d="${fan(l.y, X_END)}"/>`).join('')}
-  ${LANES.map((l) => `<path class="laneHit" data-lane="${l.fate}" d="${fan(l.y, X_END)}"/>`).join('')}
-  ${LANES.map((l) => `<path class="route" id="route-${l.fate}" d="M${X_CLOUD},${Y_MID}L${X_PROTO},${Y_MID}${fan(l.y, X_END).replace(/^M[^C]+/, '')}"/>`).join('')}
-  ${NODES.map(nodeSvg).join('')}
-  <circle id="traveller" r="4.5"/>
-  <text class="scaleNote" x="1190" y="568">Sizes are not to scale. A red supergiant is tens of millions of times wider than a neutron star.</text>`;
+function drawVertical() {
+  layoutVertical();
+  const first = G.column[0], last = G.column[G.column.length - 1];
+  map.setAttribute('viewBox', `0 0 ${G.W} ${G.H}`);
+  map.style.width = `${G.W}px`;
+  map.style.height = `${G.H}px`;
+  map.classList.remove('compact');
+  map.innerHTML = `
+    <path class="lane on" data-lane="${G.lane.fate}" d="M${G.x},${first.y + 22}V${last.y}"/>
+    <path class="route" id="route-${G.lane.fate}" d="M${G.x},${first.y}V${last.y}"/>
+    <text class="massLabel" x="${G.W - 2}" y="${G.column[2].y - 26}">${G.lane.mass}</text>
+    ${[...G.column, BROWN].map(nodeSvg).join('')}
+    <circle id="traveller" r="4.5"/>`;
+}
+
+function draw() {
+  G.vertical = wrap.clientWidth < 700;
+  map.classList.toggle('vertical', G.vertical);
+  if (G.vertical) return drawVertical();
+  layout();
+  map.setAttribute('viewBox', `0 0 ${G.W} ${G.H}`);
+  map.style.width = `${G.W}px`;
+  map.style.height = `${G.H}px`;
+  map.classList.toggle('compact', G.compact);
+  map.innerHTML = `
+    <text class="col" x="${G.ms}" y="16">Prime of life</text>
+    <text class="col" x="${(G.ms + G.end) / 2}" y="16">Late life and ending</text>
+    <text class="col" x="${G.end}" y="16">What is left</text>
+    <path class="trunk" d="M${G.cloud + 30},${G.mid}H${G.proto}"/>
+    <path class="lane brown" d="M${G.proto},${G.mid + 74}V${BROWN.y - 16}"/>
+    ${LANES.map((l) => `<path class="lane" data-lane="${l.fate}" d="${fan(l.y, G.end)}"/>`).join('')}
+    ${LANES.map((l) => `<path class="laneHit" data-lane="${l.fate}" d="${fan(l.y, G.end)}"/>`).join('')}
+    ${LANES.map((l) => `<path class="route" id="route-${l.fate}" d="M${G.cloud},${G.mid}L${G.proto},${G.mid}${fan(l.y, G.end).replace(/^M[^C]+/, '')}"/>`).join('')}
+    ${NODES.map(nodeSvg).join('')}
+    <circle id="traveller" r="4.5"/>`;
+}
 
 // ---------- state ----------
 
@@ -109,21 +167,25 @@ function renderMass() {
   const o = outcome(mass), f = o.fate;
   $('mass').value = sliderOf(mass) * 1000;
   $('massOut').textContent = suns(mass);
-  $('sum').innerHTML = `Fuses hydrogen for about <b>${years(o.life)}</b>, then leaves a <b>${f.remnant.toLowerCase()}</b> of ${f.id === 'bh' ? 'about ' : ''}<b>${suns(o.remMass)}</b>.`;
   const m = sig(mass, 3).replace(/,/g, '');
-  $('goBirth').href = `birth.html?m=${m}`;
-  $('goDeath').href = `death.html?m=${m}`;
+  $('sum').innerHTML = `Fuses hydrogen for about <b>${years(o.life)}</b>, then leaves a <b>${f.remnant.toLowerCase()}</b> of ${f.id === 'bh' ? 'about ' : ''}<b>${suns(o.remMass)}</b>. See <a href="birth.html?m=${m}">its birth</a> or <a href="death.html?m=${m}">its ending</a>.`;
   for (const el of map.querySelectorAll('[data-lane]')) el.classList.toggle('on', el.dataset.lane === f.id);
   map.style.setProperty('--lane', LANES.find((l) => l.fate === f.id).color);
 }
 
 function setMass(m) {
+  const before = fateOf(mass);
   mass = clamp(m, M_LO, M_HI);
+  // On a phone only one path is drawn, so a new fate means a new drawing.
+  if (G.vertical && fateOf(mass) !== before) {
+    current = LANES.find((l) => l.fate === fateOf(mass).id).nodes[0];
+    return redraw();
+  }
   renderMass();
 }
 
-function show(id) {
-  if (current?.id === id) return;
+function show(id, force) {
+  if (current?.id === id && !force) return;
   current = NODES.find((n) => n.id === id);
   for (const el of map.querySelectorAll('.node')) el.classList.toggle('sel', el.dataset.node === id);
   $('stageInfo').innerHTML = `
@@ -178,7 +240,6 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-const traveller = $('traveller');
 let last = performance.now();
 const t0 = last;
 function frame(now) {
@@ -192,14 +253,20 @@ function frame(now) {
   if (!still) travel = (travel + dt / 18) % 1.08;
   const route = $(`route-${fateOf(mass).id}`);
   const p = route.getPointAtLength(Math.min(1, travel) * route.getTotalLength());
+  const traveller = $('traveller');
   traveller.setAttribute('cx', p.x);
   traveller.setAttribute('cy', p.y);
   traveller.style.opacity = travel > 1 ? Math.max(0, 1 - (travel - 1) / 0.08) : Math.min(1, travel / 0.03);
   requestAnimationFrame(frame);
 }
 
-renderMass();
-show('sunlike');
+function redraw() {
+  draw();
+  renderMass();
+  show(current?.id || 'sunlike', true);
+}
+redraw();
+new ResizeObserver(() => { if (wrap.clientWidth !== G.seenW || wrap.clientHeight !== G.seenH) { G.seenW = wrap.clientWidth; G.seenH = wrap.clientHeight; redraw(); } }).observe(wrap);
 requestAnimationFrame(frame);
 
 window.__home = { setMass, show };

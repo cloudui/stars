@@ -45,8 +45,8 @@ export default makeStar({
   short: 'Delta Cephei',
   spectral: 'F5–G1 Ib',
   group: 'Late in life',
-  kind: 'Pulsating yellow supergiant, born with about 5 Suns',
-  why: 'Swells and shrinks every 5.4 days. The original Cepheid variable.',
+  kind: 'Cepheid variable',
+  born: 'about 5 Suns', // mass at birth
   tagline: 'A yellow supergiant 890 light-years away in Cepheus that visibly brightens and fades every 5.4 days.',
   origin: 'Born about 95 million years ago as a blue star of nearly 5 Suns. It spent 90 million years on the main sequence, swelled into a red giant, ignited helium, and is now looping back across the HR diagram through the narrow band where stars pulse.',
   keyframes: K,

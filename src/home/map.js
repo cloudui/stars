@@ -26,7 +26,7 @@ export const START = [
 ];
 
 export const BROWN = {
-  id: 'brown', kind: 'brown', name: 'Brown dwarf', mass: 'under 0.08 Suns', sub: 'never becomes a star',
+  id: 'brown', kind: 'brown', name: 'Brown dwarf', mass: 'under 0.08 Suns', sub: 'under 0.08 Suns: never a star',
   text: 'Below about 0.08 Suns (80 Jupiters) the centre never gets hot enough for lasting hydrogen fusion. Above 13 Jupiters it fuses deuterium, a rare heavy form of hydrogen, for a few million years, then cools and fades. Not a star, and not a planet.',
   links: [birth(0.05, 'Watch one fail to ignite')],
 };

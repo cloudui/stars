@@ -59,7 +59,7 @@ function resolveLayers(k) {
  * def: { id, name, short, spectral, tagline, isSun, keyframes, phases, sets,
  *        groups, nowU, milestones, notToScale, shedU, shedEndU, supernova,
  *        pulseU, lobesU, beamsU (each [from, to] on the slider), holeU,
- *        group, kind, why, origin (for the star picker) }
+ *        group, kind, born, origin (for the star picker) }
  * Each keyframe: { u, age (billion years), phase, L, R, Teff, M (solar units),
  *                  Tc (K), Xc, layers }
  * Each layer entry: [display outer radius (0..1 of the star),

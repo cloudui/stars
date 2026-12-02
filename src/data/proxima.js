@@ -32,8 +32,8 @@ const K = [
 export default makeStar({
   id: 'proxima',
   group: 'In their prime',
-  kind: 'Red dwarf, 0.12 Suns',
-  why: 'Convective all the way through. It will outlive everything else here.',
+  kind: 'Red dwarf',
+  born: '0.12 Suns', // mass at birth
   origin: 'Formed about 4.85 billion years ago, probably together with Alpha Centauri A and B, which it still orbits. Red dwarfs change so slowly that it is, in effect, still newborn.',
   name: 'Proxima Centauri',
   short: 'Proxima',

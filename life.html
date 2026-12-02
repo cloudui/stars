@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#03040a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <!-- Fonts are otherwise found only after the JS and CSS load, so text swaps late. -->
+    <link rel="preload" href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Linked here, not imported from the script, so the page never shows unstyled. -->
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/event.css" />
+    <link rel="stylesheet" href="/src/home/home.css" />
+    <title>Stars: the life of a star, from cloud to remnant</title>
+    <meta name="description" content="A map of every path a star can take, from cold cloud to white dwarf, neutron star or black hole. Pick a birth mass, follow its life, and open any stage as a real star you can cut open." />
+    <link rel="canonical" href="https://cloudui.github.io/stars/life.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Stars" />
+    <meta property="og:title" content="Stars: the life of a star, from cloud to remnant" />
+    <meta property="og:description" content="A map of every path a star can take, from cold cloud to white dwarf, neutron star or black hole. Pick a birth mass, follow its life, and open any stage as a real star you can cut open." />
+    <meta property="og:url" content="https://cloudui.github.io/stars/life.html" />
+    <meta property="og:image" content="https://cloudui.github.io/stars/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Betelgeuse cut open in its last days, showing onion-like shells of fusion around an iron core" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="home">
+    <canvas id="sky" aria-hidden="true"></canvas>
+
+    <header class="homeHead">
+      <nav class="pages"><a href="./">Home</a><a href="life.html" aria-current="page">Life of a star</a><a href="star.html">Inside a star</a><a href="birth.html">Birth</a><a href="death.html">Death</a></nav>
+      <div class="titleRow">
+        <h1>The life of a star</h1>
+        <p class="lede">The mass a star is born with decides its whole life. Drag the mass, or point at any stage. Sizes are not to scale.</p>
+      </div>
+    </header>
+
+    <main id="mapWrap">
+      <svg id="lifeMap" role="group" aria-label="Map of the paths a star can take through life, by the mass it is born with"></svg>
+    </main>
+
+    <footer class="dock homeDock">
+      <section class="pick">
+        <label class="mass">
+          <span>Mass at birth <output id="massOut" for="mass"></output></span>
+          <input id="mass" type="range" min="0" max="1000" step="1" value="345" />
+        </label>
+        <p class="sum" id="sum"></p>
+      </section>
+      <section class="stage" id="stageInfo" aria-live="polite"></section>
+    </footer>
+
+    <script type="module" src="/src/home/main.js"></script>
+  </body>
+</html>

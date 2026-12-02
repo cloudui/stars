@@ -1,7 +1,6 @@
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/instrument-sans';
-import '../style.css';
-import '../event.css';
+import '../chrome.js';
 
 import * as THREE from 'three';
 import { createBackground } from '../scene/background.js';

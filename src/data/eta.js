@@ -51,8 +51,8 @@ export default makeStar({
   short: 'Eta Carinae',
   spectral: 'LBV',
   group: 'Late in life',
-  kind: 'Luminous blue variable, born with about 150 Suns',
-  why: 'Too massive ever to turn red. Ends as a black hole.',
+  kind: 'Luminous blue variable',
+  born: 'about 150 Suns', // mass at birth
   tagline: 'One of the most massive stars known, 7,500 light-years away in Carina, wrapped in the gas it has thrown off.',
   origin: 'Born about 2.6 million years ago with perhaps 150 times the Sun’s mass, it burned through its core hydrogen in barely 2 million years and has already blown a third of itself away.',
   keyframes: K,

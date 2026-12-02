@@ -50,7 +50,13 @@ body.event .blurb { font-size: 14px; }
 .mass input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #ff7a4a, #ffb36b 35%, #ff9a5c 62%, #ff5d4a 72%, #8db4ff); }
 
 @media (max-width: 860px) {
-  body.event .ident { max-height: 40vh; }
-  body.event .unit, body.event .vitals div:nth-child(n + 5) { display: none; }
+  /* No star picker on these pages, so the page's name sits beside the menu button
+     and the title starts on the line below it. */
+  body.event .ident { top: var(--edge); }
+  body.event .kicker { margin: 0 0 12px 56px; height: 42px; display: flex; align-items: center; color: var(--bone); font-size: 15px; }
+  body.event h1 { font-size: 24px; margin: 0 0 6px; }
+  /* Opened as a sheet, it starts under the menu button and names the page itself. */
+  body.event .ident.facts { top: calc(var(--edge) + 52px); }
+  body.event .ident.facts .kicker { margin: 0 0 6px; height: auto; color: var(--dim); font-size: 14px; }
   .mass { flex-basis: 100%; margin-bottom: 0; }
 }

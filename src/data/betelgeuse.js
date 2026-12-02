@@ -80,8 +80,8 @@ export const onion = {
 export default makeStar({
   id: 'betelgeuse',
   group: 'Late in life',
-  kind: 'Red supergiant, born with about 19 Suns',
-  why: 'Builds an onion of burning shells, then explodes.',
+  kind: 'Red supergiant',
+  born: 'about 19 Suns', // mass at birth
   origin: 'Born about 9 million years ago as a hot blue star of nearly 20 Suns. It used up its core hydrogen in 8 million years and swelled into a red supergiant less than a million years ago.',
   name: 'Betelgeuse',
   short: 'Betelgeuse',
