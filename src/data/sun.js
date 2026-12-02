@@ -204,6 +204,8 @@ export default makeStar({
   short: 'the Sun',
   spectral: 'G2V',
   tagline: 'A yellow dwarf, 8 light-minutes away.',
+  // Distance and apparent visual magnitude, for the compare page.
+  distLy: 1.5813e-5, vmag: -26.74, // 1 AU; IAU nominal value
   isSun: true,
   keyframes: K,
   phases: PHASES,

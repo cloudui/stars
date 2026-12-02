@@ -48,6 +48,8 @@ export default makeStar({
   kind: 'Cepheid variable',
   born: 'about 5 Suns', // mass at birth
   tagline: 'A yellow supergiant 890 light-years away in Cepheus that visibly brightens and fades every 5.4 days.',
+  // Distance from Benedict et al. (2002), 273 pc. V swings between 3.48 and 4.37; this is the middle.
+  distLy: 887, vmag: 3.95,
   origin: 'Born about 95 million years ago as a blue star of nearly 5 Suns. It spent 90 million years on the main sequence, swelled into a red giant, ignited helium, and is now looping back across the HR diagram through the narrow band where stars pulse.',
   keyframes: K,
   phases: {

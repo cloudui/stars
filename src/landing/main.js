@@ -35,6 +35,13 @@ const CARDS = [
       <path d="M110,48L119,48A9,9 0 0 0 110,39Z" fill="#fff6dc"/>`,
   },
   {
+    href: 'compare', title: 'Compare stars', tag: 'Size, lifetime, brightness',
+    text: 'Eight stars side by side at one scale, from a neutron star the size of a city to a supergiant wider than the orbit of Mars. Race their lifetimes and see which is truly brightest.',
+    art: `<path d="M0,74H220" stroke="rgba(190,205,240,.3)"/>
+      <circle cx="26" cy="71" r="3" fill="#dbe8ff"/><circle cx="52" cy="65" r="9" fill="#ff9a5c"/>
+      <circle cx="92" cy="54" r="20" fill="#fff1dc"/><circle cx="246" cy="-44" r="118" fill="#ff8a5a"/>`,
+  },
+  {
     href: 'birth', title: 'How stars are born', tag: 'Five acts',
     text: 'A cold cloud collapses, breaks into clumps and lights up. The mass of a clump decides what it becomes, from brown dwarf to blue giant.',
     art: `<g class="blur" fill="rgba(150,172,230,.3)"><ellipse cx="96" cy="50" rx="56" ry="30"/><ellipse cx="132" cy="40" rx="44" ry="26"/></g>

@@ -39,6 +39,8 @@ export default makeStar({
   short: 'Proxima',
   spectral: 'M5.5V',
   tagline: 'The nearest star to the Sun, 4.2 light-years away in Centaurus. Too faint to see without a telescope.',
+  // Distance from the Gaia parallax (768.07 mas); V magnitude from SIMBAD.
+  distLy: 4.2465, vmag: 11.13,
   keyframes: K,
   phases: {
     ms: {

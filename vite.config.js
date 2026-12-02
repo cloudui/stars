@@ -1,11 +1,13 @@
 import { defineConfig } from 'vite';
+import { PAGES, sitePlugin } from './site.js';
 
-// Every page is listed here.
+// Pages are listed in site.js, which also writes their shared head tags and nav.
 export default defineConfig({
   base: './',
+  plugins: [sitePlugin()],
   build: {
     rollupOptions: {
-      input: { main: 'index.html', life: 'life.html', star: 'star.html', birth: 'birth.html', death: 'death.html' },
+      input: Object.fromEntries(Object.keys(PAGES).map((f) => [f === 'index.html' ? 'main' : f.replace('.html', ''), f])),
     },
   },
 });

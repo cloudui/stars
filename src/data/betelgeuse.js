@@ -87,6 +87,8 @@ export default makeStar({
   short: 'Betelgeuse',
   spectral: 'M1–2 Ia',
   tagline: 'The red shoulder of Orion, about 550 light-years away.',
+  // Distance from Joyce et al. (2020), 168 pc. V wanders between about 0.0 and 1.6; 0.5 is typical.
+  distLy: 548, vmag: 0.5,
   keyframes: K,
   phases: {
     ms: {

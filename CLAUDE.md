@@ -1,6 +1,6 @@
 # Cosmodex
 
-A field guide to stars, and an explorer for celestial objects. The site is called Cosmodex (like a Pokédex, for space); the repo and folder are still `stars`. Repo: https://github.com/cloudui/stars (public, branch `main`). Live at https://stars.echen.io/ (the old `cloudui.github.io/stars` address redirects there), deployed by `.github/workflows/deploy.yml` on every push to `main`. If it ever gets its own domain, replace `stars.echen.io` in the pages' head tags, `public/sitemap.xml` and `public/robots.txt`.
+A field guide to stars, and an explorer for celestial objects. The site is called Cosmodex (like a Pokédex, for space); the repo and folder are still `stars`. Repo: https://github.com/cloudui/stars (public, branch `main`). Live at https://stars.echen.io/ (the old `cloudui.github.io/stars` address redirects there), deployed by `.github/workflows/deploy.yml` on every push to `main`. If it ever gets its own domain, replace `stars.echen.io` in `site.js`, `public/sitemap.xml` and `public/robots.txt`.
 
 ## What this is for
 
@@ -38,6 +38,10 @@ The direction the owner has described, still being worked out:
   - Late in life: Delta Cephei (a pulsating Cepheid), Betelgeuse (red supergiant, onion shells, supernova), Eta Carinae (luminous blue variable, Wolf–Rayet star, black hole)
   - Remnants: Sirius B (white dwarf that crystallizes), the Crab Pulsar (neutron star with a layered interior and beams)
   Every star's timeline starts at its birth, so one that is a remnant today can be scrubbed back through the life that made it. Each also has a short "how it got here" note under its name.
+- `compare.html`, the eight stars side by side, three ways, chosen in the dock. Accepts `?view=sizes|lives|light`.
+  - Sizes: the stars plus Manhattan, the Moon, Earth, Jupiter and the orbits of Earth and Jupiter in one row at one scale. The slider flies along the row, zooming out as things get bigger. "At their largest" swaps each star for the widest moment of its life.
+  - Lifetimes: all eight born together, one bar each on a shared time axis (stretched by default, with an even scale to show how lopsided it is), colored by the star's surface as it ages. The slider is the time since birth and shows what each star is at that moment.
+  - Brightness: apparent magnitude against absolute magnitude. The slider moves all eight to one distance, from 1 AU to 100,000 light-years, with a button for 10 parsecs. Magnitudes are for visible light with no dust correction, and the page says so. This is about the stars' own light; how distances are measured still belongs in `../how-things-work`.
 - `birth.html`, an event page: how stars are born. Five acts (cold cloud, collapse and fragmentation, protostar, disk and jets, first light) with a slider for the mass of the clump, which decides what forms: brown dwarf, red dwarf, Sun-like, intermediate or massive star. Shows the class it becomes, how common that is, the time to ignition and its Hayashi/Henyey path on an HR diagram. Accepts `?m=<mass>`.
 - `death.html`, an event page: how stars die. One slider for the mass a star is born with, five endings (helium white dwarf, planetary nebula and white dwarf, the 8 to 10 borderline, supernova and neutron star, black hole), each animated in three acts, with a mass scale showing the classification and the remnant mass against the Chandrasekhar and neutron-star limits. Accepts `?m=<mass>`. Each ending links to the star that goes through it, and each star links here.
 
@@ -50,7 +54,8 @@ The direction the owner has described, still being worked out:
 - Neutron stars, black holes, nebulae and gas clouds
 - A constellation or sky view for picking famous stars
 - Formation of the Solar System (probably its own explorer)
-- A small build step that injects the shared nav and head tags, which are copied into every HTML file today. Agreed 2026-12-02 to do this when it starts to hurt (the next page or two), not before. No framework: revisit only for a large generated catalog (then Astro) or app-like features.
+- Agreed 2026-12-02 to grow outward from stars rather than reframe the site: binaries (with a Type Ia event page), then a nebulae "kinds" page shaped like the death page, then clusters, then galaxies last, starting with the Milky Way as where these stars live. Each new kind of page gets its own group in the nav.
+- No framework: revisit only for a large generated catalog (then Astro) or app-like features.
 - "Star of the day" was considered and set aside: most stars repeat the same few structures
 
 Add a new star only if it shows something the existing ones do not.
@@ -59,7 +64,8 @@ Add a new star only if it shows something the existing ones do not.
 
 - Links between pages leave off `.html` (`birth`, `star?star=crab`): GitHub Pages and the Vite dev server both serve `birth.html` at `/birth`. The files keep their `.html` names, and old `.html` links still work. A trailing slash (`/birth/`) does not work.
 - Vite 5, vanilla JS (ES modules), three.js, no framework. Node 18 or newer (`.nvmrc`); the machine's default `node` may be older, so check `node -v` if the build fails with a syntax error.
-- `npm run dev` to work, `npm run build` to check. Pages are listed in `vite.config.js`; add new ones there.
+- `npm run dev` to work, `npm run build` to check.
+- `site.js` lists every page (title, description, stylesheets, nav label) and the nav's groups. A small Vite plugin in it writes the shared head tags and the nav into each HTML file where it finds `<!-- head -->` and `<!-- nav -->`. To add a page, create the HTML with those two markers and add it to `site.js`, then to `public/sitemap.xml`. The nav shares a row with the star picker on the star page, so keep its labels short.
 - The link-preview image `public/og-image.jpg` is drawn by `scripts/og.html`; the command to re-render it is in a comment at the top of that file.
 - Fonts: Fraunces (display, serif) and Instrument Sans (text), from `@fontsource-variable`.
 - Palette and tokens are CSS variables at the top of `src/style.css`: void `#03040a`, bone `#efe8d8`, gold `#ffc65c` as the single accent.
@@ -76,6 +82,7 @@ Add a new star only if it shows something the existing ones do not.
 - `src/home/`: the life map page (`life.html`). `map.js` is the stages, their text and links; `main.js` lays out and draws the SVG map; `home.css`.
 - `src/ui.js`, `src/main.js`: panels, timeline, HR diagram and the render loop for the star page.
 - `src/event.css`: styles shared by the event pages (stage canvas, mass scale, mass slider).
+- `src/compare/`: the compare page. `main.js` owns the sky, dock and switching; `sizes.js`, `lives.js` and `light.js` are the three views, each drawing on one 2D canvas and filling the panels; `common.js` is formatting and how a star is drawn in 2D. Each star's `distLy` and `vmag` (distance and apparent visual magnitude) live in its data file.
 - `src/birth/`: the star birth page, laid out like `src/death/`: `model.js`, `stage.js`, `main.js`.
 - `src/death/`: the star death page. `fates.js` is the classification, text and remnant model; `stage.js` draws the endings on a 2D canvas; `main.js` is the panels and mass scale.
 

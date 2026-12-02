@@ -1,0 +1,106 @@
+// The list of pages, and the two things every page shares: its head tags and
+// the site nav. A small Vite plugin writes both into each HTML file where it
+// finds <!-- head --> and <!-- nav -->, in the dev server and in the build.
+// To add a page: create its HTML file with those two markers and list it here.
+
+import { basename } from 'node:path';
+
+const ORIGIN = 'https://stars.echen.io';
+
+/** file -> { path (its URL, without .html), nav (its label), title, description, css } */
+export const PAGES = {
+  'index.html': {
+    path: '', nav: 'Home',
+    title: 'Cosmodex: a field guide to stars',
+    description: 'Interactive 3D stars you can rotate and cut open, from the Sun to Betelgeuse to the Crab Pulsar. Follow a star from cold cloud to white dwarf, neutron star or black hole, and see how its birth mass decides which.',
+    css: ['/src/landing/landing.css'],
+  },
+  'life.html': {
+    path: 'life', nav: 'Life map',
+    title: 'The life of a star, from cloud to remnant · Cosmodex',
+    description: 'A map of every path a star can take, from cold cloud to white dwarf, neutron star or black hole. Pick a birth mass, follow its life, and open any stage as a real star you can cut open.',
+    css: ['/src/event.css', '/src/home/home.css'],
+  },
+  'star.html': {
+    path: 'star', nav: 'Inside a star',
+    title: 'Inside a star, through its life · Cosmodex',
+    description: 'Rotate a 3D star, cut it open layer by layer and scrub through its life from birth to remnant. Eight stars from Proxima Centauri to the Crab Pulsar, with real numbers, fusion shells and an HR diagram.',
+    css: [],
+  },
+  'compare.html': {
+    path: 'compare', nav: 'Compare',
+    title: 'Compare stars: size, lifetime and brightness · Cosmodex',
+    description: 'Eight real stars side by side. Fly from a neutron star the size of a city to a supergiant wider than the orbit of Mars, race their lifetimes, and move them to the same distance to see which is truly brightest.',
+    css: ['/src/event.css', '/src/compare/compare.css'],
+  },
+  'birth.html': {
+    path: 'birth', nav: 'Birth',
+    title: 'How stars are born: from cold cloud to first light · Cosmodex',
+    description: 'Watch a cold gas cloud collapse into a star. Drag the mass of the clump to see whether it becomes a brown dwarf, red dwarf, Sun-like or massive star, how long it takes, and its path on the HR diagram.',
+    css: ['/src/event.css'],
+  },
+  'death.html': {
+    path: 'death', nav: 'Death',
+    title: 'How stars die: mass decides everything · Cosmodex',
+    description: 'One slider for a star’s birth mass decides its ending: white dwarf, planetary nebula, supernova, neutron star or black hole, with remnant masses against the Chandrasekhar and neutron-star limits.',
+    css: ['/src/event.css'],
+  },
+};
+
+// The nav, in groups: home, single stars, events. A thin rule separates the
+// groups. New kinds of page (pairs of stars, nebulae, clusters) get a group.
+const NAV = [['index.html'], ['life.html', 'star.html', 'compare.html'], ['birth.html', 'death.html']];
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
+function head(page) {
+  const url = `${ORIGIN}/${page.path}`;
+  return `<meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#03040a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <!-- Fonts are otherwise found only after the JS and CSS load, so text swaps late. -->
+    <link rel="preload" href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Linked here, not imported from the script, so the page never shows unstyled. -->
+    ${['/src/style.css', ...page.css].map((href) => `<link rel="stylesheet" href="${href}" />`).join('\n    ')}
+    <title>${esc(page.title)}</title>
+    <meta name="description" content="${esc(page.description)}" />
+    <link rel="canonical" href="${url}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cosmodex" />
+    <meta property="og:title" content="${esc(page.title)}" />
+    <meta property="og:description" content="${esc(page.description)}" />
+    <meta property="og:url" content="${url}" />
+    <meta property="og:image" content="${ORIGIN}/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The word Cosmodex beside a star cut open to show its layers, above a row of eight stars in their real colors" />
+    <meta name="twitter:card" content="summary_large_image" />`;
+}
+
+function nav(file) {
+  const links = NAV.map((group) => group.map((f) => {
+    const p = PAGES[f];
+    return `<a href="${p.path || './'}"${f === file ? ' aria-current="page"' : ''}>${p.nav}</a>`;
+  }).join('')).join('<i></i>');
+  return `<nav class="pages">${links}</nav>`;
+}
+
+export function sitePlugin() {
+  return {
+    name: 'cosmodex-site',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, ctx) {
+        const file = basename(ctx.filename);
+        const page = PAGES[file];
+        if (!page) return html;
+        return html.replace('<!-- head -->', head(page)).replace('<!-- nav -->', nav(file));
+      },
+    },
+  };
+}

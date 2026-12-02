@@ -12,7 +12,7 @@ body.landing h1 { font-size: clamp(72px, 10vw, 150px); line-height: 0.9; margin:
 .hero .tagline { font: 400 clamp(20px, 2vw, 28px)/1.2 var(--serif); font-variation-settings: 'opsz' 36; color: var(--gold); margin-bottom: 18px; }
 .hero .lede { color: var(--dim); font-size: clamp(16px, 1.35vw, 19px); line-height: 1.5; max-width: 58ch; }
 
-.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: clamp(28px, 6vh, 64px); }
+.cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: clamp(28px, 6vh, 64px); }
 .card {
   display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 20px;
   color: var(--bone); text-decoration: none;
@@ -22,7 +22,7 @@ body.landing h1 { font-size: clamp(72px, 10vw, 150px); line-height: 0.9; margin:
 }
 .card:hover, .card:focus-visible { transform: translateY(-4px); border-color: rgba(255, 198, 92, 0.6); background: rgba(14, 19, 38, 0.72); }
 .card.lead { border-color: rgba(255, 198, 92, 0.38); }
-.card svg { width: 100%; height: 104px; margin-bottom: 8px; overflow: visible; }
+.card svg { width: 100%; height: 104px; margin-bottom: 8px; overflow: hidden; }
 .card svg .blur { filter: blur(7px); }
 .card small { font-size: 12.5px; color: var(--gold); }
 .card h2 { font-size: 23px; font-weight: 400; }
@@ -43,7 +43,8 @@ body.landing h1 { font-size: clamp(72px, 10vw, 150px); line-height: 0.9; margin:
 #starRow small { display: block; font-size: 11.5px; color: var(--faint); }
 .soon { margin-top: 22px; font-size: 12.5px; color: var(--faint); }
 
-@media (max-width: 1000px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1180px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 860px) {
   .land { padding-top: calc(var(--edge) + 44px); }
   body.landing h1 { font-size: clamp(54px, 17vw, 72px); margin: 0 0 10px -3px; }

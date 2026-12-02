@@ -54,6 +54,8 @@ export default makeStar({
   kind: 'Luminous blue variable',
   born: 'about 150 Suns', // mass at birth
   tagline: 'One of the most massive stars known, 7,500 light-years away in Carina, wrapped in the gas it has thrown off.',
+  // Distance about 2.3 kpc (Smith 2006). V is about 4 and slowly brightening as its dust thins; approximate.
+  distLy: 7500, vmag: 4.3,
   origin: 'Born about 2.6 million years ago with perhaps 150 times the Sun’s mass, it burned through its core hydrogen in barely 2 million years and has already blown a third of itself away.',
   keyframes: K,
   phases: {

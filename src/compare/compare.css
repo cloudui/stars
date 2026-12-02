@@ -1,0 +1,37 @@
+/* The compare page. Reuses the panels, dock and type from style.css and event.css. */
+body.compare .dock { padding: 12px 18px; gap: 14px; }
+body.compare .dock > button { margin-bottom: 0; white-space: nowrap; }
+body.compare .dock > button[aria-pressed='true'] { background: rgba(255, 198, 92, 0.2); border-color: rgba(255, 198, 92, 0.6); }
+
+/* Which comparison is showing. */
+.views { flex: none; display: flex; gap: 4px; padding: 4px; background: rgba(3, 4, 10, 0.35); border: 1px solid var(--line); border-radius: var(--r-bar); }
+.views button { background: none; border: 0; border-radius: var(--r); padding: 6px 14px; color: var(--dim); white-space: nowrap; }
+.views button:hover { background: rgba(190, 205, 240, 0.1); color: var(--bone); }
+.views button[aria-pressed='true'] { background: rgba(255, 198, 92, 0.16); color: var(--bone); }
+
+body.compare .mass { flex: 1 1 240px; margin-bottom: 0; }
+body.compare .mass input::-webkit-slider-runnable-track { background: rgba(190, 205, 240, 0.28); }
+body.compare .mass input::-moz-range-track { background: rgba(190, 205, 240, 0.28); }
+
+body.compare .blurb b { color: var(--bone); font-weight: 600; }
+body.compare .vitals a { color: var(--gold); text-underline-offset: 3px; }
+
+/* The list in the right panel: one row per star. */
+.rows { list-style: none; padding: 0; margin: 12px 0 0; }
+.rows button, .rows a {
+  width: 100%; display: grid; grid-template-columns: 11px 1fr auto; align-items: baseline; gap: 10px;
+  background: none; border: 0; border-radius: 8px; padding: 6px 8px; text-align: left; color: var(--bone); text-decoration: none;
+}
+.rows button:hover, .rows a:hover { background: rgba(190, 205, 240, 0.08); }
+.rows button[aria-pressed='true'] { background: rgba(255, 198, 92, 0.14); box-shadow: inset 2px 0 0 var(--gold); }
+.rows i { width: 11px; height: 11px; border-radius: 50%; align-self: start; margin-top: 5px; }
+.rows small { display: block; font-size: 12px; color: var(--faint); }
+.rows em { font-style: normal; font-size: 12.5px; color: var(--dim); white-space: nowrap; }
+
+@media (max-width: 860px) {
+  body.compare .dock { flex-wrap: wrap; gap: 10px; padding: 10px 12px; }
+  .views { flex: 1 1 100%; }
+  .views button { flex: 1; padding: 6px 4px; }
+  body.compare .mass { flex-basis: 100%; }
+  body.compare .dock > button { flex: 1; }
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="event compare">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="The eight stars drawn side by side"></canvas>
+
+    <section class="ident">
+      <!-- nav -->
+      <div class="about" data-tab="Facts">
+        <p class="kicker">Compare stars</p>
+        <h1 id="title"></h1>
+        <p class="phase" id="sub"></p>
+        <p class="blurb" id="text"></p>
+        <dl class="vitals" id="vitals"></dl>
+        <p class="unit" id="honest"></p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" data-tab="All eight">
+      <h2 id="panelTitle"></h2>
+      <p class="hint" id="panelHint"></p>
+      <ul class="rows" id="rows"></ul>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <div class="views" id="views" role="group" aria-label="What to compare"></div>
+      <label class="mass">
+        <span><span id="ctlLabel"></span> <output id="ctlOut" for="ctl"></output></span>
+        <input id="ctl" type="range" min="0" max="1000" step="1" value="0" />
+      </label>
+      <button id="optA" type="button"></button>
+      <button id="optB" type="button"></button>
+    </footer>
+
+    <script type="module" src="/src/compare/main.js"></script>
+  </body>
+</html>

@@ -109,6 +109,8 @@ export default makeStar({
   short: 'Sirius',
   spectral: 'A1V',
   tagline: 'The brightest star in the night sky, 8.6 light-years away in Canis Major.',
+  // Distance from the parallax in Bond et al. (2017); V magnitude from SIMBAD.
+  distLy: 8.6, vmag: -1.46,
   keyframes: K,
   phases: PHASES,
   sets: SETS,

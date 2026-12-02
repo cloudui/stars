@@ -4,11 +4,12 @@ A field guide to stars: textbook diagrams you can poke. Cut a real star open in 
 
 **Live:** https://stars.echen.io/
 
-Five pages:
+Six pages:
 
 - **Home** (`index.html`): what the site is, a card for each way in, and the eight stars as direct links.
 - **The life of a star** (`life.html`): a map of every path a star can take.
 - **Inside a star** (`star.html`): eight real stars in 3D.
+- **Compare stars** (`compare.html`): the eight stars side by side by size, lifetime and brightness.
 - **How stars are born** (`birth.html`) and **How stars die** (`death.html`).
 
 On a phone the navigation folds into a menu and the side panels open as sheets, so the picture stays visible.
@@ -70,6 +71,8 @@ Two things are deliberately not to scale in the normal view: the star's on-scree
 - `src/chrome.js` – the phone menu and sheets, shared by every page
 - `src/landing/` – the home page
 - `src/home/` – the life map: its stages and text (`map.js`) and the drawing (`main.js`)
+- `src/compare/` – the compare page: sizes at one scale, lifetimes on one axis, apparent against absolute magnitude
+- `site.js` – the list of pages, and the Vite plugin that writes the shared head tags and nav into each one
 - `src/birth/` – the star birth page, same layout as `src/death/`
 - `src/death/` – the star death page: the classification and remnant model, the animated endings, and the mass scale
 - `scripts/og.html` – draws the link-preview image

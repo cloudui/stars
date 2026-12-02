@@ -1,39 +1,14 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#03040a" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <!-- Fonts are otherwise found only after the JS and CSS load, so text swaps late. -->
-    <link rel="preload" href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Linked here, not imported from the script, so the page never shows unstyled. -->
-    <link rel="stylesheet" href="/src/style.css" />
-    <link rel="stylesheet" href="/src/event.css" />
-    <title>How stars die: mass decides everything · Cosmodex</title>
-    <meta name="description" content="One slider for a star's birth mass decides its ending: white dwarf, planetary nebula, supernova, neutron star or black hole, with remnant masses against the Chandrasekhar and neutron-star limits." />
-    <link rel="canonical" href="https://stars.echen.io/death" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Cosmodex" />
-    <meta property="og:title" content="How stars die: mass decides everything · Cosmodex" />
-    <meta property="og:description" content="One slider for a star's birth mass decides its ending: white dwarf, planetary nebula, supernova, neutron star or black hole, with remnant masses against the Chandrasekhar and neutron-star limits." />
-    <meta property="og:url" content="https://stars.echen.io/death" />
-    <meta property="og:image" content="https://stars.echen.io/og-image.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The word Cosmodex beside a star cut open to show its layers, above a row of eight stars in their real colors" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <!-- head -->
   </head>
   <body class="event">
     <canvas id="sky" aria-hidden="true"></canvas>
     <canvas id="stage" aria-label="Animation of the star's final stages"></canvas>
 
     <section class="ident">
-      <nav class="pages"><a href="./">Home</a><a href="life">Life of a star</a><a href="star">Inside a star</a><a href="birth">Birth</a><a href="death" aria-current="page">Death</a></nav>
+      <!-- nav -->
       <div class="about" data-tab="Facts">
         <p class="kicker">How stars die</p>
         <h1 id="fate"></h1>
