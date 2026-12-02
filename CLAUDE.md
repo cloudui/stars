@@ -16,7 +16,7 @@ Explanations of methods ("how we measure distance", "how spectroscopy works") do
 
 The direction the owner has described, still being worked out:
 
-1. **Objects.** A specific star (or later a cluster, binary, neutron star, black hole, nebula). You study it as it is now, from what we know, and explore its life: what it was and what it will become. This is the current page.
+1. **Objects.** A specific star (or later a cluster, binary, neutron star, black hole, nebula). You study it as it is now, from what we know, and explore its life: what it was and what it will become. This is `star.html`.
 2. **Events and processes.** Star birth, star death (planetary nebula, the kinds of supernova), and similar. Each is a moment on an object's timeline, but also a topic worth exploring on its own, with its own explanation and diagrams. Build each once and reuse it: an object's timeline links into the event page, and the event page links back to objects that go through it.
 3. **Terms and concepts.** Deeper explanations where a page needs them (degeneracy pressure, the CNO cycle, convection versus radiation, the HR diagram). Enough depth to understand the term, reachable from wherever the term is used.
 
@@ -87,6 +87,6 @@ Add a new star only if it shows something the existing ones do not.
 
 ## Working here
 
-- Check changes in the browser, not only with a build. Look at all four stars and several points on each timeline.
+- Check changes in the browser, not only with a build. Look at several stars across the three groups, several points on each timeline, and a phone-sized window.
 - Use real, sourced values. If a number is rounded or representative, say so in the data file and, where it matters, on the page.
 - Commit and push to `main` when a piece of work is done and verified.

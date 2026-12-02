@@ -1,10 +1,25 @@
 # Cosmodex
 
-A full-screen 3D explorer for the insides and life stories of stars.
+A field guide to stars: textbook diagrams you can poke. Cut a real star open in 3D, follow its life from cold cloud to remnant, and see how the mass it is born with decides the ending.
 
 **Live:** https://stars.echen.io/
 
-Eight stars, chosen so that every stage of life and every ending has one:
+Five pages:
+
+- **Home** (`index.html`): what the site is, a card for each way in, and the eight stars as direct links.
+- **The life of a star** (`life.html`): a map of every path a star can take.
+- **Inside a star** (`star.html`): eight real stars in 3D.
+- **How stars are born** (`birth.html`) and **How stars die** (`death.html`).
+
+On a phone the navigation folds into a menu and the side panels open as sheets, so the picture stays visible.
+
+## The life of a star
+
+`life.html`. One map from cold cloud through protostar and the main sequence to what is left, in five lanes by birth mass, plus the brown dwarfs that never ignite. Each stage names the real star that is living it and opens that star at that moment; the transitions (planetary nebula, supernova, core collapse) open the birth and death pages. Drag the mass to light the path a star of that mass follows.
+
+## Inside a star
+
+`star.html`. Eight stars, chosen so that every stage of life and every ending has one:
 
 - **The Sun** – fusion in a radiative core, convection in the outer third
 - **Proxima Centauri** – a red dwarf that is convective all the way through and never becomes a giant
@@ -21,6 +36,7 @@ Every timeline starts at the star's birth, so the remnants can be scrubbed back 
 - **Scrub through its life.** The timeline runs from each star's birth to its remnant. Fusion zones glow in a color per fuel, so you can watch burning move from the core into shells. The left side counts down to the star's next milestones.
 - **Hertzsprung–Russell diagram.** Shows every star's place today, the labeled regions (main sequence, giants, supergiants, white dwarfs) and the current star's path through life. Click a star on it to switch.
 - **True-scale orbits.** The orbits of the planets out to Saturn are drawn relative to the star's real size, so they close in as the Sun swells, and give a ruler for the other stars.
+- **True size.** A button in the dock draws the star and its layers at real proportions and zooms the view to follow it as it swells or collapses. Familiar things sit beside it at the same scale: Manhattan next to a neutron star, Earth next to a white dwarf, Jupiter next to the Sun, the planets' orbits around a supergiant.
 
 ## How stars are born
 
@@ -28,7 +44,7 @@ Every timeline starts at the star's birth, so the remnants can be scrubbed back 
 
 ## How stars die
 
-A second page, `death.html`. Set the mass a star is born with and watch how it ends: a quiet fade, a planetary nebula and white dwarf, a supernova and neutron star, or a black hole. A scale shows where the dividing lines fall and which known stars sit where. Each ending links back to the star that goes through it.
+`death.html`. Set the mass a star is born with and watch how it ends: a quiet fade, a planetary nebula and white dwarf, a supernova and neutron star, or a black hole. A scale shows where the dividing lines fall and which known stars sit where. Each ending links back to the star that goes through it.
 
 ## Run it
 
@@ -41,20 +57,27 @@ npm run dev
 
 For the Sun, age, luminosity, radius, surface temperature and mass follow Schröder & Smith (2008), *Distant future of the Sun and Earth revisited*. The other stars use published present-day values, with their past and future rounded from evolution models of similar mass (sources are noted at the top of each file in `src/data/`). Interior boundaries, temperatures and compositions are rounded textbook values, interpolated between about a dozen keyframes per star. It is a teaching model, not a stellar evolution code.
 
-Two things are deliberately not to scale: the star's on-screen size grows with the logarithm of its radius (a red giant 256 times wider would not fit), and in the giant phases the tiny core and burning shells are enlarged so they can be seen. The panel always lists true sizes.
+Two things are deliberately not to scale in the normal view: the star's on-screen size grows with the logarithm of its radius (a red giant 256 times wider would not fit), and in the giant phases the tiny core and burning shells are enlarged so they can be seen. The panel always lists true sizes, and the True size button removes both compressions. Even then the glow, nebulae, supernova debris and pulsar beams are not to scale, and the page says so.
 
 ## Layout
 
 - `src/data/model.js` – the shared star format and interpolation
 - `src/data/<star>.js` – one file per star: keyframes, phases, what each layer is in each phase
 - `src/scene/star.js` – the cutaway star, shaders and picking
-- `src/scene/background.js` – the sky
-- `src/ui.js`, `src/style.css` – panels and timeline
+- `src/scene/refs.js` – the reference objects for true-size mode
+- `src/scene/background.js` – the sky, shared by every page
+- `src/main.js`, `src/ui.js`, `src/style.css` – the star page's loop, panels and timeline, plus the shared styles
+- `src/chrome.js` – the phone menu and sheets, shared by every page
+- `src/landing/` – the home page
+- `src/home/` – the life map: its stages and text (`map.js`) and the drawing (`main.js`)
 - `src/birth/` – the star birth page, same layout as `src/death/`
 - `src/death/` – the star death page: the classification and remnant model, the animated endings, and the mass scale
+- `scripts/og.html` – draws the link-preview image
 
 ## Ideas for later
 
+- Pairs of stars and the Type Ia supernovae they cause
+- Star clusters on the HR diagram
 - A star before the main sequence (a T Tauri star)
 - A sky or galaxy view to pick well-known stars from, with constellations and each star's place on the HR diagram
 - Nebulae and other objects
