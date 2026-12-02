@@ -84,17 +84,21 @@ function paintCloud(tex, o, c, starY) {
       let dust = 1 - Math.exp(-3.4 * p), R = 0, G = 0, B = 0;
       // Ultraviolet light is used up sooner in dense gas, so thick knots stay dark while thin gas around them glows.
       const reach = o.bubble * (0.6 / (p + 0.25)) ** 0.67;
-      if (o.bubble > 0.3 && dist < reach) {
+      // How far inside the ionized zone this spot is: 1 well inside, 0 outside, with a soft edge between,
+      // so a dense knot the ultraviolet cannot enter shows as a dark globule with a glowing rim, not a cut-out.
+      const w = o.bubble > 0.3 ? clamp((reach - dist) / (0.22 * reach)) : 0, ion = w * w * (3 - 2 * w);
+      if (ion > 0) {
         const f = dist / reach, rim = clamp((f - 0.72) * 3.6), near = clamp(1 - dist / (o.bubble * 0.3 + 0.01));
-        const e = (1 - Math.exp(-1.7 * p)) * (0.4 + 0.75 * tex.fine[j * N + i] ** 2) * (0.75 + 0.7 * rim);
+        const e = ion * (1 - Math.exp(-1.7 * p)) * (0.4 + 0.75 * tex.fine[j * N + i] ** 2) * (0.75 + 0.7 * rim);
         // Red hydrogen, with green-blue oxygen close to the star and a brighter edge where the ultraviolet runs out.
         R = e * (1 - 0.55 * near + 0.1 * rim); G = e * (0.3 + 0.5 * near + 0.3 * rim); B = e * (0.4 + 0.4 * near + 0.15 * rim);
-        dust *= 0.45;
-      } else {
+        dust *= 1 - 0.55 * ion;
+      }
+      if (ion < 1) {
         // Dust scatters starlight. Thin dust glows; thick dust shadows itself.
         const lit = clamp(Math.log10(Math.max(o.L / Math.max(dist, 1) ** 2, 1e-9)) / 3);
-        const s2 = lit * p * Math.exp(-1.5 * p) * 3.4 * (0.6 + 0.6 * tex.fine[j * N + i]);
-        R = blue[0] * s2; G = blue[1] * s2; B = blue[2] * s2;
+        const s2 = (1 - ion) * lit * p * Math.exp(-2.2 * p) * 3.4 * (0.6 + 0.6 * tex.fine[j * N + i]);
+        R += blue[0] * s2; G += blue[1] * s2; B += blue[2] * s2;
       }
       const top = Math.max(R, G, B), a = Math.max(dust, Math.min(1, top)), k = j * N * 4 + i * 4;
       const sc = top > 1 ? 1 / top : 1;

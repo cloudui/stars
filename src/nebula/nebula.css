@@ -3,6 +3,7 @@ body.nebula .dock { padding: 12px 18px; gap: 18px; align-items: center; }
 body.nebula .choice { flex: none; }
 body.nebula .choice button { padding: 6px 12px; }
 body.nebula .mass { flex: 1 1 200px; margin-bottom: 0; min-width: 0; }
+body.nebula .dock > button { margin-bottom: 0; }
 body.nebula .mass input::-webkit-slider-runnable-track { background: rgba(190, 205, 240, 0.28); }
 body.nebula .mass input::-moz-range-track { background: rgba(190, 205, 240, 0.28); }
 /* The temperature slider is colored the way a star of that temperature is. */

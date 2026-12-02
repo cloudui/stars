@@ -36,6 +36,8 @@ let T = 39000, d = 0;
 const age = { planetary: 7000, remnant: 972 };
 // Which of the two scenes with an age is showing, or null for the cloud scene.
 let shellKind = null;
+// The two shells can be played through their lives.
+let playing = false;
 
 const logScale = (lo, hi) => ({ at: (v) => lo * (hi / lo) ** v, of: (x) => Math.log(x / lo) / Math.log(hi / lo) });
 const heat = logScale(T_LO, T_HI);
@@ -107,6 +109,9 @@ function render() {
   // The dock.
   for (const b of $('kinds').children) b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
   $('ctlB').style.display = shellScene ? 'none' : '';
+  $('play').style.display = shellScene ? '' : 'none';
+  $('play').textContent = playing ? 'Pause' : 'Play';
+  $('play').setAttribute('aria-pressed', String(playing));
   $('ctlA').classList.toggle('heat', !shellScene);
   if (shellScene) {
     const [lo, hi] = AGE[kind];
@@ -186,11 +191,13 @@ function render() {
 
   const url = new URL(location.href);
   url.search = shellScene ? `?kind=${kind}&age=${Math.round(o.age)}` : `?t=${Math.round(T)}&d=${+d.toPrecision(2)}`;
-  history.replaceState(null, '', url);
+  // Not while playing: browsers limit how often the address can be rewritten.
+  if (!playing) history.replaceState(null, '', url);
 }
 
 /** Choosing a kind sets the scene up as a typical one of that kind. */
 function choose(kind) {
+  playing = false;
   const first = KINDS[kind].examples[0].set;
   if (kind === 'planetary' || kind === 'remnant') { shellKind = kind; }
   else { shellKind = null; T = first.T; d = first.d; }
@@ -202,12 +209,22 @@ $('rows').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-i]');
   if (!b) return;
   const set = KINDS[now().kind].examples[Number(b.dataset.i)].set;
+  playing = false;
   if (set.age) age[shellKind] = set.age; else { T = set.T; d = set.d; }
   render();
 });
 $('a').addEventListener('input', () => {
   const v = $('a').value / 1000;
+  playing = false;
   if (shellKind) age[shellKind] = logScale(...AGE[shellKind]).at(v); else T = heat.at(v);
+  render();
+});
+$('play').addEventListener('click', () => {
+  if (!shellKind) return;
+  const [lo, hi] = AGE[shellKind];
+  // From the end, Play starts again from the beginning.
+  if (!playing && age[shellKind] >= hi * 0.999) age[shellKind] = lo;
+  playing = !playing;
   render();
 });
 $('b').addEventListener('input', () => { d = far.at($('b').value / 1000); render(); });
@@ -238,8 +255,17 @@ addEventListener('resize', resize);
 resize();
 
 const t0 = performance.now();
+let last = t0;
 function frame(t) {
-  const time = (t - t0) / 1000;
+  const time = (t - t0) / 1000, dt = Math.min(0.1, Math.max(0, (t - last) / 1000));
+  last = t;
+  if (playing && shellKind) {
+    // The whole life in about 16 seconds, at an even pace along the slider.
+    const sc = logScale(...AGE[shellKind]), v = Math.min(1, sc.of(age[shellKind]) + dt / 16);
+    age[shellKind] = sc.at(v);
+    if (v >= 1) playing = false;
+    render();
+  }
   camera.rotation.y = 2.4 + (still ? 0 : time * 0.003);
   background.update(time, renderer.getPixelRatio(), still);
   renderer.render(scene, camera);
