@@ -54,7 +54,8 @@ function holeSvg(t) {
 }
 
 export async function mountWordmark(h1, { still }) {
-  try { await document.fonts.load('400 100px Righteous', 'Cosmodex'); } catch { return; }
+  // Without the font there is no wordmark to open with, so show the page at once.
+  try { if (!(await document.fonts.load('400 100px Righteous', 'Cosmodex')).length) throw 0; } catch { document.documentElement.classList.remove('intro'); return; }
   const o = measureO();
   h1.setAttribute('aria-label', 'Cosmodex');
   h1.innerHTML = `<span aria-hidden="true">C<span class="wmSlot" style="width:${o.adv}em"><svg viewBox="-50 -50 100 100" preserveAspectRatio="none"

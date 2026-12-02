@@ -2,8 +2,9 @@
 <!-- Draws the link-preview image, public/og-image.jpg. To re-render, from the repo root:
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --allow-file-access-from-files --window-size=1200,630 --virtual-time-budget=4000 --screenshot=og.png "file://$PWD/scripts/og.html?v=e"
   sips -s format jpeg -s formatOptions 88 og.png --out public/og-image.jpg && rm og.png
-?v=e is the one in use; a to d are the other drafts. --><html><head><meta charset="utf-8"><style>
+?v=f is the one in use: the Righteous wordmark with the black-hole o, as on the landing page. a to e are earlier drafts. --><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Fr;src:url(../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2);font-weight:100 900}
+@font-face{font-family:Ri;src:url(../node_modules/@fontsource/righteous/files/righteous-latin-400-normal.woff2)}
 @font-face{font-family:In;src:url(../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2);font-weight:400 700}
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;overflow:hidden;background:#03040a;color:#efe8d8;font-family:In;position:relative}
@@ -16,6 +17,9 @@ h1{font:340 200px/0.9 Fr;font-variation-settings:'opsz' 144,'SOFT' 100;letter-sp
 body[data-v=a] .a,body[data-v=b] .b,body[data-v=c] .c,body[data-v=d] .d,body[data-v=e] .d{display:block}
 .d .txt{position:absolute;left:80px;top:128px}.d h1{margin:0 0 28px -10px}.d svg{position:absolute;right:40px;top:65px;filter:drop-shadow(0 0 60px rgba(255,150,70,.45))}.d .dots{top:452px}
 body[data-v=e] .d h1{font-size:132px;margin:26px 0 30px -6px}body[data-v=e] .d .dots{top:440px}
+body[data-v=f] .d{display:block}body[data-v=f] .d h1{font:400 122px/1 Ri;margin:40px 0 22px -4px;white-space:nowrap}body[data-v=f] .d .dots{top:440px}
+body[data-v=f] .d .tag{font:400 36px/1.2 Fr;font-variation-settings:'opsz' 36;color:#ffc65c}
+.slot{display:inline-block;position:relative;height:0}.d .slot svg{position:absolute;overflow:visible;top:auto;right:auto;filter:none}
 .a .txt{position:absolute;left:80px;top:150px}.a h1{margin:0 0 30px -10px}
 .dots{position:absolute;left:84px;top:468px;display:flex;gap:26px;align-items:center}
 .dots i{display:block;border-radius:50%;box-shadow:0 0 22px currentColor}
@@ -74,6 +78,30 @@ document.getElementById('sky').innerHTML=o;
 const D=[['#ffd2a1',26,'#ff'],['#ff9c5a',14],['#cfdcff',30],['#fff0dc',44],['#ffa066',70],['#b9ccff',54],['#bcd0ff',10],['#a9c2ff',7]];
 document.getElementById('dots').innerHTML=D.map(([c,d])=>`<i style="width:${d}px;height:${d}px;background:${c};color:${c}"></i>`).join('');
 document.getElementById('dots2').innerHTML=document.getElementById('dots').innerHTML;
-if(v==='d'||v==='e')document.getElementById('url').remove();
+if(v==='d'||v==='e'||v==='f')document.getElementById('url').remove();
 if(v==='e'){document.getElementById('dh').textContent='Cosmodex';document.getElementById('dt').textContent='A field guide to stars.';}
+
+// f: the wordmark as on the landing page (src/landing/wordmark.js), drawn still: the o is a black hole with
+// gas falling in and a jet. The o's box and stroke are measured from the font so the hole sits where the o would.
+if(v==='f')document.fonts.load('400 100px Ri','Cosmodex').then(()=>{
+  document.getElementById('dt').textContent='A field guide to stars';
+  const cv=document.createElement('canvas');cv.width=cv.height=600;const cx=cv.getContext('2d');cx.font='400 400px Ri';
+  const m=cx.measureText('o'),L=-m.actualBoundingBoxLeft,R=m.actualBoundingBoxRight,A=m.actualBoundingBoxAscent,De=m.actualBoundingBoxDescent;
+  cx.fillStyle='#fff';cx.fillText('o',100,450);const row=cx.getImageData(0,Math.round(450-(A-De)/2),600,1).data;
+  let a=-1,b=-1;for(let x=0;x<600;x++){const on=row[x*4+3]>128;if(on&&a<0)a=x;if(a>=0&&!on){b=x;break}}
+  const w=R-L,t=Math.min(26,(b-a)/w*75),inner=50-t*.95;
+  let gas='';for(let i=0;i<34;i++){const rr=inner+r()*30,th=r()*6.283,f=(80-rr)/(80-inner),ww=.5*Math.pow(rr/50,-1.5),a0=th-Math.min(1.1,ww*.6);
+    const col=[150+105*f,52+174*f,32+144*f].map(Math.round),op=(.2+.7*f)*(.55+.45*Math.sin(th));
+    gas+=`<path d="M${rr*Math.cos(a0)},${rr*Math.sin(a0)}A${rr},${rr} 0 0 1 ${rr*Math.cos(th)},${rr*Math.sin(th)}" fill="none" stroke="rgb(${col})" stroke-width="${2+1.8*f}" stroke-opacity="${op}" stroke-linecap="round"/>`}
+  const knot=(p)=>`<ellipse cy="${-(14+p*112)}" rx="${3+3*p}" ry="${5+4*p}" fill="#dfe6ff" opacity="${.9*Math.pow(Math.sin(Math.PI*p),.7)*(1-.4*p)}"/>`;
+  const svg=`<svg viewBox="-50 -50 100 100" preserveAspectRatio="none" style="left:${L/400}em;bottom:${-De/400}em;width:${w/400}em;height:${(A+De)/400}em"><defs>
+    <linearGradient id="hr" x1="0" y1="-50" x2="0" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7a2410"/><stop offset=".55" stop-color="#e8762e"/><stop offset="1" stop-color="#ffe0a0"/></linearGradient>
+    <linearGradient id="hj" x1="0" y1="0" x2="0" y2="-130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#b8c8ff"/><stop offset=".75" stop-color="#7b6cff" stop-opacity=".6"/><stop offset="1" stop-color="#6a5cff" stop-opacity="0"/></linearGradient>
+    <filter id="hb" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="${t*.3}"/></filter><filter id="hs" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
+    <circle r="${50-t/2}" fill="none" stroke="url(#hr)" stroke-width="${t*1.3}" filter="url(#hb)" opacity=".85"/><circle r="${50-t/2}" fill="none" stroke="url(#hr)" stroke-width="${t*.8}"/>
+    ${gas}<circle r="${inner}" fill="#000"/>
+    <g transform="rotate(32)"><path d="M-3,-8L-12,-130L12,-130L3,-8Z" fill="url(#hj)" filter="url(#hs)" opacity=".8"/><path d="M-1.6,-6L-6,-128L6,-128L1.6,-6Z" fill="url(#hj)"/>${[.12,.43,.64,.86].map(knot).join('')}</g>
+    <circle r="5" fill="#fff" opacity=".9" filter="url(#hs)"/></svg>`;
+  document.getElementById('dh').innerHTML=`C<span class="slot" style="width:${m.width/400}em">${svg}</span>smodex`;
+});
 </script></body></html>
