@@ -39,7 +39,7 @@ The direction the owner has described, still being worked out:
   - Remnants: Sirius B (white dwarf that crystallizes), the Crab Pulsar (neutron star with a layered interior and beams)
   Every star's timeline starts at its birth, so one that is a remnant today can be scrubbed back through the life that made it. Each also has a short "how it got here" note under its name.
 - `compare.html`, the eight stars side by side, three ways, chosen in the dock. Accepts `?view=sizes|lives|light`.
-  - Sizes: the stars plus Manhattan, the Moon, Earth, Jupiter and the orbits of Earth and Jupiter in one row at one scale. The slider flies along the row, zooming out as things get bigger. "At their largest" swaps each star for the widest moment of its life.
+  - Sizes: the stars plus Manhattan, the Moon, Earth, Jupiter, the orbits of Earth and Jupiter, and the event horizons of two black holes (Sagittarius A* and M87*) in one row at one scale. The slider flies along the row, zooming out as things get bigger. "At their largest" swaps each star for the widest moment of its life.
   - Lifetimes: all eight born together, one bar each on a shared time axis (stretched by default, with an even scale to show how lopsided it is), colored by the star's surface as it ages. The slider is the time since birth and shows what each star is at that moment.
   - Brightness: apparent magnitude against absolute magnitude. The slider moves all eight to one distance, from 1 AU to 100,000 light-years, with a button for 10 parsecs. Magnitudes are for visible light with no dust correction, and the page says so. This is about the stars' own light; how distances are measured still belongs in `../how-things-work`.
 - `birth.html`, an event page: how stars are born. Five acts (cold cloud, collapse and fragmentation, protostar, disk and jets, first light) with a slider for the mass of the clump, which decides what forms: brown dwarf, red dwarf, Sun-like, intermediate or massive star. Shows the class it becomes, how common that is, the time to ignition and its Hayashi/Henyey path on an HR diagram. Accepts `?m=<mass>`.
@@ -67,6 +67,7 @@ Add a new star only if it shows something the existing ones do not.
 - `npm run dev` to work, `npm run build` to check.
 - `site.js` lists every page (title, description, stylesheets, nav label) and the nav's groups. A small Vite plugin in it writes the shared head tags and the nav into each HTML file where it finds `<!-- head -->` and `<!-- nav -->`. To add a page, create the HTML with those two markers and add it to `site.js`, then to `public/sitemap.xml`. The nav shares a row with the star picker on the star page, so keep its labels short.
 - The link-preview image `public/og-image.jpg` is drawn by `scripts/og.html`; the command to re-render it is in a comment at the top of that file.
+- `scripts/fonts.html` (font specimens for the Cosmodex wordmark) and `scripts/wordmarks.html` (mockups with the o swapped for a stellar object, animated) are design scratch pages kept for reference, not part of the build. Open them with `npm run dev` at `/scripts/fonts.html` and `/scripts/wordmarks.html`.
 - Fonts: Fraunces (display, serif) and Instrument Sans (text), from `@fontsource-variable`.
 - Palette and tokens are CSS variables at the top of `src/style.css`: void `#03040a`, bone `#efe8d8`, gold `#ffc65c` as the single accent.
 - `src/style.css` holds the shared tokens, panels, dock and site nav, plus the star page's styles. Page-specific styles go next to the page's code.
@@ -78,7 +79,7 @@ Add a new star only if it shows something the existing ones do not.
 - `src/scene/star.js`: the cutaway star, shaders, picking, nebula and supernova effects. `src/scene/background.js`: the sky, reused by every page.
 - `src/scene/refs.js`: the reference objects for true-size mode.
 - `src/chrome.js`: page furniture shared by every page, for phones (860px and narrower): the nav folds into a menu button, and the left text and right panel become sheets opened from two buttons under the title. Each page's stylesheets are linked from its HTML, not imported from its script, so pages never show unstyled.
-- `src/landing/`: the landing page (`main.js`, `landing.css`).
+- `src/landing/`: the landing page (`main.js`, `landing.css`). `wordmark.js` draws the Cosmodex wordmark: Righteous, with the o as a black hole (gas falling in, a jet), and on the first visit of a session an opening: the page starts dark (an `intro` class on `<html>`, set by a script in `index.html`'s head), a star collapses into the hole, and its flash brings the page up. Any click, key or scroll skips it; clicking the wordmark replays it; reduced motion skips it.
 - `src/home/`: the life map page (`life.html`). `map.js` is the stages, their text and links; `main.js` lays out and draws the SVG map; `home.css`.
 - `src/ui.js`, `src/main.js`: panels, timeline, HR diagram and the render loop for the star page.
 - `src/event.css`: styles shared by the event pages (stage canvas, mass scale, mass slider).

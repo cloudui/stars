@@ -7,13 +7,15 @@ import { basename } from 'node:path';
 
 const ORIGIN = 'https://stars.echen.io';
 
-/** file -> { path (its URL, without .html), nav (its label), title, description, css } */
+/** file -> { path (its URL, without .html), nav (its label), title, description, css, preload (extra fonts) } */
 export const PAGES = {
   'index.html': {
     path: '', nav: 'Home',
     title: 'Cosmodex: a field guide to stars',
     description: 'Interactive 3D stars you can rotate and cut open, from the Sun to Betelgeuse to the Crab Pulsar. Follow a star from cold cloud to white dwarf, neutron star or black hole, and see how its birth mass decides which.',
     css: ['/src/landing/landing.css'],
+    // The wordmark's font.
+    preload: ['/node_modules/@fontsource/righteous/files/righteous-latin-400-normal.woff2'],
   },
   'life.html': {
     path: 'life', nav: 'Life map',
@@ -64,7 +66,8 @@ function head(page) {
     <link rel="manifest" href="/site.webmanifest" />
     <!-- Fonts are otherwise found only after the JS and CSS load, so text swaps late. -->
     <link rel="preload" href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />${(page.preload || []).map((href) => `
+    <link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin />`).join('')}
     <!-- Linked here, not imported from the script, so the page never shows unstyled. -->
     ${['/src/style.css', ...page.css].map((href) => `<link rel="stylesheet" href="${href}" />`).join('\n    ')}
     <title>${esc(page.title)}</title>
@@ -78,7 +81,7 @@ function head(page) {
     <meta property="og:image" content="${ORIGIN}/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The word Cosmodex beside a star cut open to show its layers, above a row of eight stars in their real colors" />
+    <meta property="og:image:alt" content="The Cosmodex wordmark, its o drawn as a black hole with a jet, beside a star cut open to show its layers, above a row of eight stars in their real colors" />
     <meta name="twitter:card" content="summary_large_image" />`;
 }
 

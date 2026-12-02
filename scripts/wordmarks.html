@@ -1,0 +1,401 @@
+<!doctype html>
+<!--
+  Wordmark mockups: "Cosmodex" with the o replaced by a stellar object, in the two front-running fonts.
+  Not part of the site build: open it with `npm run dev` at /scripts/wordmarks.html.
+  The o's box and stroke weight are measured from the font itself (canvas), so each object sits where the real o would.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cosmodex wordmark mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&family=Unbounded:wght@800&family=Righteous&family=Instrument+Sans:wght@400..700&display=swap" />
+<style>
+  :root { --void: #03040a; --bone: #efe8d8; --dim: #a9b0c4; --faint: #6f7893; --gold: #ffc65c;
+    --line: rgba(190, 205, 240, 0.16); --glass: rgba(9, 13, 28, 0.62); }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--void); }
+  body { color: var(--bone); font: 400 14px/1.5 'Instrument Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .sky { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse 60% 45% at 78% 30%, rgba(90, 70, 160, 0.16), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 15% 80%, rgba(40, 110, 160, 0.12), transparent 70%), var(--void); }
+  .sky canvas { width: 100%; height: 100%; display: block; }
+
+  .hero { padding: clamp(28px, 6vh, 70px) clamp(18px, 4vw, 56px) 30px; border-bottom: 1px solid var(--line);
+    background: rgba(3, 4, 10, 0.55); }
+  .hero .wmBox { font-size: clamp(64px, 10vw, 150px); line-height: 1; margin: 0 0 14px -4px; }
+  .tagline { font: 400 clamp(20px, 2vw, 28px)/1.2 'Fraunces', serif; font-variation-settings: 'opsz' 36; color: var(--gold); margin-bottom: 10px; }
+  .lede { color: var(--dim); font-size: clamp(15px, 1.2vw, 18px); max-width: 58ch; }
+  .now { margin-top: 14px; font-size: 13px; color: var(--faint); }
+  .now b { color: var(--bone); }
+
+  main { padding: 26px clamp(18px, 4vw, 56px) 80px; }
+  .intro { color: var(--dim); max-width: 75ch; margin-bottom: 22px; }
+  .row { display: grid; grid-template-columns: 230px repeat(3, 1fr); gap: 12px; margin-bottom: 12px; align-items: stretch; }
+  .label h2 { font: 500 19px/1.2 'Fraunces', serif; margin-bottom: 4px; }
+  .label p { color: var(--dim); font-size: 13px; line-height: 1.45; }
+  .label .icons { display: flex; align-items: end; gap: 10px; margin-top: 10px; color: var(--faint); font-size: 11px; }
+  .label .icons div { display: grid; gap: 3px; justify-items: center; }
+  .label .icons span { display: block; background: #0b0f1e; border: 1px solid var(--line); border-radius: 6px; padding: 4px; line-height: 0; }
+  .tile { position: relative; background: var(--glass); border: 1px solid var(--line); border-radius: 12px; padding: 22px 20px 14px;
+    text-align: left; transition: border-color .15s, transform .15s; overflow: hidden; }
+  .tile:hover { border-color: rgba(255,198,92,.45); transform: translateY(-2px); }
+  .tile[aria-current="true"] { border-color: var(--gold); }
+  .tile .wmBox { font-size: clamp(32px, 3.1vw, 58px); line-height: 1.15; white-space: nowrap; }
+  .tile .font { font-size: 12px; color: var(--faint); margin-top: 6px; }
+
+  /* The wordmark: the o's slot keeps the font's own advance width, and the object is drawn in the glyph's measured box. */
+  .wm { display: inline-block; white-space: nowrap; color: var(--bone); }
+  .slot { display: inline-block; position: relative; height: 0; }
+  .slot svg { position: absolute; overflow: visible; }
+  .new { display: inline-block; font: 600 10px/1 'Instrument Sans', sans-serif; color: var(--void); background: var(--gold); border-radius: 5px; padding: 3px 5px; margin-left: 6px; vertical-align: 3px; }
+  .toggle { margin-top: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: 8px; padding: 5px 11px; font-size: 13px; }
+  .toggle[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+
+  @media (max-width: 1000px) {
+    .row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="sky"><canvas id="sky"></canvas></div>
+
+<header class="hero">
+  <div class="wmBox" id="heroMark"></div>
+  <p class="tagline">A field guide to stars</p>
+  <p class="lede">Our universe is full of funny creatures, and the humble star is at the center of almost everything interesting that happens.</p>
+  <p class="now" id="now"></p>
+  <button class="toggle" id="motion" aria-pressed="true">Motion</button>
+</header>
+
+<main>
+  <p class="intro">Each row swaps the o for a different round object in space, drawn into the exact box of that font’s o and at its stroke weight. Click a tile to see it at full size above, with the tagline. The pulsars turn the way a real one does, and gas falls into the black hole; hover over a wordmark to speed it up. The small squares are the same object alone, as a browser-tab icon at 32 and 16 pixels.</p>
+  <div id="rows"></div>
+</main>
+
+<script type="module">
+const FONTS = [
+  { id: 'fraunces', name: 'Fraunces Black, wonky', family: 'Fraunces', w: 900, ls: -0.03, vs: "'opsz' 144, 'SOFT' 100, 'WONK' 1" },
+  { id: 'unbounded', name: 'Unbounded', family: 'Unbounded', w: 800, ls: -0.02 },
+  { id: 'righteous', name: 'Righteous', family: 'Righteous', w: 400, ls: 0 },
+];
+
+// Objects are drawn in a box from -50 to 50, the o's measured outline. t is the o's stroke, in the same units.
+// They may spill outside the box (glows, beams, rings) on purpose.
+let uid = 0;
+// A knot in the jet at fraction p of the way out: it grows and fades as it travels.
+const knot = (p) => `cy="${-(14 + p * 112)}" rx="${3 + 3 * p}" ry="${5 + 4 * p}" opacity="${(0.9 * Math.pow(Math.sin(Math.PI * p), 0.7) * (1 - 0.4 * p)).toFixed(3)}"`;
+
+// A pulsar's beams come out along its magnetic axis, which is tilted from the axis it spins on. So each beam
+// rides a cone around the spin axis: seen from Earth it swings, shortens as it turns toward us and lengthens
+// as it turns side-on, and the star flashes when a beam crosses our line of sight. Not a flat spinner.
+// Screen x right, y up, z toward the viewer.
+const SPIN = (() => {
+  const zeta = 58 * Math.PI / 180, alpha = 50 * Math.PI / 180, psi = -22 * Math.PI / 180;
+  const s = [Math.sin(zeta) * Math.sin(psi), Math.sin(zeta) * Math.cos(psi), Math.cos(zeta)];
+  const n = Math.hypot(s[1], -s[0]);
+  const e1 = [s[1] / n, -s[0] / n, 0];                                   // s × z, normalized
+  const e2 = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
+  return { s, e1, e2, ca: Math.cos(alpha), sa: Math.sin(alpha) };
+})();
+const PHI0 = 2.2;
+function pulsarPose(phi, len, half) {
+  const { s, e1, e2, ca, sa } = SPIN, c = Math.cos(phi), d = Math.sin(phi);
+  const b = [0, 1, 2].map((i) => ca * s[i] + sa * (c * e1[i] + d * e2[i]));
+  const out = [b, b.map((v) => -v)].map((v) => {
+    const proj = Math.hypot(v[0], v[1]);
+    const ex = v[0] * len, ey = -v[1] * len, L = Math.hypot(ex, ey) || 1e-6;
+    const cone = (w) => { w *= 0.35 + 0.65 * proj; const nx = (-ey / L) * w, ny = (ex / L) * w;
+      return `M0,0L${(ex + nx).toFixed(2)},${(ey + ny).toFixed(2)}L${(ex - nx).toFixed(2)},${(ey - ny).toFixed(2)}Z`; };
+    return { d: cone(half), dGlow: cone(half * 1.8), ex, ey, op: v[2] > 0 ? 1 : 0.5 };
+  });
+  const ang = Math.acos(Math.min(1, b[2]));
+  return { beams: out, flash: Math.exp(-(ang * ang) / (2 * 0.16 * 0.16)) };
+}
+function beamDefs(k, c0, c1, c2, len = 100) {
+  const p = pulsarPose(PHI0, len, 1);
+  return p.beams.map((bm, i) => `<linearGradient class="bgrad" id="a${k}_${i}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${bm.ex}" y2="${bm.ey}"><stop offset="0" stop-color="${c0}"/><stop offset=".3" stop-color="${c1}" stop-opacity=".9"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></linearGradient>`).join('')
+    + `<filter id="bg${k}" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4"/></filter>`;
+}
+function beams(k, len, half) {
+  const p = pulsarPose(PHI0, len, half);
+  return `<g class="beams" data-len="${len}" data-half="${half}">` + p.beams.map((bm, i) =>
+    `<g class="beam" opacity="${bm.op}"><path class="glow" d="${bm.dGlow}" fill="url(#a${k}_${i})" filter="url(#bg${k})" opacity=".7"/><path class="body" d="${bm.d}" fill="url(#a${k}_${i})"/></g>`).join('') + '</g>';
+}
+
+const OBJECTS = [
+  {
+    id: 'plain', name: 'Plain o', note: 'The font on its own, for comparison.', svg: null,
+  },
+  {
+    id: 'sun', name: 'A star', note: 'A glowing disk, darker toward its edge the way the real Sun is (limb darkening). Simple, warm, reads at any size.',
+    svg: (t, k) => `<defs>
+      <radialGradient id="d${k}"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#ffe3a3"/><stop offset=".85" stop-color="#ffb357"/><stop offset="1" stop-color="#ea7f35"/></radialGradient>
+      <radialGradient id="h${k}"><stop offset=".55" stop-color="#ffc65c" stop-opacity=".5"/><stop offset="1" stop-color="#ffc65c" stop-opacity="0"/></radialGradient></defs>
+      <circle r="88" fill="url(#h${k})"/><circle r="50" fill="url(#d${k})"/>`,
+  },
+  {
+    id: 'cut', name: 'Cutaway star', note: 'A star with a wedge cut out to show its layers: the site’s own signature image, from the star page and the link preview.',
+    svg: (t, k) => `<defs>
+      <radialGradient id="d${k}"><stop offset="0" stop-color="#ffe9b8"/><stop offset=".8" stop-color="#ffb357"/><stop offset="1" stop-color="#e57836"/></radialGradient>
+      <radialGradient id="h${k}"><stop offset=".55" stop-color="#ffb357" stop-opacity=".4"/><stop offset="1" stop-color="#ffb357" stop-opacity="0"/></radialGradient>
+      <clipPath id="c${k}"><path d="M0,0L50,0A50,50 0 0 0 0,-50Z"/></clipPath></defs>
+      <circle r="84" fill="url(#h${k})"/>
+      <circle r="50" fill="url(#d${k})"/>
+      <g clip-path="url(#c${k})"><circle r="51" fill="#b8402c"/><circle r="38" fill="#f07a3a"/><circle r="25" fill="#ffc65c"/><circle r="12" fill="#fff8e8"/></g>
+      <path d="M50,0H0V-50" fill="none" stroke="#3a1608" stroke-opacity=".5" stroke-width="1.5"/>`,
+  },
+  {
+    id: 'hole', name: 'Black hole', note: 'The ring from the Event Horizon Telescope’s photo of M87*: glowing gas around a dark center, brighter on one side. It already is an o.',
+    svg: (t, k) => `<defs>
+      <linearGradient id="r${k}" x1="0" y1="-50" x2="0" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7a2410"/><stop offset=".55" stop-color="#e8762e"/><stop offset="1" stop-color="#ffe0a0"/></linearGradient>
+      <filter id="b${k}" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="${t * 0.35}"/></filter></defs>
+      <circle r="${50 - t / 2}" fill="none" stroke="url(#r${k})" stroke-width="${t * 1.5}" filter="url(#b${k})" opacity=".9"/>
+      <circle r="${50 - t / 2}" fill="none" stroke="url(#r${k})" stroke-width="${t * 0.9}"/>
+      <circle r="${50 - t * 1.1}" fill="#000"/>`,
+  },
+  {
+    id: 'nebula', name: 'Planetary nebula', note: 'Like the Ring Nebula: a shell of gas thrown off by a dying star, blue-green inside and red at the edge, with the white dwarf left in the middle.',
+    svg: (t, k) => `<defs>
+      <radialGradient id="r${k}" r="58" cx="0" cy="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#3a7fb0" stop-opacity=".25"/><stop offset=".55" stop-color="#5fd0c0" stop-opacity=".5"/>
+        <stop offset=".72" stop-color="#bfe6a0"/><stop offset=".84" stop-color="#ff9a5c"/><stop offset="1" stop-color="#c2364a" stop-opacity="0"/></radialGradient>
+      <filter id="b${k}" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="${t * 0.12}"/></filter>
+      <radialGradient id="w${k}"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#dbe8ff"/><stop offset="1" stop-color="#dbe8ff" stop-opacity="0"/></radialGradient></defs>
+      <ellipse rx="56" ry="54" fill="url(#r${k})" filter="url(#b${k})"/>
+      <circle r="${Math.max(6, t * 0.45)}" fill="url(#w${k})"/>`,
+  },
+  {
+    id: 'pulsar', name: 'Pulsar', note: 'A spinning neutron star with two beams along its tilted magnetic axis, like the Crab Pulsar on the star page. The beams swing round the spin axis and the star flashes as one points at you.',
+    svg: (t, k) => `<defs>
+      ${beamDefs(k, '#dbe8ff', '#b4ceff', '#7fb4ff', 95)}
+      <radialGradient id="c${k}"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#e6efff"/><stop offset="1" stop-color="#8fb8ff" stop-opacity="0"/></radialGradient></defs>
+      <circle r="${50 - t / 2}" fill="none" stroke="#efe8d8" stroke-opacity=".28" stroke-width="${t * 0.35}"/>
+      ${beams(k, 95, 11)}
+      <circle class="halo" r="24" fill="url(#c${k})"/><circle r="8" fill="#fff"/>`,
+  },
+  {
+    id: 'pulsar2', name: 'Pulsar, turned up', isNew: true,
+    note: 'The same idea with the volume up: a solid ring so it still reads as an o, a hot white core, and vivid blue beams that are brightest at the star and fade as they leave the word.',
+    svg: (t, k) => `<defs>
+      ${beamDefs(k, '#ffffff', '#8fc0ff', '#4f6dff', 112)}
+      <radialGradient id="c${k}"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#e6efff"/><stop offset=".6" stop-color="#8fb8ff" stop-opacity=".5"/><stop offset="1" stop-color="#5b7cff" stop-opacity="0"/></radialGradient>
+      <filter id="b${k}" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="${t * 0.22}"/></filter></defs>
+      <circle r="${50 - t * 0.3}" fill="none" stroke="#9fc0ff" stroke-width="${t * 0.6}" filter="url(#b${k})" opacity=".7"/>
+      <circle r="${50 - t * 0.3}" fill="none" stroke="#dfe9ff" stroke-width="${t * 0.45}"/>
+      ${beams(k, 112, 13)}
+      <circle class="halo" r="32" fill="url(#c${k})"/><circle r="8.5" fill="#fff"/>`,
+  },
+  {
+    id: 'crab', name: 'Pulsar in the Crab Nebula', isNew: true,
+    note: 'The real arrangement: the Crab Pulsar (one of the site’s eight stars) sits at the center of the Crab Nebula, the wreck of the supernova seen in 1054. The nebula’s ragged ring is the o; the beams cut out of it.',
+    svg: (t, k) => `<defs>
+      ${beamDefs(k, '#ffffff', '#a9c8ff', '#6d7cff', 104)}
+      <radialGradient id="g${k}"><stop offset="0" stop-color="#7fa6ff" stop-opacity=".55"/><stop offset=".7" stop-color="#5f7fe0" stop-opacity=".25"/><stop offset="1" stop-color="#5f7fe0" stop-opacity="0"/></radialGradient>
+      <radialGradient id="r${k}" r="${50 + t * 0.4}" cx="0" cy="0" gradientUnits="userSpaceOnUse">
+        <stop offset="${(50 - t * 1.4) / (50 + t * 0.4)}" stop-color="#ffd08a" stop-opacity="0"/><stop offset="${(50 - t * 0.9) / (50 + t * 0.4)}" stop-color="#ffd08a"/>
+        <stop offset="${(50 - t * 0.3) / (50 + t * 0.4)}" stop-color="#ff7a4a"/><stop offset="1" stop-color="#d23a3a" stop-opacity="0"/></radialGradient>
+      <filter id="f${k}" x="-1" y="-1" width="3" height="3">
+        <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="${k % 50}"/>
+        <feDisplacementMap in="SourceGraphic" scale="${t * 0.55}" xChannelSelector="R" yChannelSelector="G"/>
+        <feGaussianBlur stdDeviation=".7"/></filter>
+      <radialGradient id="c${k}"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#e6efff"/><stop offset="1" stop-color="#8fb8ff" stop-opacity="0"/></radialGradient></defs>
+      <circle r="${50 - t * 0.6}" fill="url(#g${k})"/>
+      <circle r="${50 + t * 0.4}" fill="url(#r${k})" filter="url(#f${k})"/>
+      ${beams(k, 104, 11)}
+      <circle class="halo" r="24" fill="url(#c${k})"/><circle r="7" fill="#fff"/>`,
+  },
+  {
+    id: 'jet', name: 'Black hole with a jet', isNew: true,
+    note: 'M87, the black hole in the famous photo, also fires a jet of particles thousands of light-years long, on one side only. The ring stays the o; the jet escapes the word, lumpy with the bright knots seen in Hubble images.',
+    svg: (t, k) => `<defs>
+      <linearGradient id="r${k}" x1="0" y1="-50" x2="0" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7a2410"/><stop offset=".55" stop-color="#e8762e"/><stop offset="1" stop-color="#ffe0a0"/></linearGradient>
+      <linearGradient id="j${k}" x1="0" y1="0" x2="0" y2="-130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#b8c8ff"/><stop offset=".75" stop-color="#7b6cff" stop-opacity=".6"/><stop offset="1" stop-color="#6a5cff" stop-opacity="0"/></linearGradient>
+      <filter id="b${k}" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="${t * 0.3}"/></filter>
+      <filter id="s${k}" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
+      <circle r="${50 - t / 2}" fill="none" stroke="url(#r${k})" stroke-width="${t * 1.3}" filter="url(#b${k})" opacity=".85"/>
+      <circle r="${50 - t / 2}" fill="none" stroke="url(#r${k})" stroke-width="${t * 0.8}"/>
+      <g class="gas" data-t="${t}"></g>
+      <circle r="${50 - t * 0.95}" fill="#000"/>
+      <g transform="rotate(32)">
+        <path d="M-3,-8L-12,-130L12,-130L3,-8Z" fill="url(#j${k})" filter="url(#s${k})" opacity=".8"/>
+        <path d="M-1.6,-6L-6,-128L6,-128L1.6,-6Z" fill="url(#j${k})"/>
+        ${[0.12, 0.43, 0.64, 0.86].map((p0) => `<ellipse class="knot" data-p0="${p0}" ${knot(p0)} fill="#dfe6ff"/>`).join('')}
+      </g>
+      <circle r="5" fill="#fff" opacity=".9" filter="url(#s${k})"/>`,
+  },
+  {
+    id: 'eclipse', name: 'Total eclipse', note: 'The Moon covering the Sun, the corona glowing around it and one last bead of sunlight (the diamond ring). Dramatic, and still an o.',
+    svg: (t, k) => `<defs>
+      <filter id="b${k}" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="${t * 0.45}"/></filter>
+      <radialGradient id="s${k}"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff6e0"/><stop offset="1" stop-color="#ffc65c" stop-opacity="0"/></radialGradient></defs>
+      <circle r="49" fill="none" stroke="#ffe7b0" stroke-width="${t * 1.2}" filter="url(#b${k})" opacity=".95"/>
+      <circle r="49" fill="none" stroke="#fff4dc" stroke-width="${t * 0.3}"/>
+      <circle r="${49 - t * 0.15}" fill="#05060c"/>
+      <g transform="rotate(-40) translate(0,-49)"><circle r="20" fill="url(#s${k})"/><path d="M0,-34L2.5,0L0,34L-2.5,0ZM-34,0L0,-2.5L34,0L0,2.5Z" fill="#fff" opacity=".85"/></g>`,
+  },
+  {
+    id: 'saturn', name: 'Ringed planet', note: 'A planet with a tilted ring, in the planets’ honor. Not a star, so the least on-topic, but the most recognizable shape.',
+    svg: (t, k) => `<defs>
+      <linearGradient id="p${k}" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#f3dcae"/><stop offset=".35" stop-color="#d9b077"/><stop offset=".5" stop-color="#eed2a0"/><stop offset=".7" stop-color="#c89660"/><stop offset="1" stop-color="#8a6040"/></linearGradient></defs>
+      <g transform="rotate(-18)">
+        <path d="M-60,0A60,15 0 0 1 60,0" fill="none" stroke="#ffc65c" stroke-width="${t * 0.4}" stroke-opacity=".75"/>
+        <circle r="38" fill="url(#p${k})" transform="rotate(18)"/>
+        <path d="M-60,0A60,15 0 0 0 60,0" fill="none" stroke="#ffc65c" stroke-width="${t * 0.4}"/>
+      </g>`,
+  },
+];
+
+// ---------- measure the o in each font ----------
+const SIZE = 400;
+const cv = document.createElement('canvas'); cv.width = cv.height = 600;
+const cx = cv.getContext('2d', { willReadFrequently: true });
+function measure(f) {
+  cx.font = `${f.w} ${SIZE}px "${f.family}"`;
+  const m = cx.measureText('o'), mc = cx.measureText('C');
+  const L = -m.actualBoundingBoxLeft, R = m.actualBoundingBoxRight, A = m.actualBoundingBoxAscent, D = m.actualBoundingBoxDescent;
+  // Stroke weight: draw the o and measure the left side of its ring along the middle row.
+  cx.clearRect(0, 0, 600, 600); cx.fillStyle = '#fff'; cx.fillText('o', 100, 450);
+  const y = Math.round(450 - (A - D) / 2);
+  const row = cx.getImageData(0, y, 600, 1).data;
+  let a = -1, b = -1;
+  for (let x = 0; x < 600; x++) { const on = row[x * 4 + 3] > 128; if (on && a < 0) a = x; if (a >= 0 && !on) { b = x; break; } }
+  const w = R - L, h = A + D;
+  f.o = { adv: m.width / SIZE, left: L / SIZE, w: w / SIZE, h: h / SIZE, desc: D / SIZE, // Heavy o's are much thicker at the sides than at top and bottom; ring objects look better nearer the average.
+    t: Math.min(26, ((b - a) / w) * 100 * 0.75) };
+}
+
+function wordmark(f, obj, word = 'Cosmodex') {
+  const style = `font-family:'${f.family}';font-weight:${f.w};letter-spacing:${f.ls}em;${f.vs ? `font-variation-settings:${f.vs}` : ''}`;
+  if (!obj.svg) return `<span class="wm" style="${style}">${word}</span>`;
+  const o = f.o, k = ++uid;
+  const svg = `<svg viewBox="-50 -50 100 100" preserveAspectRatio="none" style="left:${o.left}em;bottom:${-o.desc}em;width:${o.w}em;height:${o.h}em" aria-hidden="true">${obj.svg(o.t, k)}</svg>`;
+  return `<span class="wm" style="${style}" aria-label="${word}">C<span class="slot" style="width:${o.adv}em;margin-right:${f.ls}em">${svg}</span>smodex</span>`;
+}
+function icon(obj, px) {
+  const t = 20, k = ++uid;
+  return `<svg viewBox="-62 -62 124 124" width="${px}" height="${px}" style="overflow:hidden">${obj.svg ? obj.svg(t, k) : ''}</svg>`;
+}
+
+// ---------- page ----------
+const $ = (id) => document.getElementById(id);
+const sel = { f: 2, o: OBJECTS.findIndex((o) => o.id === 'jet') };
+function hero() {
+  const f = FONTS[sel.f], obj = OBJECTS[sel.o];
+  $('heroMark').innerHTML = wordmark(f, obj);
+  $('now').innerHTML = `<b>${obj.name}</b> in <b>${f.name}</b>`;
+  document.querySelectorAll('.tile').forEach((el) => el.setAttribute('aria-current', +el.dataset.f === sel.f && +el.dataset.o === sel.o));
+}
+function rows() {
+  $('rows').innerHTML = OBJECTS.map((obj, oi) => `<section class="row">
+    <div class="label"><h2>${obj.name}${obj.isNew ? '<span class="new">New</span>' : ''}</h2><p>${obj.note}</p>
+      ${obj.svg ? `<div class="icons"><div><span>${icon(obj, 32)}</span>32</div><div><span>${icon(obj, 16)}</span>16</div></div>` : ''}</div>
+    ${FONTS.map((f, fi) => `<button class="tile" data-f="${fi}" data-o="${oi}"><div class="wmBox">${wordmark(f, obj)}</div><p class="font">${f.name}</p></button>`).join('')}
+  </section>`).join('');
+}
+$('rows').addEventListener('click', (e) => {
+  const t = e.target.closest('.tile'); if (!t) return;
+  sel.f = +t.dataset.f; sel.o = +t.dataset.o; hero(); collect(); scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+await Promise.all(FONTS.map((f) => document.fonts.load(`${f.w} 100px "${f.family}"`, 'Cosmodex')));
+FONTS.forEach(measure);
+rows(); hero();
+
+// ---------- motion ----------
+// Only the wordmarks move; the tab-icon previews stay still, as a real favicon would.
+let live = [], running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+function collect() {
+  live = [...document.querySelectorAll('.wm svg')].filter((svg) => svg.querySelector('.beams, .gas')).map((svg) => {
+    const m = { svg, wm: svg.closest('.wm'), speed: 1, phi: PHI0, time: 0 };
+    const bg = svg.querySelector('.beams');
+    if (bg) Object.assign(m, { beams: bg, len: +bg.dataset.len, half: +bg.dataset.half,
+      grads: svg.querySelectorAll('.bgrad'), beamEls: bg.querySelectorAll('.beam'), halo: svg.querySelector('.halo') });
+    const gas = svg.querySelector('.gas');
+    if (gas) {
+      const t = +gas.dataset.t, inner = 50 - t * 0.95, outer = 80;
+      m.gas = { inner, outer, parts: Array.from({ length: 30 }, () => {
+        const el = document.createElementNS(NS, 'path');
+        el.setAttribute('fill', 'none'); el.setAttribute('stroke-linecap', 'round');
+        gas.appendChild(el);
+        return { el, r: inner + Math.random() * (outer - inner), th: Math.random() * Math.PI * 2 };
+      }) };
+      m.knots = [...svg.querySelectorAll('.knot')];
+    }
+    step(m, 0);
+    return m;
+  });
+}
+const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
+const COOL = [150, 52, 32], HOT = [255, 226, 176];
+function step(m, dt) {
+  const target = m.wm.matches(':hover') ? 4 : 1;
+  m.speed += (target - m.speed) * Math.min(1, dt * 3);
+  const sdt = dt * m.speed;
+  m.time += sdt;
+  if (m.beams) {
+    m.phi += sdt * (2 * Math.PI / 7);                  // one turn every 7 s (the real Crab Pulsar turns 30 times a second)
+    const p = pulsarPose(m.phi, m.len, m.half);
+    p.beams.forEach((bm, i) => {
+      m.grads[i].setAttribute('x2', bm.ex); m.grads[i].setAttribute('y2', bm.ey);
+      const [glow, body] = m.beamEls[i].children;
+      glow.setAttribute('d', bm.dGlow); body.setAttribute('d', bm.d);
+      m.beamEls[i].setAttribute('opacity', bm.op);
+    });
+    m.halo?.setAttribute('transform', `scale(${(1 + 1.4 * p.flash).toFixed(3)})`);
+  }
+  if (m.gas) {
+    const { inner, outer, parts } = m.gas;
+    for (const q of parts) {
+      // Faster and faster as it spirals in, the way orbits speed up closer to a mass.
+      const w = 0.5 * Math.pow(q.r / 50, -1.5);
+      q.th += w * sdt;
+      q.r -= 5 * (50 / q.r) * sdt;
+      if (q.r < inner) { q.r = outer - Math.random() * 8; q.th = Math.random() * Math.PI * 2; }
+      const f = Math.min(1, Math.max(0, (outer - q.r) / (outer - inner)));
+      const fadeIn = Math.min(1, (outer - q.r) / 10);
+      const beam = 0.55 + 0.45 * Math.sin(q.th);        // brighter on the side where the ring is brighter
+      const dth = Math.min(1.1, w * 0.6), a0 = q.th - dth;
+      q.el.setAttribute('d', `M${(q.r * Math.cos(a0)).toFixed(2)},${(q.r * Math.sin(a0)).toFixed(2)}A${q.r.toFixed(2)},${q.r.toFixed(2)} 0 0 1 ${(q.r * Math.cos(q.th)).toFixed(2)},${(q.r * Math.sin(q.th)).toFixed(2)}`);
+      q.el.setAttribute('stroke', `rgb(${mix(COOL, HOT, f)})`);
+      q.el.setAttribute('stroke-width', (2 + 1.8 * f).toFixed(2));
+      q.el.setAttribute('stroke-opacity', ((0.2 + 0.7 * f) * fadeIn * beam).toFixed(3));
+    }
+    for (const kn of m.knots) {
+      const p = (+kn.dataset.p0 + m.time * 0.045) % 1;
+      kn.setAttribute('cy', -(14 + p * 112)); kn.setAttribute('rx', 3 + 3 * p); kn.setAttribute('ry', 5 + 4 * p);
+      kn.setAttribute('opacity', (0.9 * Math.pow(Math.sin(Math.PI * p), 0.7) * (1 - 0.4 * p)).toFixed(3));
+    }
+  }
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (running) for (const m of live) step(m, dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+collect();
+const motion = $('motion');
+motion.setAttribute('aria-pressed', running);
+motion.onclick = () => { running = !running; motion.setAttribute('aria-pressed', running); };
+
+// ---------- starfield ----------
+const sky = $('sky'), sx = sky.getContext('2d');
+function drawSky() {
+  const d = devicePixelRatio || 1; sky.width = innerWidth * d; sky.height = innerHeight * d;
+  let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const tints = ['#ffffff', '#dfe8ff', '#fff1dc', '#ffd9b0', '#b9ccff'];
+  for (let i = 0; i < (innerWidth * innerHeight) / 1800; i++) {
+    sx.globalAlpha = 0.25 + rnd() * 0.7; sx.fillStyle = tints[(rnd() * 5) | 0];
+    sx.beginPath(); sx.arc(rnd() * sky.width, rnd() * sky.height, (Math.pow(rnd(), 6) * 1.6 + 0.3) * d, 0, 7); sx.fill();
+  }
+}
+drawSky(); addEventListener('resize', drawSky);
+</script>
+</body>
+</html>

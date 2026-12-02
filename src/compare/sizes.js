@@ -1,4 +1,4 @@
-// Sizes: the eight stars and a few familiar things in one row, smallest to
+// Sizes: the eight stars, a few familiar things and two black holes in one row, smallest to
 // largest, all at one scale. The slider flies along the row, zooming out as
 // the things get bigger, so each one in turn fills the same part of the view.
 
@@ -6,7 +6,7 @@ import { STARS } from '../data/index.js';
 import { R_SUN_KM } from '../data/model.js';
 import {
   $, clamp, lerp, sig, nf, BONE, DIM, FAINT, font, AU_KM, fmtKm, fmtYears, fmtRatio, versus, fmtTemp,
-  put, putPanel, drawStar, starRgb, rgba, label,
+  put, putPanel, drawStar, drawHole, starRgb, rgba, label,
 } from './common.js';
 
 const km = (x) => x / R_SUN_KM;
@@ -19,6 +19,13 @@ const REFS = [
   { name: 'Jupiter', sub: 'The largest planet', r: km(69911), rgb: [209, 168, 128] },
   { name: 'Earth’s orbit', sub: 'The path Earth takes around the Sun', r: km(AU_KM), shape: 'ring', across: 'across' },
   { name: 'Jupiter’s orbit', sub: 'The path Jupiter takes around the Sun', r: km(5.2038 * AU_KM), shape: 'ring', across: 'across' },
+  // Two supermassive black holes, drawn as their event horizons. The radius is the Schwarzschild
+  // radius, 2.953 km for each solar mass, which assumes the hole does not spin; a spinning hole's
+  // horizon is somewhat smaller. Sagittarius A*: 4.30 million solar masses, 8.28 kpc away (GRAVITY
+  // Collaboration 2022). M87*: 6.5 billion solar masses, 16.8 Mpc away (Event Horizon Telescope
+  // Collaboration 2019), uncertain by about a tenth.
+  { name: 'Sagittarius A*', sub: 'The black hole at the center of our galaxy', r: km(2.953 * 4.297e6), hole: true, M: 4.297e6, far: '27,000 light-years' },
+  { name: 'M87*', sub: 'The black hole at the center of the galaxy M87, the first ever photographed', r: km(2.953 * 6.5e9), hole: true, M: 6.5e9, far: '55 million light-years' },
 ];
 
 let ui, mode = 'now';
@@ -61,7 +68,7 @@ function build() {
   focus = -1;
   $('rows').innerHTML = items.map((it, i) => `
     <li><button type="button" data-i="${i}" aria-pressed="false">
-      <i style="background:${it.st ? rgba(starRgb(it.T)) : it.rgb ? rgba(it.rgb) : 'none'};${it.st || it.rgb ? '' : 'box-shadow:inset 0 0 0 1px var(--faint)'}"></i>
+      <i style="background:${it.st ? rgba(starRgb(it.T)) : it.rgb ? rgba(it.rgb) : it.hole ? '#000' : 'none'};${it.st || it.rgb ? '' : `box-shadow:inset 0 0 0 1px ${it.hole ? '#ffab5c' : 'var(--faint)'}`}"></i>
       <span>${it.name}${it.st && mode !== 'now' ? `<small>${it.sub}</small>` : ''}</span>
       <em>${fmtKm(2 * it.r * R_SUN_KM)}</em>
     </button></li>`).join('');
@@ -97,9 +104,10 @@ function describe() {
     vitals.push(['Mass', versus(it.s.M, 'the Sun')], ['Average density', density(it.s.M, it.r)], ['Surface', fmtTemp(it.T)]);
     vitals.push(['Look inside', `<a href="${it.href}">Open ${lower(it.name)}</a>`]);
   }
+  if (it.hole) vitals.push(['Mass', versus(it.M, 'the Sun')], ['Distance from us', it.far]);
   put({
     title: it.name, sub: it.sub, text: parts.join(' '), vitals,
-    honest: 'Everything on screen is at one scale, and the ruler at the top shows it. Only the glow around each star is added. Widths of the giants are uncertain by about a tenth, and Eta Carinae’s is the edge of its thick wind, not a surface.',
+    honest: 'Everything on screen is at one scale, and the ruler at the top shows it. Only the glow around each star is added. Widths of the giants are uncertain by about a tenth, and Eta Carinae’s is the edge of its thick wind, not a surface. The black holes are drawn as their event horizons, the edge nothing comes back from, worked out from their mass as if they did not spin.',
   });
   for (const b of $('rows').querySelectorAll('button')) b.setAttribute('aria-pressed', String(Number(b.dataset.i) === focus));
 }
@@ -131,6 +139,7 @@ export default {
         '<b>A neutron star is the size of a city</b> and heavier than the Sun: as dense as the nucleus of an atom.',
         '<b>Bigger is not heavier.</b> Betelgeuse is about 760 times wider than the Sun but only about 17 times its mass, so its outer layers are thinner than the best vacuum made on Earth.',
         '<b>The smallest stars are barely wider than Jupiter.</b> Proxima is about 1.5 times its width, with about 130 times its mass.',
+        '<b>A black hole’s width is set by its mass alone:</b> about 6 km for each solar mass. Sagittarius A* holds 4.3 million Suns in a space only 18 times the Sun’s width.',
         '<b>The Sun will outgrow Earth’s orbit.</b> Switch to “At their largest” to see every star at the widest moment of its life.',
       ],
     });
@@ -179,6 +188,8 @@ export default {
         g.beginPath(); g.arc(x, cy, r, 0, 7); g.stroke(); g.setLineDash([]);
         // The Sun at its center, at the same scale.
         drawStar(g, x, cy, Math.max(1.2, 1 / w), 5772);
+      } else if (it.hole) {
+        drawHole(g, x, cy, r);
       } else if (it.st) {
         drawStar(g, x, cy, r, it.T);
       } else {

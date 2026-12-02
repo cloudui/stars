@@ -2,6 +2,9 @@
 <html lang="en">
   <head>
     <!-- head -->
+    <!-- On the first visit of a session the page starts dark for the wordmark's opening (src/landing/wordmark.js).
+         The timeout is a safety net in case the script never runs. -->
+    <script>try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches && sessionStorage.getItem('cosmodex-intro') !== '1') { document.documentElement.classList.add('intro'); setTimeout(function () { document.documentElement.classList.remove('intro'); }, 6000); } } catch (e) {}</script>
     <!-- Links made before the star page moved to star still work. -->
     <script>if (/[?&]star=/.test(location.search)) location.replace('star' + location.search);</script>
   </head>

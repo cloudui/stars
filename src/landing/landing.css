@@ -9,6 +9,25 @@ body.landing #sky { cursor: default; pointer-events: none; }
 
 .hero { max-width: 720px; text-shadow: 0 1px 18px rgba(3, 4, 10, 0.95); }
 body.landing h1 { font-size: clamp(72px, 10vw, 150px); line-height: 0.9; margin: 0 0 14px -6px; }
+/* The wordmark: Righteous, with the o drawn as a black hole by wordmark.js. Click it to replay the opening. */
+body.landing h1 { font-family: 'Righteous', var(--sans); font-weight: 400; font-variation-settings: normal; letter-spacing: 0; cursor: default; }
+.wmSlot { display: inline-block; position: relative; height: 0; }
+.wmSlot svg { position: absolute; overflow: visible; pointer-events: none; }
+/* The opening: everything but the wordmark's star is hidden at once, then comes up after the flash,
+   nearest first: the wordmark, then the text under it, the cards, the nav, and the sky last and slowest. */
+#sky, .land > *, .hero > *, .land main > * { transition: opacity 1.2s ease-out; }
+body.landing h1 { transition: color 0.7s ease-out; }
+.hero > :not(h1) { transition-delay: 0.12s; }
+.land main > :not(.hero) { transition-delay: 0.3s; }
+.land > :not(main) { transition-delay: 0.45s; }
+#sky { transition-duration: 2.2s; }
+html.intro #sky, html.intro .land > :not(main), html.intro .hero > :not(h1), html.intro .land main > :not(.hero) { opacity: 0; transition: none; }
+html.intro body.landing h1 { color: transparent; text-shadow: none; transition: none; }
+/* The light of the collapse, washing over the page from the o. */
+.wmFlash {
+  position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(circle at var(--x, 20%) var(--y, 20%), rgba(240, 245, 255, 0.95) 0, rgba(200, 220, 255, 0.5) 6%, rgba(255, 198, 92, 0.16) 30%, transparent 70%);
+}
 .hero .tagline { font: 400 clamp(20px, 2vw, 28px)/1.2 var(--serif); font-variation-settings: 'opsz' 36; color: var(--gold); margin-bottom: 18px; }
 .hero .lede { color: var(--dim); font-size: clamp(16px, 1.35vw, 19px); line-height: 1.5; max-width: 58ch; }
 
