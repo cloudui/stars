@@ -35,8 +35,8 @@ body.home h1 { font-size: clamp(26px, 2.6vw, 38px); margin: 0 0 0 4px; }
 .node .body { filter: drop-shadow(0 0 7px currentColor); }
 .node .name { font-size: 15px; fill: var(--bone); }
 .node .sub { font-size: 13px; fill: var(--faint); }
-/* Sits on the lane's own line, with a dark edge to break the line behind it. */
-#lifeMap .node .massLabel { font-size: 12.5px; fill: var(--dim); text-anchor: end; stroke: var(--void); stroke-width: 6px; paint-order: stroke; stroke-linejoin: round; }
+/* Beside the lane's line, on the side its branch does not come in from. */
+#lifeMap .node .massLabel { font-size: 12px; fill: var(--faint); text-anchor: end; }
 #lifeMap.compact .node:not(.on):not(.sel):not(:hover) .sub { display: none; }
 .node[data-lane]:not([data-lane='']) { opacity: 0.62; transition: opacity 0.25s; }
 .node.on, .node.sel, .node:hover, .node:focus-visible { opacity: 1 !important; }

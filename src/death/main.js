@@ -105,9 +105,9 @@ function render() {
     $('know').innerHTML = f.facts.map((t) => `<li>${t}</li>`).join('');
     $('track').innerHTML = f.acts.map((a, i) => `<div class="seg" style="flex:${ACT_ENDS[i] - (ACT_ENDS[i - 1] || 0)} 0 0"><span>${a.name}</span></div>`).join('');
     $('examples').innerHTML = f.examples.length
-      ? `Watch it happen from the inside: ${f.examples.map((x) => `<a href="star.html?star=${x.star}&u=${x.u}">${x.name}</a>`).join(' or ')}.`
+      ? `Watch it happen from the inside: ${f.examples.map((x) => `<a href="star?star=${x.star}&u=${x.u}">${x.name}</a>`).join(' or ')}.`
       : '';
-    $('examples').insertAdjacentHTML('beforeend', ` <a id="birthLink" href="birth.html">How a star of this mass is born</a>.`);
+    $('examples').insertAdjacentHTML('beforeend', ` <a id="birthLink" href="birth">How a star of this mass is born</a>.`);
     for (const el of document.querySelectorAll('#map [data-fate]')) el.classList.toggle('on', el.dataset.fate === f.id);
     for (const el of document.querySelectorAll('#limits [data-zone]')) el.classList.toggle('on', el.dataset.zone === f.zone);
   }
@@ -130,7 +130,7 @@ function render() {
   $('vRemSize').innerHTML = width(o.widthKm);
   $('vEject').innerHTML = o.ejected < 0.005 ? 'almost nothing' : `${suns(o.ejected)} <small>${Math.round((o.ejected / mass) * 100)}% of the star</small>`;
 
-  $('birthLink').href = `birth.html?m=${sig(mass, 3).replace(/,/g, '')}`;
+  $('birthLink').href = `birth?m=${sig(mass, 3).replace(/,/g, '')}`;
   $('here').setAttribute('cy', my(mass));
   $('hereLine').setAttribute('y1', my(mass)); $('hereLine').setAttribute('y2', my(mass));
   $('limHere').setAttribute('cx', lx(o.remMass));

@@ -57,7 +57,7 @@ function layout() {
     compact: gap < 92, // too tight for every lane's second line of text
   });
   G.fan = G.proto + clamp(W * 0.09, 115, 180);
-  G.ms = G.fan + 56;
+  G.ms = G.fan + 104; // a straight run long enough for the lane's mass range to sit beside
   G.end = W - 96;
   LANES.forEach((lane, i) => {
     lane.y = TOP + i * gap;
@@ -111,7 +111,7 @@ function nodeSvg(n) {
     <circle class="hit" r="30"/>
     <circle class="halo" r="${Math.max(r, 10) + 8}"/>
     ${glyph(n)}
-    ${n.mass && n.kind !== 'brown' ? `<text class="massLabel" x="${-above}" y="4">${n.mass}</text>` : ''}
+    ${n.mass && n.kind !== 'brown' ? `<text class="massLabel" x="${-above}" y="${n.y > G.mid ? 17 : -9}">${n.mass}</text>` : ''}
     <text class="name" y="${below}">${n.name}</text>
     <text class="sub" y="${below + 17}">${n.sub}</text>
   </a>`;
@@ -168,7 +168,7 @@ function renderMass() {
   $('mass').value = sliderOf(mass) * 1000;
   $('massOut').textContent = suns(mass);
   const m = sig(mass, 3).replace(/,/g, '');
-  $('sum').innerHTML = `Fuses hydrogen for about <b>${years(o.life)}</b>, then leaves a <b>${f.remnant.toLowerCase()}</b> of ${f.id === 'bh' ? 'about ' : ''}<b>${suns(o.remMass)}</b>. See <a href="birth.html?m=${m}">its birth</a> or <a href="death.html?m=${m}">its ending</a>.`;
+  $('sum').innerHTML = `Fuses hydrogen for about <b>${years(o.life)}</b>, then leaves a <b>${f.remnant.toLowerCase()}</b> of ${f.id === 'bh' ? 'about ' : ''}<b>${suns(o.remMass)}</b>. See <a href="birth?m=${m}">its birth</a> or <a href="death?m=${m}">its ending</a>.`;
   for (const el of map.querySelectorAll('[data-lane]')) el.classList.toggle('on', el.dataset.lane === f.id);
   map.style.setProperty('--lane', LANES.find((l) => l.fate === f.id).color);
 }

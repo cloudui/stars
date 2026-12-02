@@ -56,6 +56,7 @@ Add a new star only if it shows something the existing ones do not.
 
 ## Tech
 
+- Links between pages leave off `.html` (`birth`, `star?star=crab`): GitHub Pages and the Vite dev server both serve `birth.html` at `/birth`. The files keep their `.html` names, and old `.html` links still work. A trailing slash (`/birth/`) does not work.
 - Vite 5, vanilla JS (ES modules), three.js, no framework. Node 18 or newer (`.nvmrc`); the machine's default `node` may be older, so check `node -v` if the build fails with a syntax error.
 - `npm run dev` to work, `npm run build` to check. Pages are listed in `vite.config.js`; add new ones there.
 - The link-preview image `public/og-image.jpg` is drawn by `scripts/og.html`; the command to re-render it is in a comment at the top of that file.

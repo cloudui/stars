@@ -125,7 +125,7 @@ function render() {
   $('vShare').textContent = k.share;
   $('examples').innerHTML = failed
     ? 'It never joins the main sequence, so it has no ending to speak of: it only cools.'
-    : `<a href="death.html?m=${sig(mass, 3).replace(/,/g, '')}">How a star of this mass ends</a>.`;
+    : `<a href="death?m=${sig(mass, 3).replace(/,/g, '')}">How a star of this mass ends</a>.`;
 
   $('here').setAttribute('cy', my(mass));
   $('hereLine').setAttribute('y1', my(mass)); $('hereLine').setAttribute('y2', my(mass));

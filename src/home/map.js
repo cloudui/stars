@@ -8,15 +8,15 @@
 // al. 2020), Crab 6,500 ly, Eta Carinae 7,500 ly, Orion Nebula 1,340 ly.
 // Cygnus X-1: 21 Suns (Miller-Jones et al. 2021).
 
-const star = (id, label, u) => ({ href: `star.html?star=${id}${u == null ? '' : `&u=${u}`}`, label });
-const birth = (m, label = 'How it is born') => ({ href: `birth.html?m=${m}`, label });
-const death = (m, label = 'How it ends') => ({ href: `death.html?m=${m}`, label });
+const star = (id, label, u) => ({ href: `star?star=${id}${u == null ? '' : `&u=${u}`}`, label });
+const birth = (m, label = 'How it is born') => ({ href: `birth?m=${m}`, label });
+const death = (m, label = 'How it ends') => ({ href: `death?m=${m}`, label });
 
 export const START = [
   {
     id: 'cloud', kind: 'cloud', name: 'Cold cloud', sub: 'where every star begins',
     text: 'A giant molecular cloud: hydrogen and a little dust at 10 to 20 degrees above absolute zero, tens of light-years across and holding up to a million Suns of gas. Gravity breaks it into clumps, and each clump becomes a star. The nearest large one is the Orion Nebula, about 1,340 light-years away.',
-    links: [{ href: 'birth.html', label: 'Watch stars being born' }],
+    links: [{ href: 'birth', label: 'Watch stars being born' }],
   },
   {
     id: 'proto', kind: 'proto', name: 'Protostar', sub: 'shining before fusion starts',

@@ -15,7 +15,7 @@ const $ = (id) => document.getElementById(id);
 const rays = (r0, r1, n = 8) => Array.from({ length: n }, (_, i) => `<path d="M0,${-r0}V${-r1}" transform="rotate(${(i * 360) / n})"/>`).join('');
 const CARDS = [
   {
-    href: 'life.html', title: 'The life of a star', tag: 'Start here',
+    href: 'life', title: 'The life of a star', tag: 'Start here',
     text: 'One map of every path a star can take, from cold cloud to white dwarf, neutron star or black hole. Pick a mass and follow it.',
     art: `<g fill="none" stroke="rgba(190,205,240,.35)" stroke-width="1.5">
         <path d="M14,48H50C74,48 70,14 96,14H206"/><path d="M50,48H206"/><path d="M50,48C74,48 70,82 96,82H206"/></g>
@@ -26,7 +26,7 @@ const CARDS = [
       <circle cx="104" cy="82" r="3.5" fill="#ff7a4a"/><circle cx="206" cy="82" r="2.5" fill="#ffe2c4"/>`,
   },
   {
-    href: 'star.html', title: 'Inside a star', tag: 'Eight real stars in 3D',
+    href: 'star', title: 'Inside a star', tag: 'Eight real stars in 3D',
     text: 'Rotate a star, cut it open layer by layer, and run its whole life from birth to remnant. Switch to true size to see how big it really is.',
     art: `<circle cx="110" cy="48" r="40" fill="#ffb060"/>
       <path d="M110,48L150,48A40,40 0 0 0 110,8Z" fill="#b8431c"/>
@@ -35,7 +35,7 @@ const CARDS = [
       <path d="M110,48L119,48A9,9 0 0 0 110,39Z" fill="#fff6dc"/>`,
   },
   {
-    href: 'birth.html', title: 'How stars are born', tag: 'Five acts',
+    href: 'birth', title: 'How stars are born', tag: 'Five acts',
     text: 'A cold cloud collapses, breaks into clumps and lights up. The mass of a clump decides what it becomes, from brown dwarf to blue giant.',
     art: `<g class="blur" fill="rgba(150,172,230,.3)"><ellipse cx="96" cy="50" rx="56" ry="30"/><ellipse cx="132" cy="40" rx="44" ry="26"/></g>
       <ellipse cx="110" cy="48" rx="34" ry="7" fill="rgba(255,170,110,.2)" stroke="rgba(255,180,120,.8)"/>
@@ -43,7 +43,7 @@ const CARDS = [
       <circle cx="110" cy="48" r="10" fill="#ff9a5c"/>`,
   },
   {
-    href: 'death.html', title: 'How stars die', tag: 'Five endings',
+    href: 'death', title: 'How stars die', tag: 'Five endings',
     text: 'Fade out, shed a nebula, or explode. See which ending a star gets, what it leaves behind, and the mass limits that decide it.',
     art: `<g transform="translate(110,48)" stroke="#ffc65c" stroke-width="1.6" stroke-linecap="round">${rays(26, 40, 12)}
         <circle r="20" fill="rgba(255,198,92,.12)"/><circle r="5" fill="#dbe8ff" stroke="none"/></g>`,
@@ -61,7 +61,7 @@ $('cards').innerHTML = CARDS.map((c, i) => `
 // ---------- the named stars ----------
 
 $('starRow').innerHTML = GROUPS.flatMap((g) => STARS.filter((st) => st.group === g)).map((st) => `
-  <a href="star.html?star=${st.id}">
+  <a href="star?star=${st.id}">
     <i style="background:${blackbodyCss(st.today.Teff)};color:${blackbodyCss(st.today.Teff)}"></i>
     <span><b>${st.name}</b><small>${st.kind}</small></span>
   </a>`).join('');
