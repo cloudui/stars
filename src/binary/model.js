@@ -2,7 +2,9 @@
 // and what kind of pair that makes.
 //
 // What is exact here: Kepler's third law, the balance point (center of mass),
-// the orbital speeds, and the Roche geometry for a circular orbit. Roche lobe
+// the orbital speeds, the Roche geometry for a circular orbit, and the path of
+// the gas stream (a particle released at the crossing point and followed
+// under both stars' gravity; real streams also feel gas pressure). Roche lobe
 // widths use Eggleton's (1983) formula; the lobe outlines and the inner
 // crossing point (L1) are solved from the potential in the rotating frame.
 //
@@ -121,6 +123,51 @@ function roche(m1, m2) {
     shapeKey = key;
   }
   return shape;
+}
+
+// --- the stream ---
+
+const streams = new Map();
+/**
+ * The path gas takes after it spills through the crossing point: a particle let go there with a
+ * small push, followed under the gravity of both stars in the frame that turns with the pair
+ * (the restricted three-body problem). `from` is the donor, 1 or 2; the path stops when it comes
+ * within `stop` of the receiving star (its surface, or the rim of its disk). Returns points with
+ * the separation as 1 and star 1 at the origin.
+ */
+export function streamPath(m1, m2, from, stop) {
+  const key = `${m1}|${m2}|${from}|${stop.toFixed(4)}`;
+  if (streams.has(key)) return streams.get(key);
+  const mu1 = m1 / (m1 + m2), mu2 = 1 - mu1, xL = innerPoint(mu1, mu2), dir = from === 1 ? 1 : -1, tx = from === 1 ? 1 : 0;
+  const acc = (x, y, vx, vy) => {
+    const r1 = Math.hypot(x, y) ** 3, r2 = Math.hypot(x - 1, y) ** 3;
+    return [
+      2 * vy - (mu1 * x) / r1 - (mu2 * (x - 1)) / r2 + (x - mu2),
+      -2 * vx - (mu1 * y) / r1 - (mu2 * y) / r2 + y,
+    ];
+  };
+  let x = xL + dir * 0.004, y = 0, vx = dir * 0.03, vy = 0;
+  const pts = [[xL - dir * 0.05, 0], [x, y]];
+  const h = 0.002;
+  for (let i = 0; i < 6000; i++) {
+    // One step of fourth-order Runge–Kutta.
+    const k1 = acc(x, y, vx, vy);
+    const k2 = acc(x + vx * h / 2, y + vy * h / 2, vx + k1[0] * h / 2, vy + k1[1] * h / 2);
+    const k3 = acc(x + (vx + k1[0] * h / 2) * h / 2, y + (vy + k1[1] * h / 2) * h / 2, vx + k2[0] * h / 2, vy + k2[1] * h / 2);
+    const k4 = acc(x + (vx + k2[0] * h / 2) * h, y + (vy + k2[1] * h / 2) * h, vx + k3[0] * h, vy + k3[1] * h);
+    x += h * (vx + (h / 6) * (k1[0] + k2[0] + k3[0]));
+    y += h * (vy + (h / 6) * (k1[1] + k2[1] + k3[1]));
+    vx += (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+    vy += (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    if (i % 4 === 0) pts.push([x, y]);
+    const d = Math.hypot(x - tx, y);
+    // Stop at the surface or rim, or once it has swung round to the far side without reaching it.
+    if (d <= stop || pts.length > 500) break;
+  }
+  pts.push([x, y]);
+  if (streams.size > 40) streams.clear();
+  streams.set(key, pts);
+  return pts;
 }
 
 export const PAIRS = [

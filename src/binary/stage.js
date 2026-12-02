@@ -4,7 +4,7 @@
 // screen, so it is the stars that change size as you move them apart.
 
 import { clamp, lerp, BONE, FAINT, GOLD, font, drawStar, drawHole, starRgb, rgba, label } from '../compare/common.js';
-import { compact } from './model.js';
+import { compact, streamPath } from './model.js';
 
 const TAU = Math.PI * 2;
 const MIN_PX = 2.6; // nothing is drawn smaller than this, so it can still be seen
@@ -39,14 +39,14 @@ function disk(g, x, y, rIn, rOut, time, dir, hot, alpha = 1) {
   const gr = g.createRadialGradient(x, y, rIn, x, y, rOut);
   gr.addColorStop(0, rgba(inner, 0.5 * alpha)); gr.addColorStop(0.5, rgba(outer.map((v, i) => lerp(inner[i], v, 0.6)), 0.3 * alpha)); gr.addColorStop(1, rgba(outer, 0));
   g.fillStyle = gr; g.beginPath(); g.arc(x, y, rOut, 0, TAU); g.arc(x, y, rIn, 0, TAU, true); g.fill();
-  const n = Math.round(clamp(rOut / 3, 6, 22));
+  const n = Math.round(clamp(rOut / 6, 4, 9));
   g.lineCap = 'round';
   for (let i = 0; i < n; i++) {
     const f = i / (n - 1), r = lerp(rIn * 1.15, rOut * 0.92, f);
     const a = dir * time * lerp(2.6, 0.7, f) + i * 2.4;
-    g.strokeStyle = rgba(inner.map((v, k) => lerp(v, outer[k], f)), 0.34 * alpha);
+    g.strokeStyle = rgba(inner.map((v, k) => lerp(v, outer[k], f)), 0.16 * alpha);
     g.lineWidth = Math.max(0.8, (rOut - rIn) / n * 0.5);
-    g.beginPath(); g.arc(x, y, r, a, a + dir * 3.6, dir < 0); g.stroke();
+    g.beginPath(); g.arc(x, y, r, a, a + dir * 1.8, dir < 0); g.stroke();
   }
 }
 
@@ -106,30 +106,42 @@ export function drawPair(g, R, s, o, phase, time, names) {
     g.setLineDash([]);
   }
 
-  // Gas passing from one to the other. `from` is the donor.
+  // Gas passing from one to the other. `from` is the donor. The flow is steady: seen in the frame that
+  // turns with the pair, the stream keeps one fixed shape, and the whole pattern goes round with the orbit.
+  const spots = [];
   const flow = (from) => {
-    const to = from === 1 ? 2 : 1, sign = from === 1 ? 1 : -1; // sign: which way the stream first heads along the line between them
+    const to = from === 1 ? 2 : 1;
     const tx = to === 2 ? S : 0, rTo = to === 2 ? r2 : r1, kTo = to === 2 ? s.k2 : s.k1;
     const lobeTo = (to === 2 ? o.lobe2 : o.lobe1) * px;
     const q = (from === 1 ? s.m1 : s.m2) / (from === 1 ? s.m2 : s.m1);
     // Where the stream would settle into a circle around the receiving star (Frank, King & Raine).
+    // A star wider than that is hit directly; a smaller one gathers a disk.
     const circ = (1 + q) * (0.5 - 0.227 * Math.log10(q)) ** 4 * S;
-    const hasDisk = rTo < circ;
+    const hasDisk = rTo < circ * 0.75;
     const rDisk = hasDisk ? Math.max(Math.min(lobeTo * 0.62, circ * 2.2), rTo * 1.6, 7) : rTo;
-    // The stream leaves the crossing point and is turned aside by the spin of the pair.
-    const ex = tx - sign * rDisk * 0.55, ey = -sign * rDisk * 0.84;
-    const stream = new Path2D();
-    stream.moveTo(xL, 0);
-    stream.quadraticCurveTo(lerp(xL, tx, 0.55), -sign * rDisk * 0.15, ex, ey);
-    g.lineCap = 'round';
-    g.strokeStyle = 'rgba(255,170,110,.3)'; g.lineWidth = clamp(S * 0.035, 3, 9); g.stroke(stream);
-    g.strokeStyle = 'rgba(255,225,190,.85)'; g.lineWidth = clamp(S * 0.012, 1.2, 3.5);
-    g.setLineDash([6, 7]); g.lineDashOffset = -time * 34; g.stroke(stream); g.setLineDash([]);
+    const path = streamPath(s.m1, s.m2, from, (rDisk * 0.97) / S).map(([x, y]) => [x * S, y * S]);
     if (hasDisk) disk(g, tx, 0, rTo, rDisk, time, 1, compact(kTo) && kTo !== 'wd');
-    // The hot spot where the stream lands.
-    const gr = g.createRadialGradient(ex, ey, 0, ex, ey, clamp(S * 0.05, 5, 14));
-    gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,200,150,0)');
-    g.fillStyle = gr; g.beginPath(); g.arc(ex, ey, clamp(S * 0.05, 5, 14), 0, TAU); g.fill();
+    // A ribbon that starts inside the donor (which is drawn over it), narrows as the gas speeds up, and fades as it lands.
+    const from0 = starRgb(from === 1 ? o.T1 : o.T2), hot = [255, 232, 204];
+    const w0 = clamp(S * 0.02, 2.2, 7), n = path.length - 1;
+    const side = (k) => {
+      const a = path[Math.max(k - 1, 0)], b = path[Math.min(k + 1, n)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const w = w0 * (1 - 0.6 * (k / n));
+      return [(-(b[1] - a[1]) / d) * w, ((b[0] - a[0]) / d) * w];
+    };
+    for (let k = 0; k < n; k++) {
+      const f = k / n, [ax, ay] = path[k], [bx, by] = path[k + 1], [nx, ny] = side(k), [mx, my] = side(k + 1);
+      g.fillStyle = rgba(from0.map((v, i) => lerp(v, hot[i], Math.min(1, f * 1.4))), 0.9 * Math.min(1, (1 - f) * 5));
+      g.beginPath(); g.moveTo(ax + nx, ay + ny); g.lineTo(bx + mx, by + my); g.lineTo(bx - mx, by - my); g.lineTo(ax - nx, ay - ny); g.fill();
+    }
+    // Soft knots carried along it, quicker as they fall.
+    for (let k = 0; k < 6; k++) {
+      const f = ((time * 0.3 + k / 6) % 1) ** 0.75, [x, y] = path[Math.min(n, Math.round(f * n))], r = w0 * (2.2 - f);
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, `rgba(255,244,228,${0.45 * Math.sin(Math.PI * f)})`); gr.addColorStop(1, 'rgba(255,220,180,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    spots.push(path[n]);
   };
   if (o.cls !== 'envelope' && o.cls !== 'contact') {
     if (o.over1) flow(1);
@@ -158,6 +170,12 @@ export function drawPair(g, R, s, o, phase, time, names) {
   body(1, s.k1, r1, o.T1, o.over1, o.sh.out1, 1);
   g.save(); g.translate(S, 0); body(2, s.k2, r2, o.T2, o.over2, o.sh.out2, -1); g.restore();
 
+  // The hot spot where each stream lands.
+  for (const [x, y] of spots) {
+    const r = clamp(S * 0.045, 5, 13), gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,255,255,.8)'); gr.addColorStop(0.4, 'rgba(255,225,190,.3)'); gr.addColorStop(1, 'rgba(255,200,150,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
   // The crossing point between the lobes.
   if (o.cls !== 'envelope') {
     g.fillStyle = GOLD; g.beginPath(); g.arc(xL, 0, 2.2, 0, TAU); g.fill();
