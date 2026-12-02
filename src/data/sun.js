@@ -1,7 +1,11 @@
 // Approximate life story of the Sun, from the zero-age main sequence to a
 // cooling white dwarf. Global numbers (age, luminosity, radius, surface
 // temperature, mass) follow Schröder & Smith (2008), "Distant future of the
-// Sun and Earth revisited". Interior boundaries and temperatures are rounded
+// Sun and Earth revisited", Table 1. Checked on 2026-12-02: the ZAMS, end of
+// main sequence, tip of the red giant branch, start of helium burning and
+// tip of the AGB match the table (it gives the present age as 4.58, against
+// 4.57 here from meteorites). The base of the red giant branch (11.58) is not
+// in the table and is rounded. Interior boundaries and temperatures are rounded
 // textbook values, meant to teach the structure rather than to be a stellar
 // model. Everything between keyframes is interpolated.
 

@@ -1,6 +1,11 @@
 // Proxima Centauri: a red dwarf of 0.12 solar masses, convective all the way
 // through. Present-day values follow Boyajian et al. (2012) and Kervella et
-// al. (2017). The far future is rounded from Laughlin, Bodenheimer & Adams
+// al. (2017). Kervella, Thévenin & Lovis (2017, Table 1) give 0.1221 ± 0.0022
+// Suns and a radius of 0.1542 ± 0.0045 (from the Mann et al. 2015 relation;
+// interferometry gave 0.141 ± 0.007), so the 0.15 used here is within the
+// error. Boyajian et al. include Proxima (GJ 551) in their temperature fit,
+// but its own value was not read in the check of 2026-12-02; 2,990 K is
+// within about 100 K of published values. The far future is rounded from Laughlin, Bodenheimer & Adams
 // (1997), "The end of the main sequence".
 
 import { makeStar } from './model.js';

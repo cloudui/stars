@@ -100,6 +100,25 @@ Add a new star only if it shows something the existing ones do not.
 - In shaders, clamp anything passed to `pow`. A single NaN pixel turns the whole frame black once bloom spreads it.
 - `window.__stars` exposes `setU`, `setStar`, `select`, `setTrueSize`, `state`, `body` and `camera` for poking at the scene from the console.
 
+## Fact-check log
+
+- **2026-12-02, pairs and Type Ia pages** (`src/binary/`, `src/typeia/`): checked by web search; T Coronae Borealis's giant and W Ursae Majoris's masses among the fixes (see git history).
+- **2026-12-02, the older pages** (the eight stars, `src/death/fates.js`, `src/birth/`, `src/home/map.js`, `src/compare/`, page text). Corrected (old → new, source):
+  - Sirius A surface 9,940 K → 9,845 K and luminosity 25.4 → 24.7 (Davis et al. 2011; Bond et al. 2017).
+  - Sirius B radius 0.0084 → 0.0081 Suns, surface 25,000 → 25,400 K, luminosity 0.0248 → 0.0245, became a white dwarf 124 → 126 million years ago (Bond et al. 2017: 0.008098, 25,369 K, cooling age ~126 Myr).
+  - Delta Cephei mean radius 44.5 → 43 Suns, luminosity 2,160 → 2,020 (Mérand et al. 2015, Table 3).
+  - Crab Pulsar slowing 38 → about 36 billionths of a second a day (Lyne et al. 2015, Table 2: ν = 29.947 Hz, ν̇ = −3.775e-10 Hz/s); magnetic field "a trillion" → "ten trillion" times Earth's (3.8e12 G from the spin-down formula against ~0.5 G).
+  - Betelgeuse as a supernova: "for weeks would outshine the full Moon" → "for months about as bright as a half Moon" (peak magnitude about −10 to −11 at 168 pc; full Moon is −12.7).
+  - Eta Carinae V 4.3 → 4.0 (4.2 in 2018, about 3.9 now).
+  - Orion Nebula 1,340 → 1,300 light-years (Kounkel et al. 2017, 388 pc; Gaia ~400 pc); Eagle Nebula 6,500 → 5,700 light-years (Kuhn et al., Gaia DR2, 1,740 pc).
+  - Birth page shares: A and B stars "1 in 50" → "fewer than 1 in 100"; massive stars "fewer than 1 in 300" → "fewer than 1 in 1,000" (LeDrew 2001: A 0.61%, B 0.12%).
+  - Compare page: Betelgeuse's outer layers "thinner than the best vacuum made on Earth" (false) → "on average about 20,000 times thinner than air" (computed from 17.5 Suns in 764 Suns' width).
+  - Death page: a red supergiant is "hundreds of millions" → "tens of millions" of times wider than a neutron star (computed).
+  - NGC 6946-BH1: "the best candidate" → "one of the best candidates", noting JWST (Beasor et al. 2024) suggests a merger.
+  - Comment fixes: Sun (Schröder & Smith Table 1 matched), Proxima (Kervella 2017 radius 0.154 ± 0.0045), Betelgeuse (Joyce 2020 ranges), Crab (Weisskopf 2011 is the "phase-resolved spectroscopy II" paper; its limit is roughly 2 to 3 MK).
+  - Could not verify: when Sirius B starts to crystallize (14,000 K, ~0.9 Gyr; ESA says massive white dwarfs reach it in about a billion years, consistent); Delta Cephei's 5,500–6,800 K range; Proxima's own Teff in Boyajian 2012 (2,990 K is within ~100 K of published values); Proxima's 4-trillion-year life (Adams et al. 2004 give ~1 trillion for 0.25 Suns and several trillion for 0.1, so plausible); Hillier et al. 2001's figures for Eta Carinae (paper not retrieved; the 60 and 800 Suns radii match secondary sources); the Sun's base-of-RGB age; Betelgeuse's "about 100,000 years" to collapse. Evolution keyframes were checked only for ordering and plausibility.
+  - Confirmed (unchanged): Sun's present values and its Schröder & Smith path; Proxima mass, distance and magnitude; Sirius masses, distance (parallax 378.9 mas, 8.6 ly), age, period, Sirius B's V 8.44 and progenitor ~5 Suns; Delta Cephei period, distance (273 pc), magnitude range; Betelgeuse mass, radius, distance, temperature, age; Eta Carinae distance and Great Eruption mass (>10 Suns); Crab period, spin-down power, 1054 date, distance within its error; Kalirai 2008 white dwarf relation; Sgr A* and M87* masses and distances; planet and Moon sizes; the death and birth fact lists otherwise.
+
 ## Working here
 
 - Check changes in the browser, not only with a build. Look at several stars across the three groups, several points on each timeline, and a phone-sized window.

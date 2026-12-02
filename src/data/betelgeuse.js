@@ -1,5 +1,8 @@
 // Betelgeuse: a red supergiant of roughly 18 solar masses that will end as a
-// supernova. Present-day values follow Joyce et al. (2020). Its past and
+// supernova. Present-day values follow Joyce et al. (2020): present mass 16.5
+// to 19 Suns, initial mass 18 to 21, radius 764 Suns (+116/-62), distance 168
+// pc (+27/-15), surface 3,600 K, early core helium burning. Checked against the
+// paper on 2026-12-02. Its past and
 // future are rounded from 18–20 solar-mass models (Woosley, Heger & Weaver
 // 2002). Its true age and time to collapse are uncertain; "about 100,000
 // years" is a representative figure.
@@ -121,7 +124,7 @@ export default makeStar({
     },
     remnant: {
       name: 'Supernova', set: 'ns',
-      blurb: 'The iron core collapses into a neutron star in under a second, and the rebound blows the rest of the star apart. For weeks it would outshine the full Moon in our sky.',
+      blurb: 'The iron core collapses into a neutron star in under a second, and the rebound blows the rest of the star apart. For months it would shine about as brightly as a half Moon, easily seen in daylight.',
     },
     ns: {
       name: 'Neutron star', set: 'ns',

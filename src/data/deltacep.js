@@ -1,7 +1,9 @@
 // Delta Cephei: the star that Cepheid variables are named after. Present-day
-// values follow Mérand et al. (2015) and Anderson et al. (2015): radius 44.5
-// Suns, mean temperature about 5,900 K (5,500 to 6,800 over a pulse), period
-// 5.366 days, mass about 4.5 to 5 Suns. Its past and future are rounded from
+// values follow Mérand et al. (2015) and Anderson et al. (2015): mean radius
+// 43.0 Suns (Mérand et al., Table 3; it was 44.5 here until the check of
+// 2026-12-02), mean temperature about 5,900 K (5,500 to 6,800 over a pulse, a
+// commonly quoted range not checked against a paper), period 5.3663 days, mass
+// about 4.5 to 5.25 Suns (Anderson et al. give 5.0 to 5.25 from Geneva models). Its past and future are rounded from
 // 5 solar-mass evolution tracks with a blue loop.
 
 import { makeStar, photo, rad, conv, reword, DREDGED, PRIMORDIAL } from './model.js';
@@ -22,8 +24,8 @@ const K = [
     layers: { a: [0.1, 0.08, 95e6], b: [0.14, 0.1, 30e6, 1], rad: [0.22, 2, 2e6], conv: [0.985, 99.9, 6000], photo: [1, 100, 4000] } },
   { u: 0.47, age: 0.0938, phase: 'cep', L: 2100, R: 55, Teff: 5300, M: 4.7, Tc: 125e6,
     layers: { a: [0.1, 0.08, 105e6, 1], b: [0.15, 0.1, 45e6], c: [0.18, 0.12, 22e6, 0.6], rad: [0.86, 47, 60000], conv: [0.965, 53, 12000], photo: [1, 55, 5300] } },
-  { u: 0.5, age: NOW, phase: 'cep', L: 2160, R: 44.5, Teff: 5900, M: 4.6, Tc: 130e6,
-    layers: { a: [0.1, 0.08, 110e6, 1], b: [0.15, 0.1, 45e6], c: [0.18, 0.12, 22e6, 0.6], rad: [0.88, 39, 60000], conv: [0.965, 43, 12000], photo: [1, 44.5, 5900] } },
+  { u: 0.5, age: NOW, phase: 'cep', L: 2020, R: 43, Teff: 5900, M: 4.6, Tc: 130e6,
+    layers: { a: [0.1, 0.08, 110e6, 1], b: [0.15, 0.1, 45e6], c: [0.18, 0.12, 22e6, 0.6], rad: [0.88, 37.7, 60000], conv: [0.965, 41.5, 12000], photo: [1, 43, 5900] } },
   { u: 0.58, age: 0.098, phase: 'hb', L: 1780, R: 25, Teff: 7500, M: 4.6, Tc: 140e6,
     layers: { a: [0.1, 0.08, 120e6, 1], b: [0.15, 0.1, 45e6], c: [0.18, 0.12, 22e6, 0.6], rad: [0.985, 24.9, 12000], photo: [1, 25, 7500] } },
   { u: 0.66, age: 0.104, phase: 'agb', L: 4230, R: 150, Teff: 3800, M: 4.4, Tc: 200e6,
@@ -48,7 +50,8 @@ export default makeStar({
   kind: 'Cepheid variable',
   born: 'about 5 Suns', // mass at birth
   tagline: 'A yellow supergiant 890 light-years away in Cepheus that visibly brightens and fades every 5.4 days.',
-  // Distance from Benedict et al. (2002), 273 pc. V swings between 3.48 and 4.37; this is the middle.
+  // Distance from the HST parallax of Benedict et al. (2002), 3.66 mas or 273 pc
+  // (Anderson et al. 2015 re-reduce Hipparcos to 4.09 mas, about 244 pc). V swings between 3.48 and 4.37; this is the middle.
   distLy: 887, vmag: 3.95,
   origin: 'Born about 95 million years ago as a blue star of nearly 5 Suns. It spent 90 million years on the main sequence, swelled into a red giant, ignited helium, and is now looping back across the HR diagram through the narrow band where stars pulse.',
   keyframes: K,

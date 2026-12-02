@@ -1,7 +1,11 @@
 // Sirius A: a 2 solar-mass star. On the main sequence its structure is the
 // reverse of the Sun's: a convective core and a radiative envelope.
-// Present-day values follow Bond et al. (2017) and Davis et al. (2011). The
-// past and future are rounded from 2 solar-mass evolution tracks.
+// Present-day values follow Bond et al. (2017, ApJ 840, 70): mass 2.063 Suns,
+// radius 1.714, luminosity 24.7, surface 9,845 K (the last three from the
+// interferometry of Davis et al. 2011, which gives radius 1.713 and 9,845 K),
+// and an age of about 237 to 247 million years. Checked against the papers on
+// 2026-12-02. The past and future are rounded from 2 solar-mass evolution
+// tracks.
 
 import { makeStar, photo, conv, rad, DREDGED, HE_CORE } from './model.js';
 import { LAYER_SETS as SUN } from './sun.js';
@@ -12,8 +16,8 @@ const RGB_START = 1.09;
 const K = [
   { u: 0, age: 0, phase: 'ms', L: 17.6, R: 1.55, Teff: 9500, M: 2.06, Tc: 20e6, Xc: 0.7,
     layers: { b: [0.2, 0.2, 15e6, 1], rad: [0.985, 1.548, 12000], photo: [1, 1.55, 9500] } },
-  { u: 0.15, age: 0.242, phase: 'ms', L: 25.4, R: 1.711, Teff: 9940, M: 2.06, Tc: 21e6, Xc: 0.56,
-    layers: { b: [0.19, 0.21, 16e6, 1], rad: [0.985, 1.709, 12500], photo: [1, 1.711, 9940] } },
+  { u: 0.15, age: 0.242, phase: 'ms', L: 24.7, R: 1.711, Teff: 9845, M: 2.06, Tc: 21e6, Xc: 0.56,
+    layers: { b: [0.19, 0.21, 16e6, 1], rad: [0.985, 1.709, 12500], photo: [1, 1.711, 9845] } },
   { u: 0.5, age: MS_END, phase: 'sg', L: 31, R: 3.2, Teff: 7600, M: 2.06, Tc: 27e6, Xc: 0,
     layers: { a: [0.1, 0.1, 26e6], b: [0.17, 0.2, 14e6, 1], rad: [0.985, 3.19, 9000], photo: [1, 3.2, 7600] } },
   { u: 0.6, age: RGB_START, phase: 'rgb', L: 20, R: 6, Teff: 5000, M: 2.05, Tc: 35e6,
@@ -109,7 +113,8 @@ export default makeStar({
   short: 'Sirius',
   spectral: 'A1V',
   tagline: 'The brightest star in the night sky, 8.6 light-years away in Canis Major.',
-  // Distance from the parallax in Bond et al. (2017); V magnitude from SIMBAD.
+  // Distance from the parallax adopted by Bond et al. (2017), 378.9 mas (8.61 ly);
+  // V magnitude from SIMBAD (Bond et al. give -1.47).
   distLy: 8.6, vmag: -1.46,
   keyframes: K,
   phases: PHASES,

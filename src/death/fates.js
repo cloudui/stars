@@ -129,7 +129,7 @@ export const FATES = [
       'Above about 40 Suns a star is too luminous ever to become a red supergiant: the <b>Humphreys–Davidson limit</b>. No red supergiant brighter than that has been found.',
       'Eta Carinae’s <b>Great Eruption</b> in the 1840s threw off more than ten Suns of gas and briefly made it the second-brightest star in the sky.',
       'Stars that have lost their hydrogen explode as <b>Type Ib or Ic</b> supernovae instead of Type II.',
-      'In 2009 a red supergiant in the galaxy NGC 6946 faded from view with no supernova. It is the best candidate for a star seen collapsing directly.',
+      'In 2009 a red supergiant in the galaxy NGC 6946 faded from view with no supernova. It is one of the best candidates for a star collapsing directly, though infrared images from JWST in 2023 suggest it may instead have been two stars merging.',
       'The first gravitational waves detected, in 2015, came from two black holes of about 36 and 29 Suns merging.',
     ],
     examples: [{ name: 'Eta Carinae', star: 'eta', u: 0.5 }],

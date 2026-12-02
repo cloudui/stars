@@ -5,7 +5,7 @@
 //
 // Figures are the same rounded values used on the star, birth and death pages.
 // Distances: Proxima 4.24 ly, Sirius 8.6 ly, Betelgeuse about 550 ly (Joyce et
-// al. 2020), Crab 6,500 ly, Eta Carinae 7,500 ly, Orion Nebula 1,340 ly.
+// al. 2020), Crab 6,500 ly, Eta Carinae 7,500 ly, Orion Nebula 1,300 ly.
 // Cygnus X-1: 21 Suns (Miller-Jones et al. 2021).
 
 const star = (id, label, u) => ({ href: `star?star=${id}${u == null ? '' : `&u=${u}`}`, label });
@@ -15,7 +15,7 @@ const death = (m, label = 'How it ends') => ({ href: `death?m=${m}`, label });
 export const START = [
   {
     id: 'cloud', kind: 'cloud', name: 'Cold cloud', sub: 'where every star begins',
-    text: 'A giant molecular cloud: hydrogen and a little dust at 10 to 20 degrees above absolute zero, tens of light-years across and holding up to a million Suns of gas. Gravity breaks it into clumps, and each clump becomes a star. The nearest large one is the Orion Nebula, about 1,340 light-years away.',
+    text: 'A giant molecular cloud: hydrogen and a little dust at 10 to 20 degrees above absolute zero, tens of light-years across and holding up to a million Suns of gas. Gravity breaks it into clumps, and each clump becomes a star. The nearest large one is the Orion Nebula, about 1,300 light-years away.',
     links: [{ href: 'birth', label: 'Watch stars being born' }],
   },
   {

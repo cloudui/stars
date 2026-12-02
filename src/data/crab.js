@@ -1,7 +1,12 @@
 // The Crab Pulsar (PSR B0531+21): the neutron star left by the supernova of
 // 1054. Spin period 33 ms; spin-down power about 4.6e38 erg/s (Lyne et al.
-// 2015). Its surface temperature is only an upper limit, under about 2
-// million K (Weisskopf et al. 2011). The star that exploded is thought to
+// 2015; their Table 2 gives a frequency derivative of -3.775e-10 Hz/s, so the
+// period lengthens by about 36 ns a day, not the 38 often quoted). Surface
+// magnetic field about 3.8e12 gauss from the usual spin-down formula, against
+// roughly 0.5 gauss at Earth's surface. Its surface temperature is only an
+// upper limit, of roughly 2 to 3 million K depending on the atmosphere assumed
+// (Weisskopf et al. 2011, "Chandra phase-resolved X-ray spectroscopy of the
+// Crab pulsar II"). The star that exploded is thought to
 // have had 8 to 11 solar masses; its life here is rounded from 10 solar-mass
 // models. The interior follows the standard textbook picture of a neutron
 // star, and the inner core is genuinely unknown.
@@ -59,7 +64,7 @@ const neutronStar = {
   d: { name: 'Outer crust', transport: 'Conduction', comp: () => [['Iron and heavier nuclei', 0.95], ['Electrons', 0.05]],
     text: 'A solid shell of iron nuclei a few hundred meters thick, ten billion times stronger than steel. When it cracks under the strain of the slowing spin, the pulsar’s rhythm jumps: a glitch.' },
   e: { name: 'Atmosphere', transport: 'Light escapes to space', comp: () => [['Hydrogen and helium', 0.9], ['Heavier elements', 0.1]],
-    text: 'A layer of hot gas a few centimeters deep, flattened by gravity 200 billion times Earth’s. The magnetic field here is about a trillion times Earth’s, and it channels particles into the two beams that sweep past us 30 times a second.' },
+    text: 'A layer of hot gas a few centimeters deep, flattened by gravity 200 billion times Earth’s. The magnetic field here is about ten trillion times Earth’s, and it channels particles into the two beams that sweep past us 30 times a second.' },
 };
 
 export default makeStar({
@@ -71,7 +76,7 @@ export default makeStar({
   kind: 'Neutron star',
   born: 'about 10 Suns', // mass at birth
   tagline: 'A neutron star spinning 30 times a second at the heart of the Crab Nebula, 6,500 light-years away in Taurus.',
-  // Distance about 2 kpc, uncertain by a quarter. V magnitude of the pulsar itself, about 16.5.
+  // Distance about 2 kpc, uncertain by a quarter (Gaia's parallax suggests nearer 1.9 kpc). V magnitude of the pulsar itself, about 16.5.
   distLy: 6500, vmag: 16.5,
   origin: 'A star of about 10 Suns lived for 22 million years, became a red supergiant and collapsed. Its light reached Earth on 4 July 1054, when Chinese astronomers recorded a “guest star” bright enough to see in daylight for 23 days. The Crab Nebula is the wreckage, still expanding at 1,500 km a second.',
   keyframes: K,
@@ -87,7 +92,7 @@ export default makeStar({
     young: { name: 'Newborn neutron star', set: 'ns',
       blurb: 'Born at tens of billions of degrees and spinning perhaps 50 times a second. It cools by pouring out neutrinos.' },
     psr: { name: 'Pulsar', set: 'ns',
-      blurb: 'It is not shining by heat. Its power comes from its spin, which is slowing by 38 billionths of a second every day. That lost energy, about 100,000 times the Sun’s output, is what keeps the whole Crab Nebula glowing.' },
+      blurb: 'It is not shining by heat. Its power comes from its spin, which is slowing by about 36 billionths of a second every day. That lost energy, about 100,000 times the Sun’s output, is what keeps the whole Crab Nebula glowing.' },
     old: { name: 'Old neutron star', set: 'ns',
       blurb: 'After a few million years the spin has slowed too far to power the beams, the nebula has long since dispersed, and the star fades from view.' },
   },

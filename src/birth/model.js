@@ -4,7 +4,10 @@
 // Temperatures and luminosities are zero-age main-sequence values. Times to
 // reach the main sequence follow standard pre-main-sequence tracks (about 40
 // million years for the Sun, about a billion for 0.1 Suns, about 100,000 for
-// the heaviest). Shares of all stars are for stars near the Sun today.
+// the heaviest). Shares of all stars are for main-sequence stars near the Sun
+// today, from LeDrew (2001): M 76%, K 12%, G 7.6%, F 3.0%, A 0.61%, B 0.12%,
+// O 0.00003%. Orion Nebula about 390 to 400 pc (Kounkel et al. 2017; Gaia);
+// Eagle Nebula 1,740 pc (Kuhn et al., from Gaia DR2).
 
 export const M_LO = 0.013; // 13 Jupiters: below this nothing fuses at all
 export const M_HI = 60;
@@ -51,7 +54,7 @@ export const KINDS = [
     id: 'mid', lo: 2, hi: 8, color: '#cfe0ff',
     title: 'A hot white star is born',
     mapName: 'Intermediate star', classes: 'A, B', becomes: 'Hot white or blue-white star',
-    share: 'about 1 in 50 stars',
+    share: 'fewer than 1 in 100 stars',
     young: 'It is now a Herbig Ae/Be star, the heavier counterpart of a T Tauri star: hot, still wrapped in its disk, and not yet fusing hydrogen.',
     facts: [
       '<b>Herbig Ae/Be stars</b> are named after George Herbig, who picked them out in 1960.',
@@ -63,7 +66,7 @@ export const KINDS = [
     id: 'big', lo: 8, hi: 60, color: '#8db4ff',
     title: 'A massive blue star is born',
     mapName: 'Massive star', classes: 'O, B', becomes: 'Massive blue star',
-    share: 'fewer than 1 in 300 stars',
+    share: 'fewer than 1 in 1,000 stars',
     young: 'A massive star forms so fast that it is already fusing hydrogen while gas is still falling onto it. It has no visible youth: by the time its cocoon clears it is on the main sequence.',
     facts: [
       'A massive star’s ultraviolet light strips the electrons from hydrogen for light-years around. The gas glows pink-red as they recombine: an <b>H II region</b>, such as the Orion Nebula.',
@@ -78,7 +81,7 @@ export const COMMON_FACTS = [
   'A cloud collapses when it has more than its <b>Jeans mass</b>, the point where its gravity beats its gas pressure. Colder and denser gas has a lower Jeans mass, which is why stars form only in the coldest clouds.',
   'Star formation is wasteful: only a few percent of a cloud ends up in stars.',
   'The Milky Way makes only one or two Suns’ worth of new stars a year.',
-  'The nearest large nursery is the <b>Orion Nebula</b>, about 1,340 light-years away. The Pillars of Creation are in the Eagle Nebula, about 6,500 light-years away.',
+  'The nearest large nursery is the <b>Orion Nebula</b>, about 1,300 light-years away. The Pillars of Creation are in the Eagle Nebula, about 5,700 light-years away.',
 ];
 
 export const ACTS = [

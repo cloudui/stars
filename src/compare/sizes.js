@@ -137,7 +137,7 @@ export default {
       know: [
         '<b>A white dwarf is the size of Earth</b> but holds about as much mass as the Sun. A teaspoon of it would weigh several tons.',
         '<b>A neutron star is the size of a city</b> and heavier than the Sun: as dense as the nucleus of an atom.',
-        '<b>Bigger is not heavier.</b> Betelgeuse is about 760 times wider than the Sun but only about 17 times its mass, so its outer layers are thinner than the best vacuum made on Earth.',
+        '<b>Bigger is not heavier.</b> Betelgeuse is about 760 times wider than the Sun but only about 17 times its mass, so on average it is about 20,000 times thinner than the air you breathe.',
         '<b>The smallest stars are barely wider than Jupiter.</b> Proxima is about 1.5 times its width, with about 130 times its mass.',
         '<b>A black hole’s width is set by its mass alone:</b> about 6 km for each solar mass. Sagittarius A* holds 4.3 million Suns in a space only 18 times the Sun’s width.',
         '<b>The Sun will outgrow Earth’s orbit.</b> Switch to “At their largest” to see every star at the widest moment of its life.',

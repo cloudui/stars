@@ -1,6 +1,10 @@
 // Sirius B: the nearest white dwarf, and the faint companion of Sirius A.
-// Present-day values follow Bond et al. (2017) and Holberg et al. (1998). It
-// began as a star of about 5 solar masses; its earlier life is rounded from
+// Present-day values follow Bond et al. (2017, ApJ 840, 70): mass 1.018 Suns,
+// surface 25,369 K, radius 0.008098 Suns, luminosity 0.0245, a cooling age of
+// about 126 million years and a progenitor of about 5.0 Suns (their Y2
+// initial-final mass relation). Checked against the paper on 2026-12-02; the
+// radius was 0.0084, an older value, until then. V magnitude 8.44 from Holberg
+// et al. (1998), as quoted by Bond et al. It began as a star of about 5 solar masses; its earlier life is rounded from
 // 5 solar-mass evolution tracks, and its future from white dwarf cooling
 // models (crystallization timing after Tremblay et al. 2019).
 
@@ -8,7 +12,7 @@ import { makeStar, photo, rad, reword, CO_CORE, PRIMORDIAL } from './model.js';
 import { SETS as SIRIUS } from './sirius.js';
 
 const NOW = 0.242; // age of the Sirius system, billion years
-const WD_AGE = 0.118; // when it became a white dwarf
+const WD_AGE = 0.116; // when it became a white dwarf: 126 million years ago
 
 const K = [
   { u: 0, age: 0, phase: 'ms', L: 510, R: 2.6, Teff: 17000, M: 5, Tc: 27e6, Xc: 0.7,
@@ -27,14 +31,14 @@ const K = [
     layers: { a: [0.09, 0.011, 220e6], b: [0.12, 0.014, 100e6, 0.8], c: [0.145, 0.016, 30e6, 0.8], rad: [0.17, 0.6, 2e6], conv: [0.985, 449.8, 4500], photo: [1, 450, 3100] } },
   { u: 0.6, age: WD_AGE + 1e-5, phase: 'wd', L: 66, R: 0.012, Teff: 150000, M: 1.03, Tc: 120e6,
     layers: { b: [0.9, 0.0119, 100e6], c: [0.96, 0.01196, 5e6], d: [1, 0.012, 150000] } },
-  { u: 0.75, age: NOW, phase: 'wd', L: 0.0248, R: 0.0084, Teff: 25000, M: 1.018, Tc: 25e6,
-    layers: { b: [0.9, 0.00837, 23e6], c: [0.96, 0.008395, 1e6], d: [1, 0.0084, 25000] } },
-  { u: 0.83, age: 0.9, phase: 'xtal', L: 0.0024, R: 0.0084, Teff: 14000, M: 1.018, Tc: 8e6,
-    layers: { a: [0.02, 0.0002, 8e6], b: [0.9, 0.00837, 7e6], c: [0.96, 0.008395, 4e5], d: [1, 0.0084, 14000] } },
-  { u: 0.92, age: 3, phase: 'xtal', L: 0.00025, R: 0.0084, Teff: 8000, M: 1.018, Tc: 3e6,
-    layers: { a: [0.7, 0.0065, 2.8e6], b: [0.9, 0.00837, 2.5e6], c: [0.96, 0.008395, 1.5e5], d: [1, 0.0084, 8000] } },
-  { u: 1, age: 10, phase: 'xtal', L: 0.000016, R: 0.0084, Teff: 4000, M: 1.018, Tc: 6e5,
-    layers: { a: [0.88, 0.0082, 5.5e5], b: [0.9, 0.00837, 5e5], c: [0.96, 0.008395, 5e4], d: [1, 0.0084, 4000] } },
+  { u: 0.75, age: NOW, phase: 'wd', L: 0.0245, R: 0.0081, Teff: 25400, M: 1.018, Tc: 25e6,
+    layers: { b: [0.9, 0.00807, 23e6], c: [0.96, 0.008095, 1e6], d: [1, 0.0081, 25400] } },
+  { u: 0.83, age: 0.9, phase: 'xtal', L: 0.00223, R: 0.0081, Teff: 14000, M: 1.018, Tc: 8e6,
+    layers: { a: [0.02, 0.0002, 8e6], b: [0.9, 0.00807, 7e6], c: [0.96, 0.008095, 4e5], d: [1, 0.0081, 14000] } },
+  { u: 0.92, age: 3, phase: 'xtal', L: 0.000232, R: 0.0081, Teff: 8000, M: 1.018, Tc: 3e6,
+    layers: { a: [0.7, 0.0063, 2.8e6], b: [0.9, 0.00807, 2.5e6], c: [0.96, 0.008095, 1.5e5], d: [1, 0.0081, 8000] } },
+  { u: 1, age: 10, phase: 'xtal', L: 0.0000149, R: 0.0081, Teff: 4000, M: 1.018, Tc: 6e5,
+    layers: { a: [0.88, 0.0079, 5.5e5], b: [0.9, 0.00807, 5e5], c: [0.96, 0.008095, 5e4], d: [1, 0.0081, 4000] } },
 ];
 
 const old = Object.fromEntries(Object.entries(SIRIUS).map(([k, set]) => [k, reword(set, 'Sirius', 'Sirius B')]));
@@ -60,7 +64,7 @@ export default makeStar({
   tagline: 'The nearest white dwarf, 8.6 light-years away, circling Sirius A every 50 years.',
   // Same distance as Sirius A; V magnitude from Holberg et al. (1998).
   distLy: 8.6, vmag: 8.44,
-  origin: 'It was once the brighter of the pair: a blue star of about 5 Suns. It ran through its life in a little over 100 million years, swelled into a giant, shed four-fifths of its mass and became a white dwarf about 124 million years ago, while Sirius A is still in its prime.',
+  origin: 'It was once the brighter of the pair: a blue star of about 5 Suns. It ran through its life in a little over 100 million years, swelled into a giant, shed four-fifths of its mass and became a white dwarf about 126 million years ago, while Sirius A is still in its prime.',
   keyframes: K,
   phases: {
     ms: { name: 'Main sequence', set: 'ms',
