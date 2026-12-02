@@ -15,7 +15,6 @@ mountWordmark(document.querySelector('.hero h1'), { still });
 
 // ---------- the ways in ----------
 
-const rays = (r0, r1, n = 8) => Array.from({ length: n }, (_, i) => `<path d="M0,${-r0}V${-r1}" transform="rotate(${(i * 360) / n})"/>`).join('');
 const CARDS = [
   {
     href: 'life', title: 'The life of a star', tag: 'Start here',
@@ -47,16 +46,46 @@ const CARDS = [
   {
     href: 'birth', title: 'How stars are born', tag: 'Five acts',
     text: 'A cold cloud collapses and lights up.',
-    art: `<g class="blur" fill="rgba(150,172,230,.3)"><ellipse cx="96" cy="50" rx="56" ry="30"/><ellipse cx="132" cy="40" rx="44" ry="26"/></g>
-      <ellipse cx="110" cy="48" rx="34" ry="7" fill="rgba(255,170,110,.2)" stroke="rgba(255,180,120,.8)"/>
-      <path d="M110,36V6M110,60V90" stroke="rgba(150,200,255,.8)" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="110" cy="48" r="10" fill="#ff9a5c"/>`,
+    // A protostar seen edge-on, like L1527 in the James Webb image: the star is hidden behind a thin dark lane of
+    // dust (its disk), and its light escapes up and down, lighting two hourglass lobes in the cloud. Faint jets run
+    // out through the lobes, with knots where they ram into the gas.
+    art: `<defs>
+        <radialGradient id="bLobe" cx="110" cy="48" r="44" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff0d6"/><stop offset=".2" stop-color="#f7b278" stop-opacity=".8"/>
+          <stop offset=".6" stop-color="#8fa6e0" stop-opacity=".3"/><stop offset="1" stop-color="#8fa6e0" stop-opacity="0"/></radialGradient>
+        <radialGradient id="bCore"><stop offset="0" stop-color="#fff4e0"/><stop offset=".4" stop-color="#ffc890" stop-opacity=".7"/><stop offset="1" stop-color="#ffb877" stop-opacity="0"/></radialGradient>
+        <linearGradient id="bJet" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#dfe8ff" stop-opacity=".55"/><stop offset="1" stop-color="#8fb0ff" stop-opacity="0"/></linearGradient>
+        <filter id="bSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+        <filter id="bLane" x="-30%" y="-300%" width="160%" height="700%"><feGaussianBlur stdDeviation="1.3"/></filter>
+      </defs>
+      <g class="blur" fill="rgba(150,172,230,.22)"><ellipse cx="92" cy="52" rx="58" ry="30"/><ellipse cx="134" cy="40" rx="46" ry="26"/></g>
+      <g filter="url(#bSoft)" fill="url(#bLobe)">
+        <path d="M110,47C103,43 93,31 91,12Q110,3 129,12C127,31 117,43 110,47Z"/>
+        <path d="M110,47C103,43 93,31 91,12Q110,3 129,12C127,31 117,43 110,47Z" transform="translate(0,96) scale(1,-1)"/>
+      </g>
+      <path d="M109.6,42L109,2L111,2L110.4,42Z" fill="url(#bJet)"/>
+      <path d="M109.6,42L109,2L111,2L110.4,42Z" fill="url(#bJet)" transform="rotate(180 110 48)"/>
+      <g filter="url(#bLane)" fill="#e6eeff"><ellipse cx="110" cy="15" rx="1.6" ry="2.4" opacity=".45"/><ellipse cx="110" cy="81" rx="1.6" ry="2.4" opacity=".35"/></g>
+      <circle cx="110" cy="48" r="9" fill="url(#bCore)"/>
+      <ellipse cx="110" cy="48" rx="19" ry="2.1" fill="#0d0e18" opacity=".72" filter="url(#bLane)"/>`,
   },
   {
     href: 'death', title: 'How stars die', tag: 'Five endings',
     text: 'Fade out, shed a nebula, or explode.',
-    art: `<g transform="translate(110,48)" stroke="#ffc65c" stroke-width="1.6" stroke-linecap="round">${rays(26, 40, 12)}
-        <circle r="20" fill="rgba(255,198,92,.12)"/><circle r="5" fill="#dbe8ff" stroke="none"/></g>`,
+    // A planetary nebula, like the Ring Nebula: the shell a dying star throws off, blue-green inside and red at
+    // its ragged edge, with the white dwarf left in the middle.
+    art: `<defs>
+        <radialGradient id="dNeb" cx="110" cy="48" r="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#7fa8ff" stop-opacity=".18"/><stop offset=".45" stop-color="#6fd6c4" stop-opacity=".32"/>
+          <stop offset=".64" stop-color="#ffd690" stop-opacity=".8"/><stop offset=".76" stop-color="#ff9058" stop-opacity=".7"/>
+          <stop offset=".88" stop-color="#c8404a" stop-opacity=".3"/><stop offset="1" stop-color="#c8404a" stop-opacity="0"/></radialGradient>
+        <filter id="dRag" x="-30%" y="-30%" width="160%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="3" seed="4"/>
+          <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".6"/></filter>
+        <radialGradient id="dWd"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#dbe8ff" stop-opacity=".8"/><stop offset="1" stop-color="#dbe8ff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="110" cy="48" rx="42" ry="36" fill="url(#dNeb)" filter="url(#dRag)" transform="rotate(-24 110 48)"/>
+      <circle cx="110" cy="48" r="7" fill="url(#dWd)"/><circle cx="110" cy="48" r="1.8" fill="#fff"/>`,
   },
 ];
 
