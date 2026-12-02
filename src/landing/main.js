@@ -6,9 +6,12 @@ import * as THREE from 'three';
 import { createBackground } from '../scene/background.js';
 import { blackbodyCss } from '../scene/star.js';
 import { STARS, GROUPS } from '../data/index.js';
+import { mountWordmark } from './wordmark.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (id) => document.getElementById(id);
+
+mountWordmark(document.querySelector('.hero h1'), { still });
 
 // ---------- the ways in ----------
 
