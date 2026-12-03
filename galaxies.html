@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="event galaxy galaxies">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="A galaxy of the chosen class. Drag to turn it."></canvas>
+
+    <section class="ident">
+      <!-- nav -->
+      <div class="about" data-tab="Facts">
+        <p class="kicker">Kinds of galaxy</p>
+        <h1>Galaxies</h1>
+        <p class="phase" id="lit"></p>
+        <p class="odd" id="then" hidden></p>
+        <p class="blurb" id="text"></p>
+        <dl class="vitals" id="vitals"></dl>
+        <p class="unit" id="honest"></p>
+        <p class="examples" id="links"></p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" data-tab="The fork, real ones">
+      <h2>Hubble’s tuning fork</h2>
+      <p class="hint">Galaxies sorted by shape. Click or drag along the fork to choose a class; the middle line between the prongs is a weak bar.</p>
+      <figure id="forkBox">
+        <canvas id="fork" aria-label="The tuning fork diagram: ellipticals E0 to E7, the lenticular S0, then two prongs of spirals, Sa to Sd and SBa to SBd, and irregulars"></canvas>
+      </figure>
+      <h4>What changes along it</h4>
+      <div id="meters"></div>
+      <p class="unit">Typical values. Real galaxies of one class scatter widely.</p>
+      <h4>Real galaxies</h4>
+      <div class="places" id="rows"></div>
+      <p class="real" id="pick"></p>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <label class="mass">
+        <span>Along the fork <output id="sOut" for="s"></output></span>
+        <input id="s" type="range" min="0" max="13" step="0.05" />
+      </label>
+      <div class="choice" id="bars">
+        <button type="button" data-bar="0" aria-pressed="false">No bar</button>
+        <button type="button" data-bar="0.5" aria-pressed="false">Weak bar</button>
+        <button type="button" data-bar="1" aria-pressed="false">Bar</button>
+      </div>
+      <div class="choice" id="views">
+        <button type="button" data-view="above" aria-pressed="false">Face-on</button>
+        <button type="button" data-view="side" aria-pressed="false">Edge-on</button>
+      </div>
+      <button id="play" type="button" aria-pressed="false">Play</button>
+    </footer>
+
+    <script type="module" src="/src/galaxies/main.js"></script>
+  </body>
+</html>

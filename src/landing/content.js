@@ -72,6 +72,42 @@ function galaxyArt() {
       <circle cx="${sx}" cy="${sy}" r="3.2" fill="#03040a" opacity=".7"/><circle cx="${sx}" cy="${sy}" r="1.9" fill="#ffc65c"/>`;
 }
 
+// Kinds of galaxy for its card: three of them side by side, painted the same way as the Milky Way's card. A smooth
+// yellow elliptical, a blue spiral seen face-on, and a disk seen edge-on with its lane of dust.
+function galaxiesArt() {
+  let s = 53;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  let haze = '', arms = '', knots = '';
+  for (let k = 0; k < 2; k++) {
+    for (let i = 0; i < 46; i++) {
+      const t = i / 45, a = k * Math.PI + 0.4 + t * 4.6, rad = 4.5 * Math.exp(0.3 * t * 4.6) + (r() - 0.5) * 2.2;
+      if (rad > 27) continue;
+      const x = (110 + rad * Math.cos(a)).toFixed(1), y = (48 + rad * Math.sin(a) * 0.86).toFixed(1), fade = 1 - t * 0.7;
+      haze += `<circle cx="${x}" cy="${y}" r="${(2.2 + r() * 2).toFixed(1)}" opacity="${(0.22 * fade).toFixed(2)}"/>`;
+      arms += `<circle cx="${x}" cy="${y}" r="${(0.4 + r() * 0.9).toFixed(1)}" opacity="${(0.35 + 0.6 * fade * r()).toFixed(2)}"/>`;
+      if (r() < 0.1) knots += `<circle cx="${x}" cy="${y}" r="${(0.7 + r() * 0.6).toFixed(1)}"/>`;
+    }
+  }
+  return `<defs>
+        <radialGradient id="kOld"><stop offset="0" stop-color="#fff3d6"/><stop offset=".25" stop-color="#ffd596" stop-opacity=".8"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient>
+        <radialGradient id="kDisk"><stop offset="0" stop-color="#ffe2b8" stop-opacity=".45"/><stop offset=".55" stop-color="#9fb6ee" stop-opacity=".16"/><stop offset="1" stop-color="#8fa6e0" stop-opacity="0"/></radialGradient>
+        <linearGradient id="kEdge"><stop offset="0" stop-color="#cfdcff" stop-opacity="0"/><stop offset=".3" stop-color="#e9e2d0" stop-opacity=".8"/><stop offset=".7" stop-color="#e9e2d0" stop-opacity=".8"/><stop offset="1" stop-color="#cfdcff" stop-opacity="0"/></linearGradient>
+        <filter id="kSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter>
+      </defs>
+      <ellipse cx="38" cy="48" rx="27" ry="20" fill="url(#kOld)" transform="rotate(-18 38 48)"/>
+      <circle cx="110" cy="48" r="30" fill="url(#kDisk)"/>
+      <g fill="#8fb2ff" filter="url(#kSoft)">${haze}</g>
+      <g fill="#e4ecff">${arms}</g>
+      <g fill="#ff7f9c" opacity=".9">${knots}</g>
+      <circle cx="110" cy="48" r="7" fill="url(#kOld)"/>
+      <g transform="rotate(-24 182 48)">
+        <rect x="152" y="46.6" width="60" height="2.8" rx="1.4" fill="url(#kEdge)" filter="url(#kSoft)"/>
+        <rect x="154" y="47.2" width="56" height="1.6" rx=".8" fill="url(#kEdge)"/>
+        <ellipse cx="182" cy="48" rx="11" ry="7.5" fill="url(#kOld)"/>
+        <rect x="160" y="47.6" width="44" height=".9" rx=".45" fill="#1a0f0a" opacity=".75"/>
+      </g>`;
+}
+
 // Other drawings that were tried for these cards are kept in scripts/cards.html.
 const CARDS = [
   {
@@ -215,6 +251,11 @@ const CARDS = [
     text: 'The galaxy all of this is in: turn it, light up its parts, and find the Sun.',
     art: galaxyArt(),
   },
+  {
+    href: 'galaxies', title: 'Kinds of galaxy',
+    text: 'Hubble’s tuning fork on one slider, from smooth ellipticals to ragged irregulars.',
+    art: galaxiesArt(),
+  },
 ];
 
 // The cards in groups, the same groups as the nav. A new kind of page gets a group here too.
@@ -224,7 +265,7 @@ const CARD_GROUPS = [
   ['Pairs of stars', ['binary', 'typeia']],
   ['Nebulae', ['nebula']],
   ['Clusters', ['cluster']],
-  ['Our galaxy', ['galaxy']],
+  ['Galaxies', ['galaxy', 'galaxies']],
 ];
 export const cardsHtml = () => CARD_GROUPS.map(([name, hrefs]) => `
   <section class="cardGroup" style="--n:${hrefs.length}">

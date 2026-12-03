@@ -76,7 +76,7 @@ void main(){
   gl_FragColor = vec4(0., 0., 0., f*vA);
 }`;
 
-function layer(points, { min = 1.1, max = 2.8, solo = 3, fade = 0, dust = false } = {}) {
+export function layer(points, { min = 1.1, max = 2.8, solo = 3, fade = 0, dust = false } = {}) {
   const n = points.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), alpha = new Float32Array(n);
   points.forEach((p, i) => { pos.set([p[0], p[1], p[2]], i * 3); col.set(p[3], i * 3); size[i] = p[4]; alpha[i] = p[5]; });
   const geo = new THREE.BufferGeometry();

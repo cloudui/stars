@@ -77,6 +77,12 @@ export const PAGES = {
     description: 'Turn the Milky Way from face-on to edge-on, light up its bar, disk, spiral arms, halo and dark matter, carry the Sun around its 220-million-year orbit, and find real stars, clusters and nebulae where they sit in it.',
     css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/photo.css'],
   },
+  'galaxies.html': {
+    path: 'galaxies', nav: 'Kinds of galaxy',
+    title: 'Kinds of galaxy: Hubble’s tuning fork, from ellipticals to irregulars · Cosmodex',
+    description: 'One slider along Hubble’s tuning fork: watch an elliptical flatten, grow a disk, wind up spiral arms and break into an irregular. Add a bar, turn it edge-on, and compare with Andromeda, Messier 87, the Whirlpool and the Magellanic Clouds.',
+    css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/galaxies/galaxies.css'],
+  },
   'birth.html': {
     path: 'birth', nav: 'How stars are born',
     title: 'How stars are born: from cold cloud to first light · Cosmodex',
@@ -101,7 +107,7 @@ const NAV = [
   { label: 'Pairs', pages: ['binary.html', 'typeia.html'] },
   { pages: ['nebula.html'] },
   { pages: ['cluster.html'] },
-  { pages: ['galaxy.html'] },
+  { label: 'Galaxies', pages: ['galaxy.html', 'galaxies.html'] },
 ];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');

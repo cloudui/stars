@@ -154,7 +154,7 @@ export const PARTS = {
     short: 'All', title: 'A barred spiral galaxy',
     text: 'Every star you can see at night, every cluster and nebula on this site, belongs to one flat, turning disk of stars, gas and dust about 100,000 light-years across, with a bar of old stars through its middle. The Sun is a little over halfway out from the center. The disk sits inside a faint ball of old stars and a far bigger one of matter nobody has seen.',
     vitals: [
-      ['Kind', 'barred spiral'],
+      ['Kind', 'barred spiral <small>SBbc on <a href="galaxies?g=mw">Hubble’s fork</a></small>'],
       ['Stars', '100 to 400 billion'],
       ['Bright disk', 'about 100,000 light-years across'],
       ['Mass, with dark matter', 'about a trillion Suns <small>estimates run from half to one and a half trillion</small>'],
@@ -163,7 +163,7 @@ export const PARTS = {
       ['New stars', 'one to two Suns’ worth a year'],
       ['Sun to the center', '27,000 light-years'],
     ],
-    links: [['cluster', 'Star clusters'], ['nebula', 'Nebulae'], ['life', 'The life of a star']],
+    links: [['galaxies?g=mw', 'Other kinds of galaxy'], ['cluster', 'Star clusters'], ['nebula', 'Nebulae'], ['life', 'The life of a star']],
   },
   bar: {
     short: 'Bar', title: 'The bulge and the bar',

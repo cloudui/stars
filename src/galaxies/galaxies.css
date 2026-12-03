@@ -1,0 +1,21 @@
+/* The kinds-of-galaxy page. Builds on the Milky Way page's styles (body.galaxy) and event.css. */
+#forkBox { margin: 8px -6px 0; }
+#fork { display: block; width: 100%; aspect-ratio: 1 / 0.66; cursor: pointer; touch-action: none; }
+
+/* Four trends along the sequence: a name, a track with a marker, and a few words. */
+#meters { display: grid; gap: 9px; margin-top: 4px; }
+.meter { display: grid; grid-template-columns: 1fr; gap: 3px; font-size: 12.5px; color: var(--dim); }
+.meter span { display: flex; justify-content: space-between; gap: 10px; }
+.meter em { font-style: normal; color: var(--bone); text-align: right; }
+.meter i { position: relative; display: block; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(190, 205, 240, 0.12), rgba(255, 198, 92, 0.55)); }
+.meter.color i { background: linear-gradient(90deg, #e9905a, #f2d7a6 45%, #cfdcff 75%, #8fb2ff); opacity: 0.85; }
+.meter b { position: absolute; top: -3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--bone); box-shadow: 0 0 0 2px rgba(3, 4, 10, 0.9); }
+body.galaxies .panel .unit { margin-top: 8px; }
+body.galaxies .mass { flex: 2 1 240px; }
+@media (max-width: 860px) {
+  /* The slider and Play share the first row; the two choosers take the second. */
+  body.galaxies .mass { flex: 1 1 60%; order: 0; }
+  body.galaxies #play { order: 1; }
+  body.galaxies #bars, body.galaxies #views { flex: 1 1 auto; order: 2; }
+  body.galaxies #bars button, body.galaxies #views button { padding: 6px 7px; font-size: 12px; }
+}
