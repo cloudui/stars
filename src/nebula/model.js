@@ -30,8 +30,9 @@
 //
 // Checked by web search on 2026-12-02: Theta1 Orionis C at 39,000 K; the
 // distances and ages of the Horsehead, Barnard 68, the Ring, the Helix,
-// Cassiopeia A, the Veil and the Lagoon; Huggins's 1864 spectrum. Not yet
-// checked against a source: the Iris Nebula figures and Tycho's remnant.
+// Cassiopeia A, the Veil and the Lagoon; Huggins's 1864 spectrum; the Iris
+// Nebula (about 1,300 light-years, lit by HD 200775, a B-type star of about
+// 17,000 K); and that Tycho's remnant in Cassiopeia is from a Type Ia.
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;

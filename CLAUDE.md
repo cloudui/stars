@@ -112,7 +112,7 @@ Add a new star only if it shows something the existing ones do not.
   - Oxygen's green lines, and the green-blue of the drawing, now need a star well above 30,000 K (they were always on). An unlit planetary nebula shows a reflected spectrum.
   - Planetary nebula core heats faster (50,000 K by 1,000 years; the Cat's Eye's is 40,000 to 80,000 K). Known planetary nebulae: about 3,000 → about 4,000 (HASH database, 2022 to 2025).
   - Text: Messier's catalog (first published 1774, later extended to 110); dust scatters blue "more", not "far better" than red; visible synchrotron glow only where a pulsar powers it; "among ordinary stars" only the hottest ionize.
-  - Examples: the Witch Head (really lit by a far-off supergiant) replaced by the Iris Nebula; the Crab (a pulsar wind nebula, not a shell) replaced by Tycho's remnant. These two are not yet checked against a source.
+  - Examples: the Witch Head (really lit by a far-off supergiant) replaced by the Iris Nebula; the Crab (a pulsar wind nebula, not a shell) replaced by Tycho's remnant. Both replacements were then checked by web search.
   - Confirmed: the Strömgren radius and its 10 light-years at 10⁴⁹ photons a second in 100 atoms per cm³; O-star ionizing rates against Martins et al. (2005); the post-shock temperature formula; the 30,000-year cooling onset; the distances and ages of the other examples.
   - Left as it is: the planetary nebula is still a drawn ellipse, not painted from noise; the old remnant comes out about a quarter smaller than the Cygnus Loop.
 - **2026-12-02, the older pages** (the eight stars, `src/death/fates.js`, `src/birth/`, `src/home/map.js`, `src/compare/`, page text). Corrected (old → new, source):
