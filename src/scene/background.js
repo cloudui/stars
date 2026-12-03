@@ -27,9 +27,13 @@ export function createBackground(scene) {
   const group = new THREE.Group();
   scene.add(group);
 
-  // Faint clouds along the band.
-  const clouds = new THREE.Mesh(
-    new THREE.SphereGeometry(900, 48, 32),
+  // Faint clouds along the band. The noise behind them is costly (three sums of four
+  // octaves for every pixel) and never changes, so it is drawn once into a cube texture
+  // the first time the sky is rendered, and the sky reads from that afterward.
+  const sphere = new THREE.SphereGeometry(900, 48, 32);
+  const bakeScene = new THREE.Scene();
+  bakeScene.add(new THREE.Mesh(
+    sphere,
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
@@ -54,7 +58,31 @@ export function createBackground(scene) {
           gl_FragColor = vec4(col,1.0);
         }`,
     }),
+  ));
+  const uCube = { value: null };
+  const clouds = new THREE.Mesh(
+    sphere,
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: { uCube },
+      vertexShader: /* glsl */ `
+        varying vec3 vDir;
+        void main(){ vDir = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader: /* glsl */ `
+        varying vec3 vDir; uniform samplerCube uCube;
+        void main(){ gl_FragColor = vec4(textureCube(uCube, vDir).rgb, 1.0); }`,
+    }),
   );
+  clouds.onBeforeRender = (renderer) => {
+    if (uCube.value) return;
+    // Half floats keep the faint colors' precision where the GPU can draw into them;
+    // otherwise 8 bits, which is what the screen shows anyway.
+    const half = renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float');
+    const target = new THREE.WebGLCubeRenderTarget(512, { type: half ? THREE.HalfFloatType : THREE.UnsignedByteType, generateMipmaps: false });
+    new THREE.CubeCamera(1, 2000, target).update(renderer, bakeScene);
+    uCube.value = target.texture;
+  };
   group.add(clouds);
 
   // Stars.
