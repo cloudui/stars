@@ -11,6 +11,7 @@ import { createBackground } from '../scene/background.js';
 import { fadeWhenMore } from '../fade.js';
 import { KINDS, LINES, FACTS, AGE, T_LO, T_HI, D_HI, CLOUD_R, IONIZE_T, cloud, planetary, remnant, spectralType, oxygen } from './model.js';
 import { drawNebula } from './stage.js';
+import { thumbHtml } from '../photo.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (id) => document.getElementById(id);
@@ -186,11 +187,12 @@ function render() {
   drawSpectrum(kind, o);
   if (shown !== kind) {
     shown = kind;
+    // Each row sets the scene to match; the picture beside it opens a real photograph.
     $('rows').innerHTML = k.examples.map((x, i) => `
-      <li><button type="button" data-i="${i}">
+      <li class="withPhoto"><button type="button" data-i="${i}">
         <i style="background:${{ dark: '#1b1e2c', reflection: '#7f9dff', emission: '#ff5d74', planetary: '#46d7be', remnant: '#c9b6ff' }[kind]}"></i>
         <span>${x.name}<small>${x.sub}</small></span><em></em>
-      </button></li>`).join('');
+      </button>${thumbHtml(x.photo)}</li>`).join('');
     const tab = document.querySelector('.sheetTabs [data-sheet="panel"]');
     if (tab) tab.textContent = 'Spectrum';
   }

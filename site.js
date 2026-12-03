@@ -63,13 +63,13 @@ export const PAGES = {
     path: 'nebula', nav: 'Nebulae',
     title: 'Nebulae: five kinds of glowing and dark cloud · Cosmodex',
     description: 'Move a star toward a cloud of gas and dust and turn up its heat: the cloud goes from a dark nebula to a blue reflection nebula to a glowing red emission nebula. Then age a planetary nebula and a supernova remnant, with their spectra.',
-    css: ['/src/event.css', '/src/nebula/nebula.css'],
+    css: ['/src/event.css', '/src/nebula/nebula.css', '/src/photo.css'],
   },
   'cluster.html': {
     path: 'cluster', nav: 'Clusters',
     title: 'Star clusters: open, globular and the turnoff that dates them · Cosmodex',
     description: 'A thousand stars born together, on one slider for their age. Watch the cluster’s HR diagram burn down from the top, read its age off the main-sequence turnoff, and compare a loose young open cluster with an ancient globular.',
-    css: ['/src/event.css', '/src/cluster/cluster.css'],
+    css: ['/src/event.css', '/src/cluster/cluster.css', '/src/photo.css'],
   },
   'birth.html': {
     path: 'birth', nav: 'How stars are born',

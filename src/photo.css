@@ -1,0 +1,51 @@
+/* Real photographs: thumbnails in the panels, and the full view they open (src/photo.js). */
+
+.photoThumb {
+  flex: none; width: 46px; height: 46px; padding: 0; border: 1px solid var(--line); border-radius: 7px;
+  overflow: hidden; background: var(--void); cursor: zoom-in; position: relative;
+}
+.photoThumb img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: opacity 0.15s, transform 0.25s; }
+.photoThumb:hover img, .photoThumb:focus-visible img { opacity: 1; transform: scale(1.06); }
+.photoThumb:hover, .photoThumb:focus-visible { border-color: rgba(255, 198, 92, 0.6); }
+
+.photoView {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; grid-template-columns: minmax(0, 1fr) min(360px, 32vw); gap: var(--edge); padding: var(--edge);
+  background: rgba(3, 4, 10, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.pvImg {
+  min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center;
+  /* The thumbnail, stretched, stands in behind the picture until it has loaded. */
+  background: center / contain no-repeat; cursor: zoom-out;
+}
+.pvImg img {
+  max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; cursor: default;
+  opacity: 0; transition: opacity 0.3s; box-shadow: 0 10px 60px rgba(0, 0, 0, 0.6);
+}
+.pvImg img.in { opacity: 1; }
+.pvText {
+  align-self: center; max-height: 100%; overflow-y: auto;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px;
+}
+.pvKicker { color: var(--dim); font-size: 13px; margin-bottom: 6px; }
+.pvText h2 { font: 400 26px/1.1 var(--serif); margin-bottom: 10px; }
+.pvSee { color: var(--bone); font-size: 14px; }
+.pvFacts { margin-top: 12px; border-top: 1px solid var(--line); }
+.pvFacts div { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.pvFacts dt { color: var(--faint); font-size: 12.5px; }
+.pvFacts dd { margin: 0; color: var(--dim); font-size: 13px; }
+.pvCredit { margin-top: 10px; color: var(--faint); font-size: 12px; }
+.pvCredit a { color: var(--gold); text-underline-offset: 3px; }
+.pvClose {
+  position: absolute; top: calc(var(--edge) - 6px); right: calc(var(--edge) - 6px);
+  width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--glass); border: 1px solid var(--line); color: var(--bone); cursor: pointer;
+}
+.pvClose:hover { border-color: rgba(255, 198, 92, 0.6); }
+
+@media (max-width: 860px) {
+  .photoView { grid-template-columns: 1fr; grid-template-rows: minmax(0, 55vh) auto; overflow-y: auto; padding: 56px 12px 12px; gap: 12px; }
+  .pvText { align-self: start; max-height: none; padding: 16px; }
+  .pvText h2 { font-size: 22px; }
+  .pvClose { top: 12px; right: 12px; }
+}
