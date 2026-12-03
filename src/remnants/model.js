@@ -79,6 +79,7 @@ import { CHANDRASEKHAR, NS_MIN, NS_MAX, NS_MAX_RANGE, GM_KM, R_SUN_KM, whiteDwar
 import siriusb, { WD_AGE as SIRIUS_B_WD_AGE, NOW as SIRIUS_NOW } from '../data/siriusb.js';
 import crab, { SINCE as CRAB_SINCE } from '../data/crab.js';
 import { PAIRS } from '../binary/model.js';
+import { innerCore } from '../data/remnantLayers.js';
 
 export { CHANDRASEKHAR, NS_MIN, NS_MAX, NS_MAX_RANGE };
 
@@ -201,9 +202,6 @@ export function nsTeff(flavor, t) {
   if (flavor === 'recycled') return 1e5;
   return base;
 }
-/** How big the unknown inner core is drawn, as a share of the radius: none in the lightest stars. Illustration only. */
-export const innerCore = (m) => clamp((m - 1.2) / (NS_MAX - 1.2), 0, 1) * 0.5;
-
 // ---------- black holes ----------
 
 /** Radii in units of GM/c², in the equator, for spin a (0 to 1). */
@@ -339,7 +337,7 @@ export function describe(o) {
     if (o.T < 4500 && o.crystal > 0.95) phase = `${typeName}, fading toward a black dwarf`;
     return {
       phase, why,
-      honest: 'The white dwarf and Earth are drawn to one scale. The helium and hydrogen layers are drawn far thicker than they are (about a hundredth and a ten-thousandth of the mass). Sizes are for cold white dwarfs; real ones are a few percent wider, and the lightest up to a quarter. Cooling follows published models; below 0.6 Suns it uses the 0.6-Sun track, and real helium white dwarfs probably cool more slowly. Below 4,000 K the temperatures are extrapolated.',
+      honest: 'The white dwarf and Earth are drawn to one scale. The helium and hydrogen layers are drawn far thicker than they are (about a hundredth and a ten-thousandth of the mass). The colors inside are a temperature scale tinted by layer, not what an eye would see; the glow around it is not to scale. Sizes are for cold white dwarfs; real ones are a few percent wider, and the lightest up to a quarter. Cooling follows published models; below 0.6 Suns it uses the 0.6-Sun track, and real helium white dwarfs probably cool more slowly. Below 4,000 K the temperatures are extrapolated.',
     };
   }
   if (o.kind === 'ns') {
@@ -356,7 +354,7 @@ export function describe(o) {
     }[o.flavor];
     return {
       phase: flavorPhase, why,
-      honest: 'The neutron star is drawn to scale with its ruler; the beams and field lines are not, and the spin is shown slowed down. Its width depends on what its matter is, which is not known: the curve is a representative one, within about a kilometer of the measured stars. The layers follow the standard picture; their depths are typical values. Spin-down uses the simplest rule (a spinning magnet in empty space); real pulsars stray from it by a factor of a few. Old neutron stars are often warmer than cooling alone allows, so temperatures past about a million years are uncertain.',
+      honest: 'The neutron star is drawn to scale with its ruler; the glow, the beams and the field lines are not, and the spin is shown slowed down. The crust is drawn at its real depth, the pasta and the atmosphere thicker than they are, and the size of the unknown inner core is a guess. The colors inside are tints to tell the layers apart. Its width depends on what its matter is, which is not known: the curve is a representative one, within about a kilometer of the measured stars. The layers follow the standard picture. Spin-down uses the simplest rule (a spinning magnet in empty space); real pulsars stray from it by a factor of a few. Old neutron stars are often warmer than cooling alone allows, so temperatures past about a million years are uncertain.',
     };
   }
   const spin = o.a < 0.01 ? 'not spinning' : o.a > 0.99 ? 'spinning almost as fast as a black hole can' : `spinning at ${Math.round(o.a * 100)}% of the most it can`;
@@ -367,23 +365,8 @@ export function describe(o) {
   };
 }
 
-/** Text for each layer of the cutaway: [id, name, sub]. The stage draws them; this is what they say. */
+/** Text for each ring of the black hole's map: [name, sub]. The layers of white dwarfs and neutron stars are in ../data/remnantLayers.js. */
 export const LAYERS = {
-  wd: {
-    core: { he: ['Helium interior', 'a fluid of helium nuclei in a sea of electrons'], co: ['Carbon and oxygen', 'nuclei in a sea of electrons, about a million times denser than water'], one: ['Oxygen and neon', 'the ash of carbon burning, the densest white dwarf matter'] },
-    crystal: ['Frozen core', 'the nuclei lock into a crystal from the center out'],
-    he: ['Helium layer', 'about a hundredth of the mass'],
-    h: ['Hydrogen skin', 'about a ten-thousandth; heavier elements sink out of sight'],
-    hThick: ['Hydrogen layer', 'thick for a white dwarf: a thousandth to a hundredth of the mass'],
-  },
-  ns: {
-    atmos: ['Atmosphere', 'a few centimeters of hot gas'],
-    outer: ['Outer crust', 'a solid lattice of iron and heavier nuclei, a few hundred meters deep'],
-    inner: ['Inner crust', 'nuclei swollen with neutrons, soaked in neutrons that have dripped out'],
-    pasta: ['Nuclear pasta', 'at the bottom, nuclei merge into sheets and tubes'],
-    core: ['Outer core', 'a superfluid of neutrons, with a few protons and electrons'],
-    unknown: ['Inner core: unknown', 'exotic particles? free quarks? no one knows'],
-  },
   bh: {
     horizon: ['Event horizon', 'nothing inside can get out'],
     photon: ['Photon orbit', 'light can circle here, but not stay'],

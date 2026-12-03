@@ -19,6 +19,13 @@ export function rampCss(T) {
   return `#${c.getHexString()}`;
 }
 
+/** The color a layer is drawn in at temperature T: the temperature scale, mixed with the layer's own tint if it has one. */
+export function layerCss(T, info) {
+  const c = new THREE.Color(rampCss(T));
+  if (info?.tint) c.lerp(new THREE.Color(info.tint[0]), info.tint[1]);
+  return `#${c.getHexString()}`;
+}
+
 // The black-body surface color lives in color.js, which has no three.js in it.
 export { blackbody, blackbodyCss } from './color.js';
 import { blackbody } from './color.js';
@@ -35,7 +42,8 @@ void main(){
 const FRAG = /* glsl */ `
 varying vec3 vPos; varying vec3 vN; varying vec3 vView;
 uniform float uTime, uHalf, uIsSphere, uInner, uScale, uLogTin, uLogTout, uBurn, uMode, uSurface, uDim, uSel, uVoid;
-uniform vec3 uBurnColor, uStarColor, uAccent;
+uniform vec3 uBurnColor, uStarColor, uAccent, uTint;
+uniform float uTintAmt;
 uniform vec3 uRampC[9]; uniform float uRampT[9];
 ${NOISE_GLSL}
 vec3 ramp(float x){
@@ -61,11 +69,18 @@ void main(){
       col = uStarColor*(.74+.62*g)*mix(vec3(1.,.8,.62), vec3(1.), gr);
       col *= (1.-.45*spots)*mix(vec3(.5,.36,.27), vec3(1.), pow(mu,.55));
     } else {
-      col = mix(ramp(uLogTin), uStarColor, t);
+      col = mix(mix(ramp(uLogTin), uStarColor, t), uTint, uTintAmt);
     }
   } else {
-    col = ramp(mix(uLogTin,uLogTout,t));
-    if(uMode > 1.5){
+    // A layer can carry a color of its own, mixed into the temperature scale, so that
+    // layers at nearly one temperature (inside a white dwarf or a neutron star) can be told apart.
+    col = mix(ramp(mix(uLogTin,uLogTout,t)), uTint, uTintAmt);
+    if(uMode > 2.5){
+      // A crystal: a lattice that stays put as the frozen part grows.
+      vec3 c3 = abs(fract(q*uScale*13.) - .5);
+      float line = smoothstep(.39, .48, max(c3.x, max(c3.y, c3.z)));
+      col *= .78 + .5*line;
+    } else if(uMode > 1.5){
       float n = fbm(q*7.*uScale + vec3(0.,0.,uTime*.13));
       col *= .66 + .7*n;
     } else if(uMode > .5){
@@ -218,6 +233,7 @@ export class Star {
         uLogTin: { value: 7 }, uLogTout: { value: 6 }, uBurn: { value: 0 },
         uBurnColor: { value: new THREE.Color() }, uMode: { value: 0 },
         uSurface: { value: 0 }, uDim: { value: 0 }, uSel: { value: 0 },
+        uTint: { value: new THREE.Color() }, uTintAmt: { value: 0 },
       };
       const mk = (isSphere) => new THREE.ShaderMaterial({
         uniforms: { ...u, uIsSphere: { value: isSphere } },
@@ -516,7 +532,9 @@ export class Star {
       u.uLogTout.value = Math.log10(L.tOut);
       u.uBurn.value = L.burn;
       if (L.info.fuel) u.uBurnColor.value.set(FUELS[L.info.fuel].color);
-      u.uMode.value = MODE[L.info.transport] || 0;
+      u.uMode.value = L.info.look === 'crystal' ? 3 : MODE[L.info.transport] || 0;
+      if (L.info.tint) u.uTint.value.set(L.info.tint[0]);
+      u.uTintAmt.value = L.info.tint ? L.info.tint[1] : 0;
       u.uSurface.value = top ? 1 : 0;
       u.uDim.value = selected && selected !== L.slot ? 1 : 0;
       u.uSel.value = selected === L.slot ? 1 : 0;

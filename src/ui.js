@@ -1,6 +1,6 @@
 import { R_SUN_KM, FUELS } from './data/model.js';
 import { thumbHtml } from './photo.js';
-import { rampCss, blackbodyCss } from './scene/star.js';
+import { rampCss, layerCss, blackbodyCss } from './scene/star.js';
 
 const $ = (id) => document.getElementById(id);
 const nf = (n, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -267,9 +267,9 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
     }
     const top = s.layers[s.layers.length - 1];
     for (const l of layers) {
-      const outer = l === top ? blackbodyCss(l.tOut) : rampCss(l.tOut);
+      const outer = l === top ? blackbodyCss(l.tOut) : layerCss(l.tOut, l.info);
       document.querySelector(`[data-sw="${l.slot}"]`).style.background = s.hole ? '#000' :
-        `linear-gradient(90deg, ${rampCss(l.tIn)}, ${rampCss(Math.sqrt(l.tIn * l.tOut))}, ${outer})`;
+        `linear-gradient(90deg, ${layerCss(l.tIn, l.info)}, ${layerCss(Math.sqrt(l.tIn * l.tOut), l.info)}, ${outer})`;
       document.querySelector(`[data-tm="${l.slot}"]`).textContent = s.hole ? '' : fmtTemp(l === top ? l.tOut : l.tIn);
     }
 
@@ -291,8 +291,7 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
           <div><dt>Energy moves by</dt><dd>${L.info.transport}</dd></div>
           ${L.info.fuel ? `<div><dt>Fusing</dt><dd>${dot(L.info.fuel)}${FUELS[L.info.fuel].makes}</dd></div>` : ''}
         </dl>
-        <h4>Made of, by mass</h4>
-        <div id="comp"></div>
+        ${L.info.comp ? '<h4>Made of, by mass</h4><div id="comp"></div>' : ''}
         ${L.info.compNote ? `<p class="note">${L.info.compNote}</p>` : ''}
         <nav>
           <button type="button" data-go="${layers[idx - 1]?.slot ?? ''}" ${idx === 0 ? 'disabled' : ''}>Outward</button>
@@ -306,9 +305,9 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
       $('dR').textContent = L.rIn < 1e-7
         ? `the center out to ${fmtRadius(L.rOut)}`
         : `${fmtRadius(L.rIn)} to ${fmtRadius(L.rOut)}`;
-      const comp = L.info.comp(s).filter(([, f]) => f > 0.00005);
+      const comp = L.info.comp ? L.info.comp(s).filter(([, f]) => f > 0.00005) : [];
       const max = Math.max(...comp.map(([, f]) => f));
-      $('comp').innerHTML = comp.map(([el, f]) => `
+      if (L.info.comp) $('comp').innerHTML = comp.map(([el, f]) => `
         <div class="bar"><span>${el}</span><b><i style="width:${Math.max(1.5, (f / max) * 100)}%"></i></b><em>${fmtPct(f)}</em></div>`).join('');
     }
   }

@@ -8,7 +8,8 @@
 // 5 solar-mass evolution tracks, and its future from white dwarf cooling
 // models (crystallization timing after Tremblay et al. 2019).
 
-import { makeStar, photo, rad, reword, CO_CORE, PRIMORDIAL } from './model.js';
+import { makeStar, photo, rad, reword, PRIMORDIAL } from './model.js';
+import { WD, whiteDwarfSet, WD_CORE, WD_HE } from './remnantLayers.js';
 import { SETS as SIRIUS } from './sirius.js';
 
 export const NOW = 0.242; // age of the Sirius system, billion years
@@ -30,26 +31,22 @@ const K = [
   { u: 0.56, age: WD_AGE, phase: 'pn', L: 16800, R: 450, Teff: 3100, M: 2.5, Tc: 250e6,
     layers: { a: [0.09, 0.011, 220e6], b: [0.12, 0.014, 100e6, 0.8], c: [0.145, 0.016, 30e6, 0.8], rad: [0.17, 0.6, 2e6], conv: [0.985, 449.8, 4500], photo: [1, 450, 3100] } },
   { u: 0.6, age: WD_AGE + 1e-5, phase: 'wd', L: 66, R: 0.012, Teff: 150000, M: 1.03, Tc: 120e6,
-    layers: { b: [0.9, 0.0119, 100e6], c: [0.96, 0.01196, 5e6], d: [1, 0.012, 150000] } },
+    layers: { b: [WD_CORE, 0.0119, 100e6], c: [WD_HE, 0.01196, 5e6], d: [1, 0.012, 150000] } },
   { u: 0.75, age: NOW, phase: 'wd', L: 0.0245, R: 0.0081, Teff: 25400, M: 1.018, Tc: 25e6,
-    layers: { b: [0.9, 0.00807, 23e6], c: [0.96, 0.008095, 1e6], d: [1, 0.0081, 25400] } },
+    layers: { b: [WD_CORE, 0.00807, 23e6], c: [WD_HE, 0.008095, 1e6], d: [1, 0.0081, 25400] } },
   { u: 0.83, age: 0.9, phase: 'xtal', L: 0.00223, R: 0.0081, Teff: 14000, M: 1.018, Tc: 8e6,
-    layers: { a: [0.02, 0.0002, 8e6], b: [0.9, 0.00807, 7e6], c: [0.96, 0.008095, 4e5], d: [1, 0.0081, 14000] } },
+    layers: { a: [0.02, 0.0002, 8e6], b: [WD_CORE, 0.00807, 7e6], c: [WD_HE, 0.008095, 4e5], d: [1, 0.0081, 14000] } },
   { u: 0.92, age: 3, phase: 'xtal', L: 0.000232, R: 0.0081, Teff: 8000, M: 1.018, Tc: 3e6,
-    layers: { a: [0.7, 0.0063, 2.8e6], b: [0.9, 0.00807, 2.5e6], c: [0.96, 0.008095, 1.5e5], d: [1, 0.0081, 8000] } },
+    layers: { a: [0.7, 0.0063, 2.8e6], b: [WD_CORE, 0.00807, 2.5e6], c: [WD_HE, 0.008095, 1.5e5], d: [1, 0.0081, 8000] } },
   { u: 1, age: 10, phase: 'xtal', L: 0.0000149, R: 0.0081, Teff: 4000, M: 1.018, Tc: 6e5,
-    layers: { a: [0.88, 0.0079, 5.5e5], b: [0.9, 0.00807, 5e5], c: [0.96, 0.008095, 5e4], d: [1, 0.0081, 4000] } },
+    layers: { a: [0.88, 0.0079, 5.5e5], b: [WD_CORE, 0.00807, 5e5], c: [WD_HE, 0.008095, 5e4], d: [1, 0.0081, 4000] } },
 ];
 
 const old = Object.fromEntries(Object.entries(SIRIUS).map(([k, set]) => [k, reword(set, 'Sirius', 'Sirius B')]));
+// The layers are the ones every white dwarf on the site has (remnantLayers.js); the atmosphere's text is Sirius B's own.
 const whiteDwarf = {
-  a: { name: 'Crystal core', transport: 'Conduction', comp: () => [['Oxygen', 0.7], ['Carbon', 0.28], ['Neon and others', 0.02]],
-    text: 'As the white dwarf cools, its carbon and oxygen nuclei lock into a lattice, starting at the center and growing outward: a diamond-like crystal the size of a planet. Freezing releases heat, which slows the cooling for about a billion years.' },
-  b: { name: 'Carbon–oxygen interior', transport: 'Conduction', comp: () => CO_CORE,
-    text: 'A hot, dense fluid of carbon and oxygen nuclei in a sea of electrons, about a million times denser than water. The electrons are packed so tightly that they resist further squeezing whatever the temperature: degeneracy pressure. It conducts heat like a metal, so the whole interior is nearly one temperature.' },
-  c: { name: 'Helium layer', transport: 'Radiation', comp: () => [['Helium', 0.99], ['Others', 0.01]],
-    text: 'A thin blanket of leftover helium, about a hundredth of the star’s mass. It acts as insulation and sets how fast the interior can cool.' },
-  d: { name: 'Hydrogen atmosphere', transport: 'Light escapes to space', comp: () => [['Hydrogen', 0.999], ['Others', 0.001]],
+  ...whiteDwarfSet('co'),
+  d: { ...WD.hydrogen,
     text: 'A skin of pure hydrogen only a few hundred meters deep. Surface gravity is about 400,000 times Earth’s, so everything heavier has sunk out of sight. Its light is measurably reddened by climbing out of that gravity, one of the first tests of general relativity.' },
 };
 

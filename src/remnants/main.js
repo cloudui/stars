@@ -8,7 +8,13 @@ import '@fontsource-variable/instrument-sans';
 import '../chrome.js';
 
 import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createBackground } from '../scene/background.js';
+import { layerCss, blackbodyCss } from '../scene/star.js';
 import { fadeWhenMore } from '../fade.js';
 import { thumbHtml } from '../photo.js';
 import {
@@ -16,7 +22,8 @@ import {
   CHANDRASEKHAR, NS_MIN, NS_MAX, NS_MAX_RANGE, kindFor, remnant, describe,
 } from './model.js';
 import { whiteDwarfRadiusKm, neutronStarRadiusKm, horizonKm, NS_SPREAD_KM } from '../data/remnants.js';
-import { drawRemnant } from './stage.js';
+import { drawRemnant, fit } from './stage.js';
+import { createBody, bodyState } from './body.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = matchMedia('(max-width: 860px)');
@@ -81,8 +88,10 @@ function field(B) {
 
 const age = { wd: 1e9, ns: 1000 };
 const S = { kind: 'wd', m: 0.6, flavor: 'pulsar', a: 0, ex: null, playing: false };
-// The remnant as last worked out, which the stage draws every frame.
-let current = null;
+// The remnant as last worked out, which the stage draws every frame, and the same thing as a body to draw in 3D.
+let current = null, solid = null;
+// The cutaway: how far it is opened, and the layer picked out.
+let cutDeg = 100, selected = null;
 
 const logScale = (lo, hi) => ({ at: (v) => lo * (hi / lo) ** v, of: (x) => Math.log(x / lo) / Math.log(hi / lo) });
 const massScale = logScale(M_LO, M_HI);
@@ -173,6 +182,7 @@ function render() {
   $('m').value = massScale.of(S.m) * 1000;
   $('mOut').textContent = mass(S.m);
   $('play').hidden = S.kind === 'bh';
+  $('ctlCut').hidden = S.kind === 'bh';
   $('play').textContent = S.playing ? 'Pause' : 'Play';
   $('play').setAttribute('aria-pressed', String(S.playing));
   $('ctlB').classList.toggle('spinCtl', S.kind === 'bh');
@@ -246,8 +256,40 @@ function render() {
     history.replaceState(null, '', url);
   }
   current = o;
+  solid = o.kind === 'bh' ? null : bodyState(o);
+  renderLayers(o);
   return o;
 }
+
+// ---------- the layers, listed beside the body ----------
+
+let layersKey = '';
+function renderLayers(o) {
+  $('layerBox').hidden = !solid;
+  if (!solid) { selected = null; layersKey = ''; return; }
+  if (selected && !solid.layers.some((l) => l.slot === selected)) selected = null;
+  const list = solid.layers.slice().reverse(), top = list[0];
+  const frozen = Math.round(o.crystal * 100);
+  const key = `${o.kind}${o.type || ''}${list.map((l) => l.slot).join('')}${selected}${frozen}`;
+  if (key !== layersKey) {
+    layersKey = key;
+    $('layers').innerHTML = list.map((l) => `
+      <li><button type="button" data-slot="${l.slot}" aria-pressed="${l.slot === selected}">
+        <i data-sw="${l.slot}"></i>
+        <span>${l.info.name}${l.info.look === 'crystal' ? `: ${frozen < 1 ? 'under 1' : frozen}% of the mass` : ''}<small>${l.slot === selected ? l.info.text : l.info.sub}</small></span>
+      </button></li>`).join('');
+  }
+  for (const l of list) {
+    $('layers').querySelector(`[data-sw="${l.slot}"]`).style.background = l === top ? blackbodyCss(l.tOut) : layerCss(Math.sqrt(l.tIn * l.tOut), l.info);
+  }
+}
+function select(slot) {
+  selected = slot && slot !== selected ? slot : null;
+  if (selected && cutDeg < 20) { cutDeg = 100; $('cut').value = 100; }
+  renderLayers(current);
+}
+$('layers').addEventListener('click', (e) => { const b = e.target.closest('button[data-slot]'); if (b) select(b.dataset.slot); });
+$('cut').addEventListener('input', () => { cutDeg = Number($('cut').value); });
 
 // ---------- controls ----------
 
@@ -311,12 +353,49 @@ mr.addEventListener('pointermove', (e) => { if (mr.hasPointerCapture(e.pointerId
 
 // ---------- the sky and the stage ----------
 
-const renderer = new THREE.WebGLRenderer({ canvas: $('sky'), antialias: false });
+const sky = $('sky');
+const renderer = new THREE.WebGLRenderer({ canvas: sky, antialias: true });
 renderer.setClearColor(0x03040a);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 3000);
-camera.rotation.set(-0.3, 4.1, 0, 'YXZ');
+// The same view of the cutaway as the star page's, from a little farther off.
+const CAM_DIST = 9;
+camera.position.set(5.7, 2.1, 3.3).setLength(CAM_DIST);
+const controls = new OrbitControls(camera, sky);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.enableZoom = false; // the body is drawn to a scale, with a ruler
+controls.rotateSpeed = 0.7;
+
+// The same glow as the star page.
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.35, 0.6, 0.9));
+composer.addPass(new OutputPass());
+
 const background = createBackground(scene);
+const body = createBody(scene);
+
+// Clicking a layer on the body.
+const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pickAt(e) {
+  if (!solid) return null;
+  const r = sky.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  return body.star.pick(raycaster);
+}
+let down = null;
+sky.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+sky.addEventListener('pointerup', (e) => {
+  if (!down) return;
+  const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]);
+  down = null;
+  if (moved > 5) return;
+  const hit = pickAt(e);
+  if (hit) { if (hit.layer.slot !== selected) select(hit.layer.slot); } else if (selected) select(null);
+});
+sky.addEventListener('pointermove', (e) => { if (!e.buttons) sky.style.cursor = !solid ? '' : pickAt(e) ? 'pointer' : 'grab'; });
 
 const stage = $('stage');
 const ctx = stage.getContext('2d');
@@ -333,11 +412,22 @@ function place() {
     box.y0 = 24; box.y1 = dock.top - 16;
   }
 }
+// The list of layers: beside the body, or under it on a phone.
+let placed = '';
+function placeLayers(L) {
+  const el = $('layerBox');
+  const css = L.below
+    ? `left:${box.x0 + 4}px;width:${box.x1 - box.x0 - 8}px;top:${L.below.top - 20}px;max-height:${Math.max(60, box.y1 - L.below.top + 20)}px`
+    : `left:${L.lx - 6}px;width:${Math.min(300, L.lw)}px;top:${L.cy}px;max-height:${box.y1 - box.y0 - 20}px;transform:translateY(-50%)`;
+  if (css !== placed) { el.style.cssText = placed = css; el.classList.toggle('below', !!L.below); }
+}
 function resize() {
   const dpr = Math.min(devicePixelRatio, 2);
   W = innerWidth; H = innerHeight;
   renderer.setPixelRatio(dpr);
   renderer.setSize(W, H, false);
+  composer.setPixelRatio(dpr);
+  composer.setSize(W, H);
   camera.aspect = W / H;
   camera.updateProjectionMatrix();
   stage.width = Math.round(W * dpr); stage.height = Math.round(H * dpr);
@@ -359,11 +449,23 @@ function frame(t) {
     if (v >= 1) S.playing = false;
     render();
   }
-  camera.rotation.y = 4.1 + (still ? 0 : time * 0.003);
+  controls.enabled = !!solid;
+  controls.update();
   background.update(time, renderer.getPixelRatio(), still);
-  renderer.render(scene, camera);
+  const ready = W > 0 && H > 0 && current && box.x1 > box.x0;
+  if (solid && ready) {
+    // The body sits in the middle of the free space, at the size the ruler and Earth's outline are drawn to.
+    const f = fit(box, current);
+    camera.setViewOffset(W, H, W / 2 - f.L.cx, H / 2 - f.L.cy, W, H);
+    const pxPerUnit = H / (2 * Math.tan((camera.fov * Math.PI) / 360) * CAM_DIST);
+    // A ball this close looks a little wider than it is; the radius is shrunk so its outline comes out at f.R.
+    const size = CAM_DIST * Math.sin(Math.atan(f.R / pxPerUnit / CAM_DIST));
+    body.draw(solid, current, size, cutDeg, time, selected, still, renderer.getPixelRatio());
+    placeLayers(f.L);
+  } else body.hide();
+  composer.render();
   ctx.clearRect(0, 0, W, H);
-  if (W > 0 && H > 0 && current && box.x1 > box.x0) drawRemnant(ctx, box, current, still ? 0 : time);
+  if (ready) drawRemnant(ctx, box, current, still ? 0 : time);
   requestAnimationFrame(frame);
 }
 
@@ -398,4 +500,6 @@ window.__remnants = {
   },
   get state() { return now(); },
   get S() { return { ...S, age: { ...age } }; },
+  select, body, camera,
+  get solid() { return solid; },
 };

@@ -90,9 +90,30 @@ const ui = createUI({
   },
 });
 
+// Once the star is a remnant, a link to the page about that kind of object, set to this one's mass and age.
+const remnantStart = new Map();
+function linkKind() {
+  const kind = state.hole ? 'bh' : state.R < 3e-4 ? 'ns' : state.R < 0.05 ? 'wd' : null;
+  document.getElementById('kindLinkBox').hidden = !kind;
+  if (!kind) return;
+  if (!remnantStart.has(star)) {
+    // The age at which it first became one, to count its time as a remnant from.
+    let age = star.stateAt(1).age;
+    for (let i = 0; i <= 400; i++) { const s = star.stateAt(i / 400); if (s.hole || s.R < 0.05) { age = s.age; break; } }
+    remnantStart.set(star, age);
+  }
+  const a = document.getElementById('kindLink');
+  const years = Math.max(1000, (state.age - remnantStart.get(star)) * 1e9);
+  const now = Math.abs(u - star.nowU) < 0.005;
+  a.textContent = { wd: 'white dwarfs', ns: 'neutron stars', bh: 'black holes' }[kind];
+  a.href = now && (star.id === 'siriusb' || star.id === 'crab') ? `remnants?r=${star.id}`
+    : `remnants?m=${+state.M.toPrecision(3)}${kind === 'ns' ? '&k=ns' : ''}${kind === 'bh' ? '' : `&t=${+years.toPrecision(2)}`}`;
+}
+
 function setU(v) {
   u = Math.min(1, Math.max(0, v));
   state = star.stateAt(u);
+  linkKind();
   if (selected && !state.layers.some((l) => l.slot === selected)) selected = null;
   ui.render(star, state, selected, trueSize);
 }
@@ -272,6 +293,7 @@ if (asked) {
 }
 ui.setStar(star);
 linkOut();
+linkKind();
 ui.render(star, state, selected, trueSize);
 frame();
 

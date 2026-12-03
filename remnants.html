@@ -4,8 +4,12 @@
     <!-- head -->
   </head>
   <body class="event remnants">
-    <canvas id="sky" aria-hidden="true"></canvas>
-    <canvas id="stage" aria-label="The remnant cut open, or a black hole seen from above, drawn for the mass chosen below"></canvas>
+    <canvas id="sky" aria-label="The remnant cut open to show its layers, or a black hole seen from above, for the mass chosen below"></canvas>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div class="layers" id="layerBox" hidden>
+      <p class="hint">Drag to turn it. Click a layer, on it or here, to read about it.</p>
+      <ol id="layers"></ol>
+    </div>
 
     <section class="ident">
       <!-- nav -->
@@ -40,6 +44,10 @@
         <input id="m" type="range" min="0" max="1000" step="1" />
       </label>
       <div class="choice" id="flavors"></div>
+      <label class="cut" id="ctlCut">
+        <span>Cut open</span>
+        <input id="cut" type="range" min="0" max="180" step="1" value="100" />
+      </label>
       <button id="play" type="button" aria-pressed="false">Play</button>
       <label class="mass" id="ctlB">
         <span><span id="bLabel"></span> <output id="bOut" for="b"></output></span>

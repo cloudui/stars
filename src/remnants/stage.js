@@ -1,16 +1,13 @@
-// Draws the remnant on the 2D stage: a white dwarf or a neutron star cut open
-// to show its layers, or a black hole seen from above its disk. Each is drawn
-// to its own scale, with a ruler; the white dwarf beside Earth's outline.
+// Draws on the 2D stage: a black hole seen from above its disk, and, over the
+// 3D body of a white dwarf or a neutron star (body.js), its ruler and Earth's
+// outline. Each is drawn to its own scale.
 
-import { blackbody } from '../scene/color.js';
 import { LAYERS } from './model.js';
 
 const TAU = Math.PI * 2;
 const BONE = '#efe8d8', DIM = '#a9b0c4', FAINT = '#6f7893', GOLD = '#ffc65c';
 const font = (px, weight = 400) => `${weight} ${px}px "Instrument Sans Variable", system-ui, sans-serif`;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp(a)})`;
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const EARTH_KM = 6371;
 
 let g;
@@ -81,31 +78,8 @@ function labels(items, x, top, bottom, small, maxW, below = false) {
   });
 }
 
-/** A sphere's lit surface: a disk of color c, brighter in the middle. */
-function sphere(x, y, r, c, glowAmt = 0.5) {
-  if (glowAmt > 0) {
-    const h = g.createRadialGradient(x, y, r * 0.8, x, y, r * 2.6);
-    h.addColorStop(0, rgba(c, 0.25 * glowAmt)); h.addColorStop(1, rgba(c, 0));
-    g.fillStyle = h; g.beginPath(); g.arc(x, y, r * 2.6, 0, TAU); g.fill();
-  }
-  const s = g.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
-  s.addColorStop(0, rgba(mix(c, [255, 255, 255], 0.5), 1)); s.addColorStop(0.75, rgba(c, 1)); s.addColorStop(1, rgba(mix(c, [0, 0, 0], 0.35), 1));
-  g.fillStyle = s; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-}
-
-/** One ring of the cutaway: the wedge (the upper-right quarter) between radii r0 and r1, filled with fill. */
-function wedge(x, y, r0, r1, fill) {
-  g.fillStyle = fill;
-  g.beginPath(); g.arc(x, y, r1, -Math.PI / 2, 0); g.arc(x, y, r0, 0, -Math.PI / 2, true); g.closePath(); g.fill();
-}
-/** A point inside the wedge at radius r, for a label's line to land on. */
-const anchor = (x, y, r, k = 0) => {
-  const a = -Math.PI / 4 + (k - 0.5) * 0.35;
-  return [x + r * Math.cos(a), y + r * Math.sin(a)];
-};
-
 /** Where the drawing goes and how big it can be, leaving a column on the right for labels. */
-function layout(box, labelW) {
+export function layout(box, labelW) {
   const w = box.x1 - box.x0, h = box.y1 - box.y0;
   const small = w < 520;
   // A tall, narrow space (a phone): the drawing on top, the labels in a column under it.
@@ -121,154 +95,37 @@ function layout(box, labelW) {
   return { cx, cy, room, lx, lw: box.x1 - lx, small };
 }
 
-// ---------- white dwarf ----------
+/**
+ * Where a white dwarf or a neutron star sits in the box and how big it is drawn: the layout, its radius on screen
+ * and the scale. The 3D body is drawn to this, and so are the ruler and Earth's outline.
+ */
+export function fit(box, o) {
+  const L = layout(box, o.kind === 'wd' ? 250 : 270);
+  if (o.kind === 'wd') {
+    // The scale is set so a white dwarf of 0.6 Suns or lighter fills most of the room; heavier ones are drawn smaller.
+    const pxPerKm = (L.room * 0.9) / Math.max(o.radiusKm, 8700);
+    return { L, pxPerKm, R: Math.max(5, o.radiusKm * pxPerKm) };
+  }
+  const R = L.room * 0.62;
+  return { L, pxPerKm: R / o.radiusKm, R };
+}
+
+// ---------- white dwarf and neutron star: what is drawn over the 3D body ----------
 
 function whiteDwarf(box, o) {
-  const L = layout(box, 250);
-  // The scale is set so a white dwarf of 0.6 Suns or lighter fills most of the room; heavier ones are drawn smaller.
-  const pxPerKm = (L.room * 0.9) / Math.max(o.radiusKm, 8700);
-  const R = Math.max(5, o.radiusKm * pxPerKm), { cx, cy } = L;
+  const { L, pxPerKm, R } = fit(box, o), { cx, cy } = L;
   const earth = EARTH_KM * pxPerKm;
-
-  const c = blackbody(o.T).map((v) => v * 255);
-  sphere(cx, cy, R, c, clamp(o.T / 30000, 0.15, 1));
-
-  // The layers, far thicker than they are, so they can be seen.
-  // A helium white dwarf has no separate helium layer: its interior is helium, under a thicker hydrogen layer.
-  const he = o.type === 'he';
-  const rH = R, rHe = he ? R * 0.94 : R * 0.965, rCore = he ? rHe : R * 0.92;
-  const coreHot = mix([255, 120, 40], [255, 240, 200], clamp((o.T - 4000) / 40000));
-  const coreCol = { he: [255, 196, 120], co: coreHot, one: mix(coreHot, [200, 170, 255], 0.35) }[o.type];
-  wedge(cx, cy, rHe, rH, rgba([150, 190, 255], 1));
-  wedge(cx, cy, rCore, rHe, rgba([255, 230, 170], 1));
-  const cg = g.createRadialGradient(cx, cy, 0, cx, cy, rCore);
-  cg.addColorStop(0, rgba(mix(coreCol, [255, 255, 255], 0.3), 1)); cg.addColorStop(1, rgba(coreCol, 1));
-  wedge(cx, cy, 0, rCore, cg);
-  const items = [];
-  // The frozen part, by mass: it is drawn as the inner share of the radius that holds that share of the mass (roughly).
-  const rX = o.crystal > 0 ? rCore * Math.pow(o.crystal, 0.5) : 0;
-  if (rX > 0.5) {
-    g.save();
-    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, rX, -Math.PI / 2, 0); g.closePath(); g.clip();
-    g.fillStyle = 'rgba(205,228,255,.92)'; g.fillRect(cx, cy - rX, rX, rX);
-    g.strokeStyle = 'rgba(90,120,190,.55)'; g.lineWidth = 0.8;
-    const step = Math.max(3, R / 14);
-    for (let d = -rX; d < rX * 2; d += step) {
-      g.beginPath(); g.moveTo(cx + d, cy); g.lineTo(cx + d + rX, cy - rX); g.stroke();
-      g.beginPath(); g.moveTo(cx + d, cy - rX); g.lineTo(cx + d + rX, cy); g.stroke();
-    }
-    g.restore();
-  }
-  g.strokeStyle = 'rgba(3,4,10,.5)'; g.lineWidth = 1;
-  g.beginPath(); g.moveTo(cx, cy - R); g.lineTo(cx, cy); g.lineTo(cx + R, cy); g.stroke();
-
   // Earth's outline, to the same scale, over the top.
   g.setLineDash([4, 4]); g.strokeStyle = 'rgba(120,170,255,.8)'; g.lineWidth = 1.2;
   g.beginPath(); g.arc(cx, cy, earth, 0, TAU); g.stroke(); g.setLineDash([]);
   g.fillStyle = 'rgba(140,185,255,.95)'; g.font = font(12); g.textAlign = 'center'; g.textBaseline = 'bottom';
   g.fillText('Earth’s outline, to the same scale', cx, cy - Math.max(earth, R) - 8);
-
-  const [hx, hy] = anchor(cx, cy, (rH + rHe) / 2, 1.4);
-  const [ex, ey] = anchor(cx, cy, (rHe + rCore) / 2, 0.9);
-  const hl = he ? LAYERS.wd.hThick : LAYERS.wd.h;
-  items.push({ x: hx, y: hy, name: hl[0], sub: hl[1], color: '#96beff' });
-  if (!he) items.push({ x: ex, y: ey, name: LAYERS.wd.he[0], sub: LAYERS.wd.he[1], color: '#ffe6aa' });
-  const core = LAYERS.wd.core[o.type];
-  if (rX < rCore * 0.97) {
-    const [kx, ky] = anchor(cx, cy, (rCore + rX) / 2, 0.5);
-    items.push({ x: kx, y: ky, name: core[0], sub: core[1], color: rgba(coreCol, 1) });
-  }
-  if (rX > 0.5) {
-    const [qx, qy] = anchor(cx, cy, rX * 0.55, 0.3);
-    items.push({ x: qx, y: qy, name: `${LAYERS.wd.crystal[0]}: ${Math.round(o.crystal * 100)}% of the mass`, sub: LAYERS.wd.crystal[1], color: '#cde4ff' });
-  }
-  labels(items, L.lx, L.below ? L.below.top : box.y0 + 10, box.y1 - 10, L.small, L.lw, L.below);
   ruler(cx, cy + Math.max(R, earth) + 22, 1 / pxPerKm, Math.min(160, L.room));
 }
 
-// ---------- neutron star ----------
-
-function neutronStar(box, o, time) {
-  const L = layout(box, 270);
-  const R = L.room * 0.62, { cx, cy } = L, km = R / o.radiusKm;
-  const c = blackbody(Math.min(o.T, 40000)).map((v) => v * 255);
-
-  // The magnetic axis leans 25 degrees from the spin axis and turns with the star.
-  const spinRate = Math.min(1 / o.P, 0.35); // turns per second on screen, slowed down
-  const phi = time * TAU * spinRate, tilt = 0.44;
-  const ax = Math.sin(tilt) * Math.cos(phi), ay = -Math.cos(tilt), az = Math.sin(tilt) * Math.sin(phi);
-  const mag = o.flavor === 'magnetar' ? clamp(Math.log10(o.B / 1e13) / 2, 0.2, 1) : 0.25;
-
-  // Field lines: loops of a dipole around the magnetic axis, seen from the side.
-  const fieldCol = o.flavor === 'magnetar' ? [200, 150, 255] : [140, 190, 255];
-  const ang = Math.atan2(ax, -ay); // the axis's angle on screen
-  g.save(); g.translate(cx, cy); g.rotate(ang);
-  for (const Lr of [1.6, 2.3, 3.3, 4.6]) {
-    for (const side of [1, -1]) {
-      g.beginPath();
-      for (let th = 0.02; th <= Math.PI - 0.02; th += 0.03) {
-        const r = Lr * R * Math.sin(th) ** 2;
-        if (r < R) continue;
-        const px = side * r * Math.sin(th), py = -r * Math.cos(th);
-        g.lineTo(px, py);
-      }
-      g.strokeStyle = rgba(fieldCol, (0.12 + 0.25 * mag) * (Lr < 3 ? 1 : 0.7)); g.lineWidth = o.flavor === 'magnetar' ? 1.4 : 1;
-      g.stroke();
-    }
-  }
-  g.restore();
-
-  // Beams, from both magnetic poles, while they are on.
-  const beam = (sgn) => {
-    const front = sgn * az; // toward us is brighter
-    const len = R * 3.2, wdt = 0.16;
-    const dx = sgn * ax, dy = sgn * ay, n = Math.hypot(dx, dy) || 1;
-    const ux = dx / n, uy = dy / n, foreshort = Math.max(0.25, Math.hypot(dx, dy));
-    const gr = g.createLinearGradient(cx, cy, cx + ux * len, cy + uy * len);
-    gr.addColorStop(0, `rgba(220,235,255,${0.55 + 0.35 * front})`); gr.addColorStop(1, 'rgba(160,200,255,0)');
-    g.fillStyle = gr;
-    g.beginPath(); g.moveTo(cx + ux * R * 0.9, cy + uy * R * 0.9);
-    g.lineTo(cx + (ux - uy * wdt) * len * foreshort, cy + (uy + ux * wdt) * len * foreshort);
-    g.lineTo(cx + (ux + uy * wdt) * len * foreshort, cy + (uy - ux * wdt) * len * foreshort);
-    g.closePath(); g.fill();
-  };
-  if (o.beams && o.flavor !== 'magnetar') { if (az < 0) { beam(1); } else { beam(-1); } }
-
-  sphere(cx, cy, R, c, 0.7);
-
-  // The layers, at their real depths for a star of this width (the pasta band is drawn at least 3 pixels thick).
-  const r = (kmFromCenter) => kmFromCenter * km;
-  const Rk = o.radiusKm;
-  const rOuter = r(Rk - 0.4), rInner = r(Rk - 1.2), rPasta = rInner + Math.max(3, r(0.12));
-  wedge(cx, cy, rOuter, R, 'rgb(170,170,190)');
-  wedge(cx, cy, rPasta, rOuter, 'rgb(120,150,210)');
-  wedge(cx, cy, rInner, rPasta, 'rgb(220,140,110)');
-  const cg = g.createRadialGradient(cx, cy, 0, cx, cy, rInner);
-  cg.addColorStop(0, 'rgb(255,250,235)'); cg.addColorStop(1, 'rgb(255,190,120)');
-  wedge(cx, cy, 0, rInner, cg);
-  const rIn = o.inner * R;
-  if (rIn > 2) {
-    wedge(cx, cy, 0, rIn, 'rgba(60,40,90,.9)');
-    g.setLineDash([3, 3]); g.strokeStyle = 'rgba(220,200,255,.8)'; g.lineWidth = 1;
-    g.beginPath(); g.arc(cx, cy, rIn, -Math.PI / 2, 0); g.stroke(); g.setLineDash([]);
-    g.fillStyle = 'rgba(230,215,255,.9)'; g.font = font(Math.max(11, rIn * 0.5), 600); g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('?', cx + rIn * 0.42, cy - rIn * 0.42);
-  }
-  g.strokeStyle = 'rgba(3,4,10,.5)'; g.lineWidth = 1;
-  g.beginPath(); g.moveTo(cx, cy - R); g.lineTo(cx, cy); g.lineTo(cx + R, cy); g.stroke();
-  // Behind the star, the beam pointing away is hidden; the one toward us is drawn over it.
-  if (o.beams && o.flavor !== 'magnetar') { if (az < 0) beam(-1); else beam(1); }
-
-  const T = LAYERS.ns, items = [];
-  const at = (rad, k) => anchor(cx, cy, rad, k);
-  let [x, y] = at(R, 1.7); items.push({ x, y, name: T.atmos[0], sub: T.atmos[1] });
-  [x, y] = at((R + rOuter) / 2, 1.3); items.push({ x, y, name: T.outer[0], sub: T.outer[1], color: '#aaaabe' });
-  [x, y] = at((rOuter + rPasta) / 2, 1.0); items.push({ x, y, name: T.inner[0], sub: T.inner[1], color: '#7896d2' });
-  [x, y] = at((rPasta + rInner) / 2, 0.7); items.push({ x, y, name: T.pasta[0], sub: T.pasta[1], color: '#dc8c6e' });
-  [x, y] = at((rInner + rIn) / 2, 0.45); items.push({ x, y, name: T.core[0], sub: T.core[1], color: '#ffd9a0' });
-  if (rIn > 2) { [x, y] = at(rIn * 0.6, 0.1); items.push({ x, y, name: T.unknown[0], sub: T.unknown[1], color: '#d2c3ff' }); }
-  labels(items, L.lx, L.below ? L.below.top : box.y0 + 10, box.y1 - 10, L.small, L.lw, L.below);
-  ruler(cx, cy + R + 22, 1 / km, Math.min(160, L.room));
+function neutronStar(box, o) {
+  const { L, pxPerKm, R } = fit(box, o);
+  ruler(L.cx, L.cy + R + 22, 1 / pxPerKm, Math.min(160, L.room));
 }
 
 // ---------- black hole ----------
@@ -339,7 +196,7 @@ export function drawRemnant(ctx, box, o, time) {
   g.save();
   g.beginPath(); g.rect(box.x0 - 12, box.y0 - 12, box.x1 - box.x0 + 24, box.y1 - box.y0 + 24); g.clip();
   if (o.kind === 'wd') whiteDwarf(box, o);
-  else if (o.kind === 'ns') neutronStar(box, o, time);
+  else if (o.kind === 'ns') neutronStar(box, o);
   else blackHole(box, o, time);
   g.restore();
 }

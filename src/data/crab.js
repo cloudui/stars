@@ -13,6 +13,7 @@
 
 import { makeStar, photo, DREDGED, HE_CORE } from './model.js';
 import { onion, hShell } from './betelgeuse.js';
+import { NS, neutronStarSet, neutronStarKeyLayers } from './remnantLayers.js';
 
 const TC = 0.022; // billion years from birth to the supernova
 const YEAR = 1e-9;
@@ -21,10 +22,8 @@ const KM = 1 / 695700;
 const HOT = [['Hydrogen', 0.7], ['Helium', 0.28], ['Heavier elements', 0.02]];
 const giant = { L: 30600, R: 450, Teff: 3600 };
 const ENV = { conv: [0.985, 449, 5000], photo: [1, 450, 3600] };
-// Display radius, true outer radius in km, temperature at its outer edge.
-const pulsar = (Tin, Ts) => ({
-  a: [0.4, 5 * KM, Tin * 0.98], b: [0.8, 10.8 * KM, Tin * 0.9], c: [0.92, 11.6 * KM, Tin * 0.3], d: [0.985, 11.99 * KM, Ts * 3], e: [1, 12 * KM, Ts],
-});
+// The neutron star's layers, their depths and how they are drawn come from remnantLayers.js, shared with the remnants page.
+const pulsar = (Tin, Ts) => neutronStarKeyLayers(12, 1.4, Tin, Ts);
 
 const K = [
   { u: 0, age: 0, phase: 'ms', L: 5350, R: 3.9, Teff: 25000, M: 10, Tc: 31e6, Xc: 0.7,
@@ -54,16 +53,10 @@ const envelope = {
     text: 'Nearly all of the star’s volume: a thin, slowly boiling atmosphere of hydrogen and helium hundreds of times wider than the Sun.' },
   photo: photo('A cool red surface with no sharp edge, losing gas in a heavy wind.', DREDGED),
 };
+// The atmosphere's text is the Crab's own.
 const neutronStar = {
-  a: { name: 'Inner core', transport: 'Conduction', comp: () => [['Unknown', 1]],
-    text: 'Nobody knows what is here. The density is several times that of an atomic nucleus, beyond anything a laboratory can make. It may be more neutrons, exotic particles, or a soup of free quarks. Measuring neutron star sizes is how physicists are trying to find out.' },
-  b: { name: 'Outer core', transport: 'Conduction', comp: () => [['Neutrons', 0.9], ['Protons', 0.05], ['Electrons', 0.05]],
-    text: 'A fluid that is about nine-tenths neutrons. They form a superfluid, which flows with no friction at all, and the few protons form a superconductor. This is what holds the star up: neutron degeneracy pressure, helped by the nuclear force.' },
-  c: { name: 'Inner crust', transport: 'Conduction', comp: () => [['Free neutrons', 0.7], ['Neutron-rich nuclei', 0.25], ['Electrons', 0.05]],
-    text: 'A lattice of bloated, neutron-heavy nuclei soaked in neutrons that have dripped out of them. At the bottom the nuclei merge into sheets and tubes that physicists call nuclear pasta, thought to be the strongest material in the universe.' },
-  d: { name: 'Outer crust', transport: 'Conduction', comp: () => [['Iron and heavier nuclei', 0.95], ['Electrons', 0.05]],
-    text: 'A solid shell of iron nuclei a few hundred meters thick, ten billion times stronger than steel. When it cracks under the strain of the slowing spin, the pulsar’s rhythm jumps: a glitch.' },
-  e: { name: 'Atmosphere', transport: 'Light escapes to space', comp: () => [['Hydrogen and helium', 0.9], ['Heavier elements', 0.1]],
+  ...neutronStarSet(),
+  f: { ...NS.atmosphere,
     text: 'A layer of hot gas a few centimeters deep, flattened by gravity 200 billion times Earth’s. The magnetic field here is about ten trillion times Earth’s, and it channels particles into the two beams that sweep past us 30 times a second.' },
 };
 
