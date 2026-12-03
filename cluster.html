@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="event cluster">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="A star cluster, drawn at the age chosen below"></canvas>
+
+    <section class="ident">
+      <!-- nav -->
+      <div class="about" data-tab="Facts">
+        <p class="kicker">Star clusters</p>
+        <h1 id="name"></h1>
+        <p class="phase" id="lit"></p>
+        <p class="odd" id="odd" hidden></p>
+        <p class="blurb" id="text"></p>
+        <dl class="vitals" id="vitals"></dl>
+        <p class="unit" id="honest"></p>
+        <p class="examples" id="links"></p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" data-tab="Real clusters">
+      <h2>Its stars, sorted</h2>
+      <p class="hint">Each dot is one star: hotter to the left, brighter toward the top (a Hertzsprung–Russell diagram). An aging cluster burns down from the top.</p>
+      <figure id="hrBox">
+        <canvas id="hr" aria-label="The cluster's stars by surface temperature and brightness"></canvas>
+        <figcaption id="pick"></figcaption>
+      </figure>
+      <p class="note" id="counts"></p>
+      <h4>Real ones</h4>
+      <ul class="rows" id="rows"></ul>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <div class="choice" id="kinds"></div>
+      <div class="ageCtl">
+        <label class="mass">
+          <span>Age of the cluster <output id="ageOut" for="age"></output></span>
+          <input id="age" type="range" min="0" max="1000" step="1" />
+        </label>
+        <div class="marks" id="marks" aria-label="Real clusters, at their ages"></div>
+      </div>
+      <button id="play" type="button" aria-pressed="false">Play</button>
+    </footer>
+
+    <script type="module" src="/src/cluster/main.js"></script>
+  </body>
+</html>

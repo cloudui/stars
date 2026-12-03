@@ -1,6 +1,6 @@
 # Cosmodex
 
-A field guide to the universe: textbook diagrams you can poke. Cut a real star open in 3D, follow its life from cold cloud to remnant, set two stars in orbit, and light up a nebula.
+A field guide to the universe: textbook diagrams you can poke. Cut a real star open in 3D, follow its life from cold cloud to remnant, set two stars in orbit, light up a nebula, and age a cluster of stars.
 
 **Live:** https://stars.echen.io/
 
@@ -13,6 +13,7 @@ Six pages:
 - **How stars are born** (`birth.html`) and **How stars die** (`death.html`).
 - **Pairs of stars** (`binary.html`) and **Type Ia supernovae** (`typeia.html`).
 - **Nebulae** (`nebula.html`): five kinds of cloud, three of them one scene with a star you heat and move.
+- **Star clusters** (`cluster.html`): open and globular clusters on one slider for their age, with the HR diagram that dates them.
 - **How this was made** (`about.html`): what is computed, measured, rounded or only illustrated, that the site was built with AI, and its sources.
 
 On a phone the navigation folds into a menu and the side panels open as sheets, so the picture stays visible.
@@ -58,6 +59,10 @@ Every timeline starts at the star's birth, so the remnants can be scrubbed back 
 
 `typeia.html`. A white dwarf gains mass, from a companion or by merging with another white dwarf, until its carbon ignites near the 1.44-Sun limit and it is destroyed. With the light curve and what is left behind.
 
+## Star clusters
+
+`cluster.html`. Thousands of stars born together, the same age and makeup, differing only in mass. Drag the age from a million to 13 billion years and the cluster's HR diagram burns down from the top: the heaviest stars leave the main sequence first, and the turnoff they leave behind gives the cluster's age. The picture and the diagram show the same stars, so clicking one in either marks it in both and draws its whole path. Switch between a loose open cluster and a crowded, metal-poor globular, or start from the Orion Nebula Cluster, the Pleiades, the Hyades, Messier 67, 47 Tucanae or Messier 13.
+
 ## Run it
 
 ```bash
@@ -88,12 +93,12 @@ Two things are deliberately not to scale in the normal view: the star's on-scree
 - `src/binary/` – the pairs page: the orbit and Roche lobe model with its real pairs, the drawing, and the panels
 - `src/typeia/` – the Type Ia page, same layout as `src/death/`
 - `src/nebula/` – the nebulae page: the classification and its physics, the drawing, and the spectrum panel
+- `src/cluster/` – the clusters page: the stars and their approximate lives, the picture and HR diagram, and the panels
 - `src/about/` – the about page: accuracy, the AI disclosure and sources
 - `src/death/` – the star death page: the classification and remnant model, the animated endings, and the mass scale
 - `scripts/og.html` – draws the link-preview image
 
 ## Ideas for later
 
-- Star clusters on the HR diagram
 - A star before the main sequence (a T Tauri star)
 - A sky or galaxy view to pick well-known stars from, with constellations and each star's place on the HR diagram

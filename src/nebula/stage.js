@@ -34,7 +34,7 @@ function noise(x, y, seed, wrap = 0) {
   return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
 }
 /** Noise at several scales added together. `ridged` turns it into thin bright threads. */
-function fbm(x, y, octaves, seed, wrap = 0, ridged = false) {
+export function fbm(x, y, octaves, seed, wrap = 0, ridged = false) {
   let sum = 0, amp = 0.5, total = 0;
   for (let o = 0; o < octaves; o++) {
     const n = noise(x, y, seed + o * 13, wrap);

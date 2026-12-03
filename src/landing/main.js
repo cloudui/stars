@@ -16,6 +16,24 @@ mountWordmark(document.querySelector('.hero h1'), { still });
 // ---------- the ways in ----------
 
 const rays = (r0, r1, n = 8) => Array.from({ length: n }, (_, i) => `<path d="M0,${-r0}V${-r1}" transform="rotate(${(i * 360) / n})"/>`).join('');
+// A cluster for its card: a crowd of faint stars, thicker toward the middle, with a few bright blue ones and two
+// orange giants. The same every time (a fixed seed).
+function clusterArt() {
+  let s = 11;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  let out = '';
+  for (let i = 0; i < 90; i++) {
+    const a = r() * 6.2832, d = 3 + 44 * r() ** 1.15;
+    const x = (110 + Math.cos(a) * d * 1.75).toFixed(1), y = (48 + Math.sin(a) * d * 0.95).toFixed(1);
+    const bright = i < 8, giant = i === 8 || i === 9;
+    const size = (bright ? 2.6 + r() * 2 : giant ? 3 : 0.6 + r() * 0.9).toFixed(1);
+    const fill = bright ? '#bcd0ff' : giant ? '#ff9a5c' : ['#fff1dc', '#ffd9a8', '#dbe8ff'][i % 3];
+    if (bright) out += `<circle cx="${x}" cy="${y}" r="${(size * 2.6).toFixed(1)}" fill="rgba(150,180,255,.16)"/>`;
+    out += `<circle cx="${x}" cy="${y}" r="${size}" fill="${fill}"${bright || giant ? '' : ` opacity="${(0.45 + r() * 0.5).toFixed(2)}"`}/>`;
+  }
+  return out;
+}
+
 const CARDS = [
   {
     href: 'life', title: 'The life of a star', tag: 'Start here',
@@ -114,6 +132,11 @@ const CARDS = [
         <ellipse cx="84" cy="58" rx="16" ry="10" fill="rgba(3,4,10,.9)"/></g>
       <path d="M118,34V58M106,46H130" stroke="rgba(255,255,255,.6)"/><circle cx="118" cy="46" r="3" fill="#fff"/>`,
   },
+  {
+    href: 'cluster', title: 'Star clusters', tag: 'Open and globular',
+    text: 'A thousand stars born together, on one slider for their age.',
+    art: clusterArt(),
+  },
 ];
 
 // The cards in groups, the same groups as the nav. A new kind of page gets a group here too.
@@ -122,6 +145,7 @@ const CARD_GROUPS = [
   ['Births and deaths', ['birth', 'death']],
   ['Pairs of stars', ['binary', 'typeia']],
   ['Nebulae', ['nebula']],
+  ['Clusters', ['cluster']],
 ];
 $('cards').innerHTML = CARD_GROUPS.map(([name, hrefs]) => `
   <section class="cardGroup" style="--n:${hrefs.length}">

@@ -16,7 +16,7 @@ export const START = [
   {
     id: 'cloud', kind: 'cloud', name: 'Cold cloud', sub: 'where every star begins',
     text: 'A giant molecular cloud: hydrogen and a little dust at 10 to 20 degrees above absolute zero, tens of light-years across and holding up to a million Suns of gas. Gravity breaks it into clumps, and each clump becomes a star. The nearest large one is the Orion Nebula, about 1,300 light-years away.',
-    links: [{ href: 'birth', label: 'Watch stars being born' }, { href: 'nebula?kind=dark', label: 'Dark, reflection and emission nebulae' }],
+    links: [{ href: 'birth', label: 'Watch stars being born' }, { href: 'nebula?kind=dark', label: 'Dark, reflection and emission nebulae' }, { href: 'cluster', label: 'Stars are born together: star clusters' }],
   },
   {
     id: 'proto', kind: 'proto', name: 'Protostar', sub: 'shining before fusion starts',

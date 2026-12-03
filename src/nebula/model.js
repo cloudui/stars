@@ -148,7 +148,7 @@ export const KINDS = {
       { name: 'The Iris Nebula', sub: 'Cepheus, about 1,300 light-years; lit by one hot B-type star', set: { T: 18000, d: 1 } },
       { name: 'Messier 78', sub: 'Orion, about 1,350 light-years', set: { T: 18000, d: 3 } },
     ],
-    links: [],
+    links: [['cluster?c=pleiades', 'The Pleiades as a cluster of stars']],
   },
   emission: {
     name: 'Emission nebula', short: 'Emission',
@@ -160,7 +160,7 @@ export const KINDS = {
       { name: 'The Lagoon Nebula', sub: 'Sagittarius, 4,000 to 5,000 light-years', set: { T: 44000, d: 1 } },
       { name: 'The Carina Nebula', sub: 'About 7,500 light-years; home of Eta Carinae', set: { T: 48000, d: 0 }, link: 'star?star=eta' },
     ],
-    links: [['birth?m=20', 'The kind of star that lights one']],
+    links: [['birth?m=20', 'The kind of star that lights one'], ['cluster?c=orion', 'The young cluster inside the Orion Nebula']],
   },
   planetary: {
     name: 'Planetary nebula', short: 'Planetary',
