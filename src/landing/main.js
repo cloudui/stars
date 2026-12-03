@@ -15,7 +15,6 @@ mountWordmark(document.querySelector('.hero h1'), { still });
 
 // ---------- the ways in ----------
 
-const rays = (r0, r1, n = 8) => Array.from({ length: n }, (_, i) => `<path d="M0,${-r0}V${-r1}" transform="rotate(${(i * 360) / n})"/>`).join('');
 const CARDS = [
   {
     href: 'life', title: 'The life of a star', tag: 'Start here',
@@ -39,14 +38,14 @@ const CARDS = [
   },
   {
     href: 'compare', title: 'Compare stars',
-    text: 'Eight stars side by side at one scale.',
+    text: 'Compare stars\u2019 size, brightness, and lifespan.',
     art: `<path d="M0,74H220" stroke="rgba(190,205,240,.3)"/>
       <circle cx="26" cy="71" r="3" fill="#dbe8ff"/><circle cx="52" cy="65" r="9" fill="#ff9a5c"/>
       <circle cx="92" cy="54" r="20" fill="#fff1dc"/><circle cx="246" cy="-44" r="118" fill="#ff8a5a"/>`,
   },
   {
     href: 'birth', title: 'How stars are born',
-    text: 'A cold cloud collapses and lights up.',
+    text: 'How a cold cloud of gas collapses into a star.',
     // A protostar seen edge-on, like L1527 in the James Webb image: the star is hidden behind a thin dark lane of
     // dust (its disk), and its light escapes up and down, lighting two hourglass lobes in the cloud. Faint jets run
     // out through the lobes, with knots where they ram into the gas.
@@ -72,7 +71,7 @@ const CARDS = [
   },
   {
     href: 'death', title: 'How stars die',
-    text: 'Fade out, shed a nebula, or explode.',
+    text: 'See whether a star ends as a white dwarf, a neutron star, or a black hole.',
     // A planetary nebula, like the Ring Nebula: the shell a dying star throws off, blue-green inside and red at
     // its ragged edge, with the white dwarf left in the middle.
     art: `<defs>
@@ -90,26 +89,55 @@ const CARDS = [
   },
   {
     href: 'binary', title: 'Pairs of stars',
-    text: 'Two stars, one orbit. Swell one until it spills.',
-    art: `<g fill="none" stroke="rgba(255,198,92,.5)" stroke-dasharray="2 4">
-        <path d="M122,48C108,26 62,22 46,48C62,74 108,70 122,48Z"/><path d="M122,48C132,34 160,32 172,48C160,64 132,62 122,48Z"/></g>
-      <path d="M118,47C134,46 142,42 150,40" fill="none" stroke="#ffe2be" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
-      <path d="M122,48C108,28 66,24 50,48C66,72 108,68 122,48Z" fill="#ff9a5c"/>
-      <circle cx="154" cy="48" r="11" fill="none" stroke="rgba(255,170,110,.6)" stroke-width="5"/>
-      <circle cx="154" cy="48" r="4" fill="#dbe8ff"/>`,
+    text: 'Binary orbits, gas spilling from one star onto the other, and X-ray binaries.',
+    // A giant filling its Roche lobe: it is pulled into a teardrop pointing at its partner, and gas leaves from the
+    // tip, curves round and lands on a small disk around a white dwarf. The dashed figure-eight is the two lobes.
+    art: `<defs>
+        <radialGradient id="pGiant" cx="84" cy="48" r="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#ffe0b0"/><stop offset=".45" stop-color="#ffa060"/><stop offset=".85" stop-color="#e0603c"/><stop offset="1" stop-color="#c04a36"/></radialGradient>
+        <radialGradient id="pHalo"><stop offset="0" stop-color="#ff9a5c" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a5c" stop-opacity="0"/></radialGradient>
+        <radialGradient id="pDisk"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#cfe0ff" stop-opacity=".9"/><stop offset=".65" stop-color="#ffc890" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a5c" stop-opacity="0"/></radialGradient>
+        <linearGradient id="pStream" x1="126" y1="48" x2="150" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb070" stop-opacity=".9"/><stop offset="1" stop-color="#ffe6c4" stop-opacity=".6"/></linearGradient>
+        <filter id="pSoft" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation=".9"/></filter>
+        <filter id="pGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+      </defs>
+      <g fill="none" stroke="rgba(190,205,240,.42)" stroke-dasharray="2 3">
+        <path d="M128,48C120,33 106,19 82,19A29,29 0 0 0 82,77C106,77 120,63 128,48Z"/><path d="M128,48C134,38 144,30 160,30A18,18 0 0 1 160,66C144,66 134,58 128,48Z"/></g>
+      <ellipse cx="82" cy="48" rx="56" ry="40" fill="url(#pHalo)"/>
+      <path d="M127,48C119,34 105,21 82,21A27,27 0 0 0 82,75C105,75 119,62 127,48Z" fill="url(#pGiant)" filter="url(#pSoft)"/>
+      <path d="M126,48C134,49 140,57 150,54" fill="none" stroke="url(#pStream)" stroke-width="1.8" stroke-linecap="round" filter="url(#pSoft)"/>
+      <ellipse cx="160" cy="48" rx="15" ry="5.5" fill="url(#pDisk)" transform="rotate(-10 160 48)" filter="url(#pSoft)"/>
+      <circle cx="150.5" cy="53.5" r="2.2" fill="#fff2dc" filter="url(#pGlow)"/>
+      <circle cx="160" cy="48" r="5" fill="#dbe8ff" opacity=".5" filter="url(#pGlow)"/><circle cx="160" cy="48" r="1.6" fill="#fff"/>`,
   },
   {
     href: 'typeia', title: 'Type Ia supernova',
-    text: 'A white dwarf gains too much and is destroyed.',
-    art: `<g transform="translate(126,48)">
-        <circle r="38" fill="rgba(150,190,255,.08)" stroke="rgba(190,215,255,.7)" stroke-width="1.5"/>
-        <g stroke="#ffc65c" stroke-width="1.4" stroke-linecap="round">${rays(14, 32, 20)}</g>
-        <circle r="9" fill="#fff"/></g>
-      <circle cx="44" cy="56" r="20" fill="#ff8a5a"/>`,
+    text: 'How a white dwarf pushed past 1.44 Suns blows itself apart.',
+    // What is left of a Type Ia, like Tycho's remnant or SN 1006: a thin shell of debris with a sharp blue-white
+    // rim where it hits the gas around it, faint warm ejecta inside, and nothing at the center, because the white
+    // dwarf is destroyed outright.
+    art: `<defs>
+        <radialGradient id="tShell" cx="110" cy="48" r="42" gradientUnits="userSpaceOnUse">
+          <stop offset=".72" stop-color="#ffb080" stop-opacity="0"/><stop offset=".84" stop-color="#ffc898" stop-opacity=".3"/>
+          <stop offset=".9" stop-color="#e6eeff" stop-opacity=".75"/><stop offset=".94" stop-color="#9fbcff" stop-opacity=".95"/>
+          <stop offset="1" stop-color="#7fa0ff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="tEject" cx="110" cy="48" r="38" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset=".6" stop-color="#fff" stop-opacity=".3"/>
+          <stop offset=".88" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <filter id="tRag" x="-30%" y="-30%" width="160%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="4" seed="11"/>
+          <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".5"/></filter>
+        <filter id="tClump" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="3" seed="5" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 .6  0 0 0 0 .38  2.4 0 0 0 -1.05" result="c"/>
+          <feComposite in="c" in2="SourceGraphic" operator="in"/><feGaussianBlur stdDeviation="1"/></filter>
+      </defs>
+      <circle cx="110" cy="48" r="38" fill="url(#tEject)" filter="url(#tClump)"/>
+      <circle cx="110" cy="48" r="42" fill="url(#tShell)" filter="url(#tRag)"/>`,
   },
   {
     href: 'nebula', title: 'Nebulae',
-    text: 'Heat a star and watch a dark cloud turn blue, then red.',
+    text: 'Clouds of gas and dust, where stars are born and what\u2019s left when they die.',
     art: `<g class="blur"><ellipse cx="96" cy="50" rx="58" ry="30" fill="rgba(255,80,110,.5)"/><ellipse cx="140" cy="42" rx="40" ry="24" fill="rgba(110,150,255,.5)"/>
         <ellipse cx="84" cy="58" rx="16" ry="10" fill="rgba(3,4,10,.9)"/></g>
       <path d="M118,34V58M106,46H130" stroke="rgba(255,255,255,.6)"/><circle cx="118" cy="46" r="3" fill="#fff"/>`,
