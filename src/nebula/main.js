@@ -9,7 +9,7 @@ import '../chrome.js';
 import * as THREE from 'three';
 import { createBackground } from '../scene/background.js';
 import { fadeWhenMore } from '../fade.js';
-import { KINDS, LINES, FACTS, AGE, T_LO, T_HI, D_HI, CLOUD_R, IONIZE_T, cloud, planetary, remnant, spectralType } from './model.js';
+import { KINDS, LINES, FACTS, AGE, T_LO, T_HI, D_HI, CLOUD_R, IONIZE_T, cloud, planetary, remnant, spectralType, oxygen } from './model.js';
 import { drawNebula } from './stage.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -68,19 +68,24 @@ const SX0 = 8, SX1 = 292, NM0 = 400, NM1 = 700;
 const sx = (nm) => SX0 + ((nm - NM0) / (NM1 - NM0)) * (SX1 - SX0);
 const BAND = Array.from({ length: 31 }, (_, i) => NM0 + i * 10);
 
-function drawSpectrum(kind, o) {
+function drawSpectrum(shownKind, o) {
+  // A planetary nebula whose core is still cool shows only reflected light.
+  const kind = shownKind === 'planetary' && !o.glows ? 'reflection' : shownKind;
   const sp = KINDS[kind].spectrum;
+  // Oxygen's green lines need a very hot star, so they fade out for cooler ones.
+  const ox = kind === 'emission' || kind === 'planetary' ? oxygen(o.T) : 1;
   // Reflected light keeps the star's colors, with the blue end strengthened.
-  const tilt = (nm) => (kind === 'reflection' ? clamp(0.35 + (700 - nm) / 330) * clamp(0.5 + o.shine * 0.6) : sp.glow);
+  const tilt = (nm) => (kind === 'reflection' ? clamp(0.35 + (700 - nm) / 330) * clamp(0.5 + (o.shine ?? 0.6) * 0.6) : sp.glow);
   const stops = BAND.map((nm) => `<stop offset="${((nm - NM0) / (NM1 - NM0)) * 100}%" stop-color="rgb(${hue(nm)})" stop-opacity="${tilt(nm).toFixed(2)}"/>`).join('');
-  const dim = kind === 'planetary' && !o.glows ? 0 : 1;
-  const lines = Object.entries(sp.lines).map(([id, s]) => {
-    const [nm] = LINES[id], c = hue(nm);
-    return `<rect x="${sx(nm) - 1.4}" y="${50 - 34 * s}" width="2.8" height="${34 * s + 4}" fill="rgb(${c})" opacity="${dim}" style="filter:drop-shadow(0 0 3px rgb(${c}))"/>`;
+  const strength = (id, s) => (id === 'O3' || id === 'O3b' ? s * ox : s);
+  const lines = Object.entries(sp.lines).map(([id, s0]) => {
+    const s = strength(id, s0), [nm] = LINES[id], c = hue(nm);
+    if (s < 0.02) return '';
+    return `<rect x="${sx(nm) - 1.4}" y="${50 - 34 * s}" width="2.8" height="${34 * s + 4}" fill="rgb(${c})" style="filter:drop-shadow(0 0 3px rgb(${c}))"/>`;
   }).join('');
   // The star's own dark lines, carried along in reflected light.
   const darkLines = kind === 'reflection' ? [656.3, 486.1, 434.0, 410.2].map((nm) => `<rect x="${sx(nm) - 0.8}" y="16" width="1.6" height="38" fill="#03040a" opacity=".85"/>`).join('') : '';
-  const named = Object.entries(sp.lines).filter(([id, s]) => s >= 0.6 && LINES[id][1]).sort((a, b) => LINES[a[0]][0] - LINES[b[0]][0]);
+  const named = Object.entries(sp.lines).filter(([id, s]) => strength(id, s) >= 0.6 && LINES[id][1]).sort((a, b) => LINES[a[0]][0] - LINES[b[0]][0]);
   const names = named.map(([id], i) => {
     const [nm, name] = LINES[id];
     const anchor = i === 0 ? 'start' : i === named.length - 1 ? 'end' : 'middle';
@@ -93,7 +98,7 @@ function drawSpectrum(kind, o) {
     <rect class="frame" x="${SX0}" y="16" width="${SX1 - SX0}" height="38" rx="2"/>
     <text x="${SX0}" y="10">violet, 400 nm</text><text x="${SX1}" y="10" text-anchor="end">red, 700 nm</text>
     ${names || `<text x="${(SX0 + SX1) / 2}" y="70" text-anchor="middle">${kind === 'dark' ? 'nothing to see in visible light' : 'every color, no bright lines'}</text>`}`;
-  $('specNote').textContent = kind === 'planetary' && !o.glows ? 'Not glowing yet. The core is still too cool to ionize the shell, so it shows only by reflected light, like a reflection nebula.' : sp.note;
+  $('specNote').textContent = shownKind === 'planetary' && !o.glows ? 'Not glowing yet. The core is still too cool to ionize the shell, so it shows only by reflected light, like a reflection nebula.' : sp.note;
 }
 
 // ---------- the panels ----------
@@ -128,25 +133,26 @@ function render() {
 
   // The left column.
   $('name').textContent = k.name;
-  $('lit').textContent = k.lit;
+  $('lit').textContent = o.mixed ? `${k.lit}, with ${o.inside ? 'a glowing patch around the star' : 'a glowing rim on the side facing it'}` : k.lit;
   $('text').textContent = k.text;
   let vitals, honest;
   if (!shellScene) {
     const sp = spectralType(T);
     const why = kind === 'emission' ? 'yes: its gas is ionized'
-      : T >= IONIZE_T ? 'not from here: its ultraviolet light is used up before it arrives'
-        : `no: the star is under ${kelvin(IONIZE_T)}`;
+      : o.mixed ? (o.inside ? 'only a small patch around it' : 'only a thin rim on the side facing it')
+        : o.Q ? 'no: too little ultraviolet reaches it'
+          : `no: stars under about ${kelvin(IONIZE_T)} give off too little ultraviolet`;
     vitals = [
       ['The star', `${kelvin(T)} <small>${sp.name}, spectral type ${sp.letter}</small>`],
       ['Its brightness', suns(o.L)],
       ['Where it is', o.inside ? 'inside the cloud' : `${sig(o.gap)} light-years from the cloud’s edge`],
       ['Can it make the cloud glow?', why],
-      ['Its ultraviolet reaches', o.bubble >= 0.05 ? `${ly(o.bubble)} <small>in gas of 100 atoms per cm³</small>` : 'almost nowhere'],
-      ['The cloud looks', kind === 'emission' ? 'red and pink' : kind === 'reflection' ? `blue, ${o.shine > 0.6 ? 'and bright' : o.shine > 0.3 ? 'and faint' : 'and very faint'}` : 'black against the sky'],
+      ['Its ultraviolet gets into the cloud', o.depth >= 0.05 ? `${ly(o.depth)} <small>in gas of 100 atoms per cm³</small>` : 'almost nowhere'],
+      ['The cloud looks', kind === 'emission' ? (o.share < 0.8 && o.shine > 0.3 ? 'red where it glows, blue beyond' : 'red and pink') : o.mixed ? `blue, with a red ${o.inside ? 'glow near the star' : 'rim'}` : kind === 'reflection' ? `blue, ${o.shine > 0.6 ? 'and bright' : o.shine > 0.3 ? 'and faint' : 'and very faint'}` : 'black against the sky'],
       ['Temperature of the cloud', kind === 'emission' ? 'about 10,000 K <small>where it glows</small>' : '10 to 20 K <small>about −260 °C</small>'],
       ['The cloud', `${CLOUD_R * 2} light-years across`],
     ];
-    honest = 'One picture, to one scale, and the ruler shows it. The star’s brightness for its temperature is that of an ordinary star, not a giant. Real clouds are lumpy, so real glowing bubbles are ragged, and how far ultraviolet light reaches depends strongly on how dense the gas is. The threshold for a cloud to show by reflected light is a simple rule, not a measurement.';
+    honest = 'One picture, to one scale, and the ruler shows it. The star’s brightness for its temperature is that of an ordinary star, not a giant. The 25,000 K line is a soft one: a slightly cooler star still lights a small patch. How far ultraviolet light gets depends strongly on how dense the gas is, and the space outside the cloud is treated as empty. The threshold for a cloud to show by reflected light is a simple rule, not a measurement.';
   } else if (kind === 'planetary') {
     vitals = [
       ['Age', years(o.age)],
@@ -156,21 +162,21 @@ function render() {
       ['Growing at', `${o.speed} km/s`],
       ['Gas in the shell', 'about 0.1 to 0.5 Suns'],
       ['Seen for', 'about 20,000 years'],
-      ['In our galaxy now', 'about 3,000 known'],
+      ['In our galaxy now', 'about 4,000 known'],
     ];
-    honest = 'The shell stays about the same size on screen as it grows, so read its real width from the ruler. The speed and the central star’s temperature are typical values. Real planetary nebulae are rarely round: most have two lobes, rings or jets, shaped by a companion star or by magnetic fields.';
+    honest = 'The shell grows far less on screen than in reality (about 3 times, against 250), so read its real width from the ruler. The speed is a typical value, and the central star’s temperature follows a middling track: heavier cores heat up much faster. Real planetary nebulae are rarely round: most have two lobes, rings or jets, shaped by a companion star or by magnetic fields.';
   } else {
     vitals = [
       ['Age', years(o.age)],
       ['Width', ly(2 * o.radius)],
       ['Stage', o.stage],
       ['Edge moving at', `${sig(o.speed)} km/s`],
-      ['Gas behind the shock', kelvin(o.T)],
+      ['Gas behind the shock', o.T > 5e7 ? 'tens of millions of K <small>its electrons; the heavier particles are hotter still</small>' : kelvin(o.T)],
       ['Shines mostly in', o.T > 2e6 ? 'X-rays and radio waves' : o.T > 1e5 ? 'ultraviolet and visible threads' : 'visible threads, fading'],
       ['Energy of the explosion', '10⁴⁴ joules <small>the Sun’s whole output for 8 billion years</small>'],
       ['Gone after', 'about 100,000 years'],
     ];
-    honest = 'The shell stays about the same size on screen as it grows, so read its real width from the ruler. Sizes and speeds are for a standard explosion in gas of 1 atom per cubic centimeter; real remnants differ by a factor of a few. The Crab is smaller and slower than this for its age, because it is driven by its pulsar and has no fast outer shell.';
+    honest = 'The shell grows far less on screen than in reality, so read its real width from the ruler. Sizes and speeds are for a standard explosion in gas of 1 atom per cubic centimeter; real remnants differ by a factor of a few, larger in thinner gas. The dot in the middle is the neutron star a collapsing star leaves: a Type Ia leaves none, and a real one is kicked off center.';
   }
   $('vitals').innerHTML = vitals.map(([key, v]) => `<div><dt>${key}</dt><dd>${v}</dd></div>`).join('');
   $('honest').textContent = honest;

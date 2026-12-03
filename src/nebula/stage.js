@@ -6,7 +6,7 @@
 import { useCtx, glow, star as disk, shell, clumps, clamp, lerp, mix, rgba, WHITE, TEAL, CRIMSON, AMBER, HOT } from '../death/stage.js';
 import { blackbody } from '../scene/star.js';
 import { BONE, FAINT, font, label } from '../compare/common.js';
-import { CLOUD_R } from './model.js';
+import { CLOUD_R, oxygen } from './model.js';
 
 const TAU = Math.PI * 2;
 function rng(seed) {
@@ -68,36 +68,67 @@ function cloudField(N) {
   return cloudTex;
 }
 
+/**
+ * How much of the star's ultraviolet light has been used up on the way to each spot, on a coarse grid.
+ * The balance is the one behind the Strömgren radius: the light is spent ionizing the gas it passes,
+ * at a rate that goes as the density squared, so thin gas costs almost nothing and a dense knot stops it.
+ */
+function ultraviolet(tex, o, starY) {
+  const G = 120, used = new Float32Array(G * G), { N, rho } = tex, K = 28;
+  const at = (x, y) => {
+    const i = Math.floor(((x / CLOUD_R / SPAN) + 1) / 2 * N), j = Math.floor(((y / CLOUD_R / SPAN) + 1) / 2 * N);
+    return i < 0 || j < 0 || i >= N || j >= N ? 0 : rho[j * N + i];
+  };
+  for (let j = 0; j < G; j++) {
+    for (let i = 0; i < G; i++) {
+      const x = ((i + 0.5) / G * 2 - 1) * SPAN * CLOUD_R, y = ((j + 0.5) / G * 2 - 1) * SPAN * CLOUD_R;
+      const dx = x - o.d, dy = y - starY, dist = Math.hypot(dx, dy), step = dist / K;
+      let sum = 0;
+      for (let k = 0; k < K; k++) {
+        const f = (k + 0.5) / K, n = (at(o.d + dx * f, starY + dy * f) + 0.02) / 0.55; // 1 is the density the bubble is quoted for
+        sum += (dist * f) ** 2 * n * n * step;
+      }
+      used[j * G + i] = sum;
+    }
+  }
+  return { G, used, budget: o.bubble ** 3 / 3 };
+}
+
 /** Light the cloud for the star in `o`, and paint it into the texture. */
-function paintCloud(tex, o, c, starY) {
+function paintCloud(tex, o, c, starY, o3) {
   const key = `${o.T}|${o.d}`;
   if (tex.key === key) return;
   tex.key = key;
   const { N, rho } = tex, img = tex.ctx.createImageData(N, N), out = img.data;
-  const blue = mix(c, [110, 150, 255], 0.65).map((v) => v / 255);
+  const blue = mix(c, [95, 140, 255], 0.8).map((v) => v / 255);
+  const uv = o.bubble > 0.05 ? ultraviolet(tex, o, starY) : null;
   for (let j = 0; j < N; j++) {
     for (let i = 0; i < N; i++) {
       const p = rho[j * N + i];
       if (p <= 0.004) continue;
       const x = ((i + 0.5) / N * 2 - 1) * SPAN * CLOUD_R, y = ((j + 0.5) / N * 2 - 1) * SPAN * CLOUD_R;
       const dist = Math.hypot(x - o.d, y - starY);
-      let dust = 1 - Math.exp(-3.4 * p), R = 0, G = 0, B = 0;
-      // Ultraviolet light is used up sooner in dense gas, so thick knots stay dark while thin gas around them glows.
-      const reach = o.bubble * (0.6 / (p + 0.25)) ** 0.67;
-      // How far inside the ionized zone this spot is: 1 well inside, 0 outside, with a soft edge between,
-      // so a dense knot the ultraviolet cannot enter shows as a dark globule with a glowing rim, not a cut-out.
-      const w = o.bubble > 0.3 ? clamp((reach - dist) / (0.22 * reach)) : 0, ion = w * w * (3 - 2 * w);
+      let dust = 1 - Math.exp(-3.4 * p), R = 0, G = 0, B = 0, ion = 0, spent = 1;
+      if (uv) {
+        // Read the coarse grid smoothly.
+        const gx = clamp((i + 0.5) / N * uv.G - 0.5, 0, uv.G - 1.001), gy = clamp((j + 0.5) / N * uv.G - 0.5, 0, uv.G - 1.001);
+        const ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy, q = iy * uv.G + ix;
+        const used = lerp(lerp(uv.used[q], uv.used[q + 1], fx), lerp(uv.used[q + uv.G], uv.used[q + uv.G + 1], fx), fy);
+        spent = used / uv.budget;
+        // Ionized where light is left, with a soft edge, so a knot it cannot enter is a dark globule with a glowing rim.
+        const w = clamp((1 - spent) / 0.3); ion = w * w * (3 - 2 * w);
+      }
       if (ion > 0) {
-        const f = dist / reach, rim = clamp((f - 0.72) * 3.6), near = clamp(1 - dist / (o.bubble * 0.3 + 0.01));
+        const rim = clamp((spent - 0.62) * 3), near = o3 * clamp(1 - dist / (o.bubble * 0.3 + 0.01));
         const e = ion * (1 - Math.exp(-1.7 * p)) * (0.4 + 0.75 * tex.fine[j * N + i] ** 2) * (0.75 + 0.7 * rim);
-        // Red hydrogen, with green-blue oxygen close to the star and a brighter edge where the ultraviolet runs out.
+        // Red hydrogen, with green-blue oxygen close to a very hot star and a brighter edge where the ultraviolet runs out.
         R = e * (1 - 0.55 * near + 0.1 * rim); G = e * (0.3 + 0.5 * near + 0.3 * rim); B = e * (0.4 + 0.4 * near + 0.15 * rim);
         dust *= 1 - 0.55 * ion;
       }
       if (ion < 1) {
-        // Dust scatters starlight. Thin dust glows; thick dust shadows itself.
+        // Dust scatters starlight: brightest close to the star, and thick dust shadows itself.
         const lit = clamp(Math.log10(Math.max(o.L / Math.max(dist, 1) ** 2, 1e-9)) / 3);
-        const s2 = (1 - ion) * lit * p * Math.exp(-2.2 * p) * 3.4 * (0.6 + 0.6 * tex.fine[j * N + i]);
+        const s2 = (1 - ion) * lit * lit * p * Math.exp(-3.5 * p) * 7.5 * (0.6 + 0.6 * tex.fine[j * N + i]);
         R += blue[0] * s2; G += blue[1] * s2; B += blue[2] * s2;
       }
       const top = Math.max(R, G, B), a = Math.max(dust, Math.min(1, top)), k = j * N * 4 + i * 4;
@@ -119,8 +150,11 @@ function shellField(N) {
       const rad = Math.hypot(u, v), th = Math.atan2(v, u) / (2 * Math.PI) + 0.5;
       // Long thin threads lying along the shell: noise stretched around the circle.
       const wob = 0.12 * (fbm(u * 3, v * 3, 3, 31) - 0.5);
-      threads[k] = fbm(th * 13, (rad + wob) * 26, 4, 41, 13, true) ** 9 * 5 + fbm(th * 6, (rad + wob * 1.5) * 12, 3, 47, 6, true) ** 10 * 3;
-      knots[k] = Math.max(0, fbm(u * 9, v * 9, 5, 53) - 0.4) ** 1.4 * 9;
+      // They belong to the shell: bright near the rim, with only a few crossing the face, and none at the very middle.
+      const onShell = Math.exp(-(((rad - 0.93) / 0.13) ** 2)) + 0.22 * clamp(rad * 1.6 - 0.35);
+      threads[k] = (fbm(th * 13, (rad + wob) * 26, 4, 41, 13, true) ** 9 * 5 + fbm(th * 6 + wob * 4, (rad + wob * 2.2) * 9, 3, 47, 6, true) ** 9 * 4) * onShell;
+      const ku = u + 0.08 * (fbm(u * 5 + 2, v * 5, 3, 91) - 0.5), kv = v + 0.08 * (fbm(u * 5, v * 5 + 4, 3, 97) - 0.5);
+      knots[k] = Math.max(0, fbm(ku * 10, kv * 10, 6, 53) - 0.4) ** 1.4 * 9;
       pick[k] = fbm(u * 4.5 + 9, v * 4.5, 4, 67);
     }
   }
@@ -144,12 +178,12 @@ function paintShell(tex, young, fade) {
       const edge = clamp((1.02 - rad) * 14);
       // Young: a ring of bright knots of debris inside the shock, and a smooth blue glow. Old: fine threads on the shell.
       const ring = Math.exp(-(((rad - 0.72) / 0.2) ** 2));
-      const bY = ring * tex.knots[k] * 1.5, bO = limb * tex.threads[k] * 1.5;
+      const bY = ring * tex.knots[k] * 1.5, bO = (0.5 + limb) * tex.threads[k] * 1.3;
       const b = (young * bY + (1 - young) * bO) * edge, sel = tex.pick[k];
       // Colors as in photographs: red from hydrogen and sulfur, green-blue from oxygen.
       const t = clamp((sel - 0.42) / 0.16), t2 = clamp((sel - 0.5) / 0.14);
       const warm = [lerp(1, 0.4, t), lerp(0.36, 0.9, t), lerp(0.38, 0.82, t)], hot = [lerp(1, 0.55, t2), lerp(0.66, 0.9, t2), lerp(0.46, 0.84, t2)];
-      const haze = young * 0.3 * clamp(1 - rad * rad) + 0.07 * limb * edge;
+      const haze = young * 0.16 * clamp(1 - rad * rad) + 0.05 * limb * edge;
       let R = b * lerp(warm[0], hot[0], young) + haze * 0.55, G = b * lerp(warm[1], hot[1], young) + haze * 0.68, B = b * lerp(warm[2], hot[2], young) + haze;
       const top = Math.max(R, G, B);
       if (top <= 0.003) continue;
@@ -182,10 +216,10 @@ function ruler(g, cx, y, pxPerLy, maxPx) {
   g.restore();
 }
 
-function cloudScene(g, cx, cy, U, o, time, narrow) {
+function cloudScene(g, cx, cy, U, o, time, narrow, roomRight) {
   const R = U * 0.42, px = R / CLOUD_R; // pixels per light-year
   // Where the star is drawn: at its true place if that is on the stage, else held at the edge.
-  const edge = U * (narrow ? 0.95 : 1.3), sx = cx + Math.min(o.d * px, edge), sy = cy - U * 0.04;
+  const edge = Math.min(U * (narrow ? 0.95 : 1.3), roomRight), sx = cx + Math.min(o.d * px, edge), sy = cy - U * 0.04;
   const off = o.d * px > edge;
   const c = starColor(o.T);
 
@@ -200,11 +234,12 @@ function cloudScene(g, cx, cy, U, o, time, narrow) {
 
   // The cloud: dust that hides what is behind it, and whatever light the star draws from it.
   const tex = cloudField(narrow ? 420 : 640);
-  paintCloud(tex, o, c, -(0.04 * U) / px);
+  paintCloud(tex, o, c, -(0.04 * U) / px, oxygen(o.T));
   g.globalCompositeOperation = 'source-over';
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(tex.canvas, cx - SPAN * R, cy - SPAN * R, 2 * SPAN * R, 2 * SPAN * R);
-  if (o.bubble * px > 6 && o.bubble > o.gap) {
+  const ring = o.inside && o.bubble * px > R * 0.8;
+  if (ring) {
     // How far the star's ultraviolet light would reach in gas of even density.
     const rb = Math.min(o.bubble * px, U * 1.6);
     g.strokeStyle = 'rgba(255,170,150,.2)'; g.lineWidth = 1; g.setLineDash([3, 5]);
@@ -214,9 +249,9 @@ function cloudScene(g, cx, cy, U, o, time, narrow) {
   g.globalCompositeOperation = 'lighter';
   point(g, sx, sy, clamp(1.6 + Math.log10(o.L + 1) * 0.55, 1.6, 5.5), c, off ? 0.7 : 1);
   g.globalCompositeOperation = 'source-over';
-  if (off) label(g, 'the star is off this picture, farther right →', sx, sy + 34, FAINT, font(11.5), 'right');
+  if (off) label(g, 'the star is farther right than shown →', sx + 8, sy + 34, FAINT, font(11.5), 'right');
   else label(g, 'the star', sx, sy + 30, FAINT, font(11.5));
-  if (o.kind === 'emission' && !narrow) label(g, 'dashed: how far its ultraviolet light reaches', sx, Math.max(sy - Math.min(o.bubble * px, U * 0.9) - 8, 84), FAINT, font(11.5));
+  if (ring && !narrow) label(g, 'dashed: how far its ultraviolet light reaches', sx, Math.max(sy - Math.min(o.bubble * px, U * 0.9) - 8, 84), FAINT, font(11.5));
   return { px, bottom: cy + R * 1.18 };
 }
 
@@ -228,9 +263,11 @@ function planetaryScene(g, cx, cy, U, o, time) {
   g.save(); g.translate(cx, cy); g.rotate(-0.45); g.scale(1, 0.82);
   if (lit) {
     shell(0, 0, Rpx, CRIMSON, o.fade * 0.9, 0.3);
-    shell(0, 0, Rpx * 0.62, TEAL, o.fade, 0.45);
-    glow(0, 0, Rpx * 0.5, [[0, rgba(TEAL, 0.25)], [1, rgba(TEAL, 0)]], o.fade);
-    clumps(0, 0, Rpx * 0.86, [CRIMSON, AMBER, TEAL], o.fade, time);
+    // Green-blue oxygen only shows once the core is hot enough; before that the whole shell is red.
+    const ox = oxygen(o.T), inner = mix(CRIMSON, TEAL, ox);
+    shell(0, 0, Rpx * 0.62, inner, o.fade, 0.45);
+    glow(0, 0, Rpx * 0.5, [[0, rgba(inner, 0.25)], [1, rgba(inner, 0)]], o.fade);
+    clumps(0, 0, Rpx * 0.86, ox > 0.5 ? [CRIMSON, AMBER, TEAL] : [CRIMSON, AMBER], o.fade, time);
   } else {
     // Before the core is hot enough, the shell shows only by reflected light.
     const dusty = mix(c, [150, 170, 230], 0.5);
@@ -268,7 +305,8 @@ export function drawNebula(ctx, w, h, o, time) {
   let made;
   if (o.kind === 'planetary') made = planetaryScene(ctx, cx, cy, U, o, time);
   else if (o.kind === 'remnant') made = remnantScene(ctx, cx, cy, U, o, time, narrow);
-  else made = cloudScene(ctx, cx, cy, U, o, time, narrow);
+  // On a wide window the right-hand panel starts about three quarters of the way across.
+  else made = cloudScene(ctx, cx, cy, U, o, time, narrow, narrow ? w / 2 - 24 : w * 0.72 - cx);
   ctx.restore();
   // The ruler sits just under whatever was drawn.
   ruler(ctx, cx, made.bottom + 18, made.px, U * 0.7);

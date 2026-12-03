@@ -9,10 +9,17 @@
 //
 // What is computed: the size of the glowing bubble around a hot star is the
 // Strömgren radius, the distance at which the star's ionizing light is used
-// up, for gas of 100 hydrogen atoms per cubic centimeter. A supernova
-// remnant's size follows the standard stages (free expansion at 10,000 km/s
-// until it has swept up about its own mass, then the Sedov–Taylor law, radius
-// growing as time to the power 0.4, then slower still once it cools).
+// up, for gas of 100 hydrogen atoms per cubic centimeter. The space outside
+// the cloud is treated as nearly empty, so a hot star outside it ionizes a
+// skin on the side facing it. The drawing follows the same balance along the
+// line from the star to each spot, so dense knots cast shadows. A supernova
+// remnant's size follows the standard stages (debris coasting at 10,000
+// km/s, then the Sedov–Taylor law, radius growing as time to the power 0.4,
+// then slower still once it cools after about 30,000 years), blended
+// smoothly, with the speed taken from the slope.
+//
+// Reviewed 2026-12-02 by a second model against the literature; see the
+// fact-check log in CLAUDE.md for what was corrected.
 //
 // What is representative: a star's brightness and its output of ionizing
 // light as a function of temperature are rounded main-sequence values (after
@@ -24,9 +31,7 @@
 // Checked by web search on 2026-12-02: Theta1 Orionis C at 39,000 K; the
 // distances and ages of the Horsehead, Barnard 68, the Ring, the Helix,
 // Cassiopeia A, the Veil and the Lagoon; Huggins's 1864 spectrum. Not yet
-// checked against a source: the Coalsack, the Pleiades, the Witch Head, M78,
-// the Carina Nebula and Cat's Eye figures, the 25,000 K threshold, the
-// composition of interstellar gas, and the count of planetary nebulae.
+// checked against a source: the Iris Nebula figures and Tycho's remnant.
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -62,35 +67,52 @@ export function cloud(T, d) {
   // Strömgren radius in light-years for 100 atoms per cubic centimeter: 10 light-years for 1e49 photons a second.
   const bubble = Q ? 10 * (Q / 1e49) ** (1 / 3) : 0;
   const gap = Math.max(d - CLOUD_R, 0); // from the star to the near edge of the cloud
+  const inside = d < CLOUD_R;
   // Starlight reaching the cloud, in Suns per square light-year, and how brightly the dust shows by it.
   const light = L / Math.max(gap, 1) ** 2;
   const shine = clamp(Math.log10(Math.max(light, 1e-9)) / 3);
-  const ionizes = T >= IONIZE_T && bubble > gap;
-  const kind = ionizes ? 'emission' : shine >= 0.12 ? 'reflection' : 'dark';
-  return { T, d, L, Q, bubble, gap, light, shine, ionizes, kind, inside: d < CLOUD_R };
+  // How far into the cloud the ultraviolet gets. Inside the cloud that is the bubble. From outside, the
+  // space between is nearly empty, so the light arrives thinned only by distance and ionizes a skin on
+  // the side facing the star: depth = bubble³ / (3 × gap²), from the same balance as the bubble.
+  const depth = !Q ? 0 : inside ? bubble : Math.min(bubble ** 3 / (3 * Math.max(gap, 0.5) ** 2), 2 * CLOUD_R);
+  const glows = depth >= 0.05;
+  const share = clamp(depth / (inside ? CLOUD_R * 1.2 : CLOUD_R * 2)); // roughly how much of the cloud glows
+  const kind = glows && share >= 0.3 ? 'emission' : shine >= 0.12 ? 'reflection' : glows ? 'emission' : 'dark';
+  // A cloud that is mostly lit by reflection, with a small glowing patch or rim.
+  const mixed = glows && kind === 'reflection';
+  return { T, d, L, Q, bubble, gap, light, shine, depth, glows, share, mixed, kind, inside };
 }
 
 const YEAR_LY = 1 / 299792.458; // light-years covered in a year at 1 km/s
+
+/** How strongly doubly ionized oxygen shows, 0 to 1: it takes a star well above 30,000 K to make it. */
+export const oxygen = (T) => clamp((T - 28000) / 12000);
 
 /** A planetary nebula `age` years after the star shed its outer layers. */
 export function planetary(age) {
   const speed = 25; // km/s
   const radius = age * speed * YEAR_LY;
-  // The exposed core heats up as it shrinks, then starts to cool as a white dwarf.
-  const T = table(age, [[0, 6000], [1000, 30000], [6000, 120000], [12000, 110000], [25000, 85000]]);
+  // The exposed core heats up as it shrinks, then starts to cool as a white dwarf. How fast depends
+  // strongly on its mass; this is a middling track.
+  const T = table(age, [[0, 6000], [600, 30000], [1000, 50000], [4000, 110000], [8000, 120000], [25000, 85000]]);
   const glows = T >= IONIZE_T;
   const fade = age < 12000 ? 1 : clamp(1 - (age - 12000) / 16000, 0.15, 1);
   return { age, speed, radius, T, glows, fade, kind: 'planetary', stage: !glows ? 'Not yet lit' : age < 12000 ? 'Glowing' : 'Thinning out' };
 }
 
-/** A supernova remnant `age` years after the explosion, in gas of one atom per cubic centimeter. */
+/** A supernova remnant's radius in light-years at `t` years, for 10^44 joules in gas of one atom per cubic centimeter. */
+function remnantRadius(t) {
+  const free = 10000 * YEAR_LY * t; // debris coasting at 10,000 km/s
+  const sedov = 16.5 * (t / 1000) ** 0.4; // Sedov–Taylor: slowed by the gas it has swept up
+  const cool = 16.5 * 30 ** 0.4 * (t / 30000) ** 0.3; // after about 30,000 years it radiates its heat away
+  // Whichever is smallest governs, with smooth hand-overs between them.
+  return (free ** -3 + sedov ** -3 + cool ** -3) ** (-1 / 3);
+}
+/** A supernova remnant `age` years after the explosion. */
 export function remnant(age) {
-  const v0 = 10000, t1 = 350, t2 = 30000; // km/s; the two changes of stage, years
-  const r1 = v0 * YEAR_LY * t1;
-  let radius, speed, stage;
-  if (age <= t1) { radius = v0 * YEAR_LY * age; speed = v0; stage = 'Free expansion'; }
-  else if (age <= t2) { radius = r1 * (age / t1) ** 0.4; speed = (0.4 * radius) / age / YEAR_LY; stage = 'Sweeping up gas'; }
-  else { const r2 = r1 * (t2 / t1) ** 0.4; radius = r2 * (age / t2) ** 0.3; speed = (0.3 * radius) / age / YEAR_LY; stage = 'Cooling and fading'; }
+  const radius = remnantRadius(age);
+  const speed = (remnantRadius(age * 1.01) - remnantRadius(age * 0.99)) / (0.02 * age) / YEAR_LY;
+  const stage = age < 300 ? 'Free expansion' : age < 30000 ? 'Sweeping up gas' : 'Cooling and fading';
   // Gas just behind the shock: 14 million K at 1,000 km/s, rising with the square of the speed.
   const T = 1.4e7 * (speed / 1000) ** 2;
   const fade = clamp(1.15 - Math.log10(age / 300) / 2.9, 0.12, 1);
@@ -109,7 +131,7 @@ export const KINDS = {
     text: 'A cold, dense cloud of gas and dust with no star close enough to light it. It shows only as a hole in the sky, a shape cut out of the stars or the glowing gas behind it. Inside it is 10 to 20 degrees above absolute zero, cold enough for gravity to pull it together. This is where stars are born.',
     spectrum: { glow: 0, lines: {}, note: 'No light of its own in visible light. It glows faintly in the far infrared and in radio waves, which pass through the dust.' },
     examples: [
-      { name: 'The Horsehead Nebula', sub: 'Orion, about 1,400 light-years away', set: { T: 3200, d: 60 } },
+      { name: 'The Horsehead Nebula', sub: 'Orion, about 1,400 light-years; dark against glowing gas behind it', set: { T: 3200, d: 60 } },
       { name: 'Barnard 68', sub: 'Ophiuchus, 400 to 500 light-years; half a light-year across', set: { T: 3200, d: 60 } },
       { name: 'The Coalsack', sub: 'Next to the Southern Cross, about 600 light-years', set: { T: 5772, d: 45 } },
     ],
@@ -118,11 +140,11 @@ export const KINDS = {
   reflection: {
     name: 'Reflection nebula', short: 'Reflection',
     lit: 'Dust scattering a star’s light',
-    text: 'A star is close enough to light the cloud, but not hot enough to make its gas glow. Dust grains scatter the starlight toward us. They scatter blue light far better than red, the same reason the daytime sky is blue, so the nebula looks bluer than the star that lights it.',
+    text: 'A star is close enough to light the cloud, but not hot enough to make its gas glow. Dust grains scatter the starlight toward us. They scatter blue light more than red, much as air does to make the daytime sky blue, so the nebula looks bluer than the star that lights it.',
     spectrum: { glow: 1, lines: {}, note: 'The star’s own spectrum, copied and tilted toward the blue: a smooth band of every color crossed by the star’s dark lines. No bright lines.' },
     examples: [
       { name: 'The Pleiades', sub: 'Taurus, 444 light-years; blue haze around B-type stars', set: { T: 13000, d: 2 } },
-      { name: 'The Witch Head', sub: 'About 900 light-years; lit by the supergiant Rigel', set: { T: 12000, d: 6 } },
+      { name: 'The Iris Nebula', sub: 'Cepheus, about 1,300 light-years; lit by one hot B-type star', set: { T: 18000, d: 1 } },
       { name: 'Messier 78', sub: 'Orion, about 1,350 light-years', set: { T: 18000, d: 3 } },
     ],
     links: [],
@@ -130,7 +152,7 @@ export const KINDS = {
   emission: {
     name: 'Emission nebula', short: 'Emission',
     lit: 'Gas glowing by its own light',
-    text: 'A star hotter than about 25,000 K gives off ultraviolet light strong enough to tear hydrogen atoms apart. When the electrons rejoin, the gas gives the energy back as light of a few exact colors, above all the red of hydrogen. Astronomers call it an H II region. Only the hottest, heaviest stars can do it, and they are young, so an emission nebula marks a place where stars have just formed.',
+    text: 'A star hotter than about 25,000 K gives off ultraviolet light strong enough to tear hydrogen atoms apart. When the electrons rejoin, the gas gives the energy back as light of a few exact colors, above all the red of hydrogen. Astronomers call it an H II region. Among ordinary stars only the hottest, heaviest can do it, and they are young, so an emission nebula marks a place where stars have just formed.',
     spectrum: { glow: 0.08, lines: { Ha: 1, N2: 0.3, Hb: 0.35, O3: 0.6, O3b: 0.2, S2: 0.12, He: 0.08 }, note: 'Bright lines on a dark background, the opposite of a star’s spectrum. Red hydrogen at 656 nm is strongest, which is why these nebulae photograph pink.' },
     examples: [
       { name: 'The Orion Nebula', sub: '1,300 light-years; lit by Theta¹ Orionis C, 39,000 K', set: { T: 39000, d: 0 } },
@@ -143,7 +165,7 @@ export const KINDS = {
     name: 'Planetary nebula', short: 'Planetary',
     lit: 'The shed layers of a dying Sun-like star',
     text: 'A star of up to about 8 Suns ends by pushing its outer layers into space. The bare core left in the middle is so hot that its ultraviolet light makes the drifting shell glow, green-blue from oxygen and red from hydrogen. It lasts only about 20,000 years before the gas thins out and the core cools. Nothing to do with planets: they looked like planets’ disks in early telescopes.',
-    spectrum: { glow: 0.05, lines: { O3: 1, O3b: 0.33, Ha: 0.75, N2: 0.35, Hb: 0.25, He: 0.1, S2: 0.06 }, note: 'Bright lines again, but here the green pair from oxygen at 496 and 501 nm is often strongest, because the central star is far hotter than any ordinary star.' },
+    spectrum: { glow: 0.05, lines: { O3: 1, O3b: 0.33, Ha: 0.75, N2: 0.35, Hb: 0.25, He: 0.04, S2: 0.06 }, note: 'Bright lines again, but here the green pair from oxygen at 496 and 501 nm is often strongest, because the central star is far hotter than any ordinary star.' },
     examples: [
       { name: 'The Cat’s Eye Nebula', sub: 'Draco; its bright core is only about 1,000 years old', set: { age: 1000 } },
       { name: 'The Ring Nebula', sub: 'Lyra, about 2,600 light-years; about 7,000 years old', set: { age: 7000 } },
@@ -155,10 +177,10 @@ export const KINDS = {
     name: 'Supernova remnant', short: 'Remnant',
     lit: 'The wreckage of an exploded star',
     text: 'The debris of a supernova, flung out at thousands of kilometers a second. It plows into the thin gas between the stars and heats it to millions of degrees, so a young remnant shines mostly in X-rays and radio waves. As it sweeps up more gas it slows, cools and breaks into glowing threads. After about 100,000 years it has faded into the gas around it, carrying the star’s heavy elements with it.',
-    spectrum: { glow: 0.12, lines: { S2: 0.9, Ha: 0.8, N2: 0.5, O3: 0.7, O3b: 0.23, Hb: 0.2 }, note: 'Bright lines made by shock waves, not starlight, which shows as unusually strong sulfur at 672 nm. Young ones also give off a smooth glow from electrons spiraling in magnetic fields.' },
+    spectrum: { glow: 0.03, lines: { S2: 0.9, Ha: 0.8, N2: 0.5, O3: 0.7, O3b: 0.23, Hb: 0.2 }, note: 'Bright lines made by shock waves, not starlight, which shows as unusually strong sulfur at 672 nm. Electrons spiraling in magnetic fields add a smooth glow in radio waves and X-rays, and in visible light only where a pulsar powers it, as in the Crab.' },
     examples: [
       { name: 'Cassiopeia A', sub: 'About 11,000 light-years; its light arrived in the late 1600s', set: { age: 350 } },
-      { name: 'The Crab Nebula', sub: '6,500 light-years; the supernova of 1054', set: { age: 972 }, link: 'star?star=crab' },
+      { name: 'Tycho’s supernova remnant', sub: 'Cassiopeia; the Type Ia supernova of 1572', set: { age: 454 } },
       { name: 'The Veil Nebula', sub: 'Cygnus, about 2,400 light-years; about 20,000 years old', set: { age: 20000 } },
     ],
     links: [['death?m=18', 'Watch a star explode'], ['typeia', 'The other kind of supernova']],
@@ -173,5 +195,5 @@ export const FACTS = [
   '<b>Why emission nebulae are red and reflection nebulae blue:</b> red is the color hydrogen gives off at 656 nm (called H-alpha); blue is what dust scatters best.',
   '<b>The gas between the stars is about 90% hydrogen atoms</b> and most of the rest helium. Dust is only about 1% of the mass, but it does nearly all the blocking of light.',
   '<b>The Orion Nebula is the nearest large stellar nursery,</b> visible to the naked eye as the middle “star” of Orion’s sword.',
-  '<b>Messier’s catalog</b> of 110 fuzzy objects, drawn up from 1771 so comet hunters could ignore them, starts with a supernova remnant: M1, the Crab Nebula.',
+  '<b>Messier’s catalog</b> of fuzzy objects, first published in 1774 so comet hunters could ignore them and later extended to 110, starts with a supernova remnant: M1, the Crab Nebula.',
 ];

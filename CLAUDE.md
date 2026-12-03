@@ -105,6 +105,16 @@ Add a new star only if it shows something the existing ones do not.
 ## Fact-check log
 
 - **2026-12-02, pairs and Type Ia pages** (`src/binary/`, `src/typeia/`): checked by web search; T Coronae Borealis's giant and W Ursae Majoris's masses among the fixes (see git history).
+- **2026-12-02, the nebulae page** (`src/nebula/`): reviewed by a second model (Opus 5.5) in the browser and against the literature before release. Corrected:
+  - A hot star outside the cloud was called a reflection nebula because the gap was treated as dense gas; the gap is now empty, and the star ionizes a skin on the side facing it (depth = bubble³ / (3 × gap²)). The drawing marches the same balance from the star, so dense knots cast shadows.
+  - The 25,000 K line is now soft: a slightly cooler star lights a small patch, and the page calls a mostly blue cloud with a red patch or rim a reflection nebula with a glowing patch.
+  - Supernova remnant: speed and temperature jumped at the stage changes and the young remnant was too large (23 light-years at 350 years; Cassiopeia A is 10 to 16). The three stages are now blended smoothly with Sedov–Taylor set to 16.5 light-years at 1,000 years, and the speed is the slope. Post-shock temperatures above 50 million K are shown as "tens of millions" (the electron temperature that is measured).
+  - Oxygen's green lines, and the green-blue of the drawing, now need a star well above 30,000 K (they were always on). An unlit planetary nebula shows a reflected spectrum.
+  - Planetary nebula core heats faster (50,000 K by 1,000 years; the Cat's Eye's is 40,000 to 80,000 K). Known planetary nebulae: about 3,000 → about 4,000 (HASH database, 2022 to 2025).
+  - Text: Messier's catalog (first published 1774, later extended to 110); dust scatters blue "more", not "far better" than red; visible synchrotron glow only where a pulsar powers it; "among ordinary stars" only the hottest ionize.
+  - Examples: the Witch Head (really lit by a far-off supergiant) replaced by the Iris Nebula; the Crab (a pulsar wind nebula, not a shell) replaced by Tycho's remnant. These two are not yet checked against a source.
+  - Confirmed: the Strömgren radius and its 10 light-years at 10⁴⁹ photons a second in 100 atoms per cm³; O-star ionizing rates against Martins et al. (2005); the post-shock temperature formula; the 30,000-year cooling onset; the distances and ages of the other examples.
+  - Left as it is: the planetary nebula is still a drawn ellipse, not painted from noise; the old remnant comes out about a quarter smaller than the Cygnus Loop.
 - **2026-12-02, the older pages** (the eight stars, `src/death/fates.js`, `src/birth/`, `src/home/map.js`, `src/compare/`, page text). Corrected (old → new, source):
   - Sirius A surface 9,940 K → 9,845 K and luminosity 25.4 → 24.7 (Davis et al. 2011; Bond et al. 2017).
   - Sirius B radius 0.0084 → 0.0081 Suns, surface 25,000 → 25,400 K, luminosity 0.0248 → 0.0245, became a white dwarf 124 → 126 million years ago (Bond et al. 2017: 0.008098, 25,369 K, cooling age ~126 Myr).
