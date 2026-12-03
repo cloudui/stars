@@ -61,6 +61,8 @@ The direction the owner has described, still being worked out:
 - Neutron stars, black holes, nebulae and gas clouds
 - A constellation or sky view for picking famous stars
 - Formation of the Solar System (probably its own explorer)
+- Raised 2026-12-03, planets as a new branch of the site: planet formation (from the disk around a young star, which the birth page already draws), exoplanets (kinds, and where they sit around stars of different kinds), the formation of the Solar System, and our Solar System itself as an object page. Each would get its own nav group.
+- Measuring distances "and things" (the distance ladder, how masses and temperatures are measured) was raised again 2026-12-03. Methods still belong in `../how-things-work`; pages here can link to it where a figure depends on one.
 - Agreed 2026-12-02 to grow outward from stars rather than reframe the site: binaries (with a Type Ia event page), then a nebulae "kinds" page shaped like the death page (done), then clusters (done), then galaxies last, starting with the Milky Way as where these stars live (done: `galaxy.html`). Other galaxies are still to come. Each new kind of page gets its own group in the nav.
 - No framework: revisit only for a large generated catalog (then Astro) or app-like features.
 - "Star of the day" was considered and set aside: most stars repeat the same few structures
@@ -127,6 +129,12 @@ The aim is to get the pattern and the size of things right, and to claim exactly
 - **Record it.** Every correction of a published fact goes in the fact-check log below (old → new, with the source, and what was confirmed, left as it is, or could not be verified) and in "What has been corrected" on `about.html`, newest first, linking its commit.
 
 ## Fact-check log
+
+- **2026-12-03, why-sentences on the life map and the Crab** (`src/home/map.js`, `src/data/crab.js`). New text, checked by web search:
+  - Why heavier stars burn out faster: a hotter core to hold up more weight, and fusion that speeds up steeply with temperature (the CNO cycle goes roughly as T^17 to T^20, the proton–proton chain as T^4). A longer draft compared a 10-Sun star's fuel and brightness; cut for space, not because it was wrong (about 6,000 Suns at 10 Suns).
+  - Why giants swell: still argued over. The "mirror principle" describes the envelope growing as the core shrinks but does not explain it (Ou & Chen 2024, arXiv 2407.21383, and its 2025 follow-up 2506.07630 review the open question).
+  - The Crab's fast birth spin from the core keeping its spin as it shrank from thousands of kilometers to about 24: standard, from memory.
+  - The life map's text box at 1024x768 is a few pixels short for the red giant's text and already was for the main sequence's; it scrolls. Left as it is.
 
 - **2026-12-03, why-sentences on the Milky Way and nebulae pages** (`src/galaxy/model.js` `PARTS`, `src/nebula/model.js`). New text, not corrections, checked by web search before release:
   - Bar: about two in three nearby spirals are barred in infrared (Eskridge et al. 2000: 72% including weak bars; Menéndez-Delmestre et al. 2007: 59 to 67%); bars grow on their own in simulated disks (Hohl 1971; Ostriker & Peebles 1973, from memory).
