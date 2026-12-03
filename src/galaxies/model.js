@@ -20,6 +20,9 @@
 // - Where they live: Dressler (1980), ellipticals and lenticulars dominate the crowded middles of clusters.
 // - How ellipticals turn: Emsellem et al. (2011, ATLAS3D): 86% of early-type galaxies, 66% of the ellipticals,
 //   rotate in an ordered way; the slow rotators are the giants.
+// - Why arms: Dobbs & Baba (2014), "Dawes Review 4: Spiral structures in disc galaxies". Why ellipticals stopped
+//   making stars: mergers, then heating by the central black hole (Ciotti & Ostriker's review; still argued over).
+//   Both checked by another session, 2026-12-03.
 // - Black holes: Kormendy & Ho (2013), about 0.5% of the mass of an elliptical or classical bulge.
 // - How many: about 2 trillion over the history of the observable universe by extrapolating to faint dwarfs
 //   (Conselice et al. 2016; Lauer et al. 2021, from New Horizons' sky brightness, argue for several times fewer); counts of what telescopes can see give 100 to 200 billion.
@@ -113,7 +116,7 @@ export function trends(s) {
 export const FAMILIES = {
   elliptical: {
     title: 'Elliptical galaxies',
-    text: 'A smooth ball of old stars, round or stretched, with no disk and no arms. Almost all of its gas was used up or driven out long ago, so almost no new stars form and the whole galaxy has the yellow-red color of old stars. In the giants the stars do not circle together the way a disk’s do: each follows its own tilted, looping orbit, and the swarm holds its shape. Most smaller ellipticals do turn as a whole, though their stars’ orbits are far more mixed than a disk’s. Ellipticals include the largest galaxies known, and many of the smallest.',
+    text: 'A smooth ball of old stars, round or stretched, with no disk and no arms. Almost all of its gas was used up or driven out long ago, so almost no new stars form and the whole galaxy has the yellow-red color of old stars. In the giants the stars do not circle together the way a disk’s do: each follows its own tilted, looping orbit, and the swarm holds its shape. Most smaller ellipticals do turn as a whole, though their stars’ orbits are far more mixed than a disk’s. Ellipticals include the largest galaxies known, and many of the smallest. Why: the big ones are thought to be built by galaxies merging, which scrambles their stars’ orbits so that no disk survives, and each merger’s burst of star formation uses up much of the gas. What has kept them from making stars since is less certain; the leading idea is that the central black hole keeps the remaining gas too hot to cool and collapse.',
     vitals: [
       ['The number', 'E0 is round, E7 the most flattened <small>ten times (1 − short width ÷ long width), for the outline we see</small>'],
       ['Stars', 'old: most formed over 8 billion years ago'],
@@ -140,7 +143,7 @@ export const FAMILIES = {
   },
   early: {
     title: 'Spiral galaxies, tightly wound',
-    text: 'A flat, turning disk of stars, gas and dust with spiral arms, around a central bulge of old stars. The letters a to d sort spirals by three things that mostly go together: how big the bulge is, how tightly the arms are wound, and how sharply the arms break up into knots of young stars. At the “a” end the bulge is large and the arms are smooth and close-wound; there is gas, but not much, and stars form slowly.',
+    text: 'A flat, turning disk of stars, gas and dust with spiral arms, around a central bulge of old stars. The letters a to d sort spirals by three things that mostly go together: how big the bulge is, how tightly the arms are wound, and how sharply the arms break up into knots of young stars. At the “a” end the bulge is large and the arms are smooth and close-wound; there is gas, but not much, and stars form slowly. Why arms: in a turning disk, any small crowding of stars and gas is sheared into a trailing spiral and strengthened by its own gravity. Clean two-armed spirals usually have a bar or a passing neighbor driving them; patchy, many-armed ones are mostly arms that form and fade. A bar grows by itself in a disk heavy enough for its own pull to matter.',
     vitals: [
       ['Letters', 'Sa, Sab, Sb: large bulge, tight arms'],
       ['Bulge', 'old yellow stars, like a small elliptical'],
