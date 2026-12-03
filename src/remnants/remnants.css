@@ -94,3 +94,12 @@ body.remnants #sky { pointer-events: auto; cursor: grab; touch-action: none; }
   body.remnants .cut { order: 3; flex-direction: row; align-items: center; margin-left: 0; }
   body.remnants .cut input { width: 70px; }
 }
+
+/* The sky here is drawn through the same glow pass as the body, which lifts it a little: enough to make the fine print
+   on the left harder to read than on the other pages. A soft shadow behind the text brings it back. */
+@media (min-width: 861px) {
+  body.remnants .ident::before {
+    content: ''; position: absolute; z-index: -1; inset: -40px -70px -40px -40px; pointer-events: none;
+    background: linear-gradient(90deg, rgba(3, 4, 10, 0.72) 60%, rgba(3, 4, 10, 0));
+  }
+}
