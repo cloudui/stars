@@ -50,5 +50,12 @@ const T_HE = [[0.5, 110], [2, 110], [2.5, 236.8], [3, 117.1], [4, 37.75], [5, 19
 /** Years of hydrogen burning, for the Sun's composition: in the core for stars from about 0.35 Suns up, the whole star below. */
 export const hydrogenLife = (m) => logTable(T_H, m) * 1e6;
 
+/**
+ * How many significant figures the hydrogen lifetime deserves: two where it is read from a model grid (0.8 Suns and
+ * up; in the same paper, rotation alone lengthens it by up to about 25%), one below, where it is interpolated between
+ * a few published points.
+ */
+export const lifeDigits = (m) => (m < 0.8 ? 1 : 2);
+
 /** Years of helium burning in the core, for the Sun's composition. */
 export const heliumLife = (m) => logTable(T_HE, m) * 1e6;

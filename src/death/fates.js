@@ -11,7 +11,7 @@
 // Lifetimes come from ../data/lifetimes.js (Ekström et al. 2012 and, for red
 // dwarfs, Laughlin et al. 1997), shared with the life map and the clusters page.
 
-import { hydrogenLife } from '../data/lifetimes.js';
+import { hydrogenLife, lifeDigits } from '../data/lifetimes.js';
 
 export const M_LO = 0.08;
 export const M_HI = 120;
@@ -165,6 +165,7 @@ export function outcome(m) {
     fate, t, remMass, widthKm,
     // Years of hydrogen burning, in the core (in a red dwarf, the whole star): see ../data/lifetimes.js.
     life: hydrogenLife(m),
+    lifeDigits: lifeDigits(m),
     ejected: Math.max(0, m - remMass),
   };
 }

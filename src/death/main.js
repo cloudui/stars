@@ -16,10 +16,10 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 const sig = (x, n = 2) => Number(x.toPrecision(n)).toLocaleString('en-US', { maximumFractionDigits: 6 });
 const suns = (m, n = 2) => `${sig(m, n)} ${m === 1 ? 'Sun' : 'Suns'}`;
-function years(y) {
-  if (y >= 1e12) return `${sig(y / 1e12)} trillion years`;
-  if (y >= 1e9) return `${sig(y / 1e9)} billion years`;
-  return `${sig(y / 1e6)} million years`;
+function years(y, n = 2) {
+  if (y >= 1e12) return `${sig(y / 1e12, n)} trillion years`;
+  if (y >= 1e9) return `${sig(y / 1e9, n)} billion years`;
+  return `${sig(y / 1e6, n)} million years`;
 }
 function width(km) {
   const earths = km / 12742;
@@ -124,7 +124,9 @@ function render() {
   $('ageBubble').dataset.edge = p < 0.14 ? 'l' : p > 0.8 ? 'r' : '';
 
   $('vMass').textContent = suns(mass);
-  $('vLife').textContent = years(o.life);
+  // A red dwarf below about 0.35 Suns is stirred right through and burns nearly all of its hydrogen, not just the core's.
+  $('vLifeLabel').textContent = mass < 0.35 ? 'Burns hydrogen for' : 'Core hydrogen lasts';
+  $('vLife').textContent = `about ${years(o.life, o.lifeDigits)}`;
   $('vRem').textContent = f.remnant;
   $('vRemMass').textContent = f.id === 'bh' ? `about ${suns(o.remMass)}` : suns(o.remMass);
   $('vRemSize').innerHTML = width(o.widthKm);

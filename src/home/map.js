@@ -37,7 +37,7 @@ export const LANES = [
     fate: 'bh', mass: 'over 25 Suns', pick: 60,
     nodes: [
       { id: 'o', kind: 'star', T: 45000, r: 12, name: 'O-type star', sub: 'Eta Carinae when young',
-        text: 'The heaviest stars: spectral type O, hotter than 30,000 K and hundreds of thousands of times brighter than the Sun. Fewer than one star in a million is this heavy, and none lasts more than about 7 million years.',
+        text: 'The heaviest stars: spectral type O, hotter than 30,000 K and hundreds of thousands of times brighter than the Sun. Fewer than one star in a million is this heavy, and none lasts more than a few million years.',
         links: [star('eta', 'Eta Carinae, newly formed', 0.1), birth(60)] },
       { id: 'lbv', kind: 'star', T: 16000, r: 15, name: 'Luminous blue variable', sub: 'Eta Carinae today',
         text: 'A star so bright that its own light nearly blows it apart. It throws off whole shells of gas in outbursts. Eta Carinae, 7,500 light-years away, shed more than ten Suns of gas in its Great Eruption of the 1840s and briefly became the second-brightest star in the sky.',

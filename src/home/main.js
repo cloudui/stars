@@ -15,10 +15,10 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 const sig = (x, n = 2) => Number(x.toPrecision(n)).toLocaleString('en-US', { maximumFractionDigits: 6 });
 const suns = (m, n = 2) => `${sig(m, n)} ${m === 1 ? 'Sun' : 'Suns'}`;
-function years(y) {
-  if (y >= 1e12) return `${sig(y / 1e12)} trillion years`;
-  if (y >= 1e9) return `${sig(y / 1e9)} billion years`;
-  return `${sig(y / 1e6)} million years`;
+function years(y, n = 2) {
+  if (y >= 1e12) return `${sig(y / 1e12, n)} trillion years`;
+  if (y >= 1e9) return `${sig(y / 1e9, n)} billion years`;
+  return `${sig(y / 1e6, n)} million years`;
 }
 
 // ---------- layout ----------
@@ -175,7 +175,7 @@ function renderMass() {
   $('mass').value = sliderOf(mass) * 1000;
   $('massOut').textContent = suns(mass);
   const m = sig(mass, 3).replace(/,/g, '');
-  $('sum').innerHTML = `${mass < 0.35 ? 'Burns nearly all of its hydrogen over' : 'Runs out of hydrogen in its core after'} about <b>${years(o.life)}</b>, then leaves a <b>${f.remnant.toLowerCase()}</b> of ${f.id === 'bh' ? 'about ' : ''}<b>${suns(o.remMass)}</b>. See <a href="birth?m=${m}">its birth</a> or <a href="death?m=${m}">its ending</a>.`;
+  $('sum').innerHTML = `${mass < 0.35 ? 'Burns nearly all of its hydrogen over' : 'Runs out of hydrogen in its core after'} about <b>${years(o.life, o.lifeDigits)}</b>, then leaves a <b>${f.remnant.toLowerCase()}</b> of ${f.id === 'bh' ? 'about ' : ''}<b>${suns(o.remMass)}</b>. See <a href="birth?m=${m}">its birth</a> or <a href="death?m=${m}">its ending</a>.`;
   for (const el of map.querySelectorAll('[data-lane]')) el.classList.toggle('on', el.dataset.lane === f.id);
   for (const b of $('fateRow').children) b.setAttribute('aria-pressed', String(b.dataset.lane === f.id));
   map.style.setProperty('--lane', LANES.find((l) => l.fate === f.id).color);
