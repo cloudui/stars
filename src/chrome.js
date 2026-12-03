@@ -66,7 +66,7 @@ function initSheets() {
   sheet.className = 'factsSheet';
   document.body.append(sheet);
   const order = [...about.children];
-  const extra = [...ident.querySelectorAll(':scope > .hr')];
+  const extra = [...ident.querySelectorAll(':scope > .hr, :scope > .toSheet')];
   const moved = [...order.filter((el) => !el.matches('h1, .phase, .kicker')), ...extra];
   function fold() {
     if (phone.matches) sheet.append(...moved);

@@ -1,4 +1,4 @@
-// Lifetimes: suppose all eight stars were born at the same moment. One bar
+// Lifetimes: suppose all nine stars were born at the same moment. One bar
 // per star on a shared time axis, colored by the star's surface as it ages,
 // and a cursor that shows what each star is at that moment.
 
@@ -27,14 +27,14 @@ function describe() {
   const gone = now.filter((r) => isRemnant(r.s));
   const alive = now.length - gone.length;
   const names = (list) => list.map((r) => r.st.name.replace(/^The /, 'the ')).join(', ').replace(/, ([^,]*)$/, ' and $1');
-  const text = !gone.length ? 'All eight are still fusing.'
+  const text = !gone.length ? 'All nine are still fusing.'
     : alive ? `${cap(names(gone))} ${gone.length === 1 ? 'has' : 'have'} already burned out. ${cap(names(now.filter((r) => !isRemnant(r.s))))} ${alive === 1 ? 'is' : 'are'} still fusing.`
-      : 'All eight have burned out. Only their remnants are left, slowly cooling.';
+      : 'All nine have burned out. Only their remnants are left, slowly cooling.';
   put({
-    title: fmtYears(t), sub: 'after all eight are born together', text,
+    title: fmtYears(t), sub: 'after all nine are born together', text,
     vitals: [
-      ['Still fusing', `${alive} of 8`],
-      ['Now remnants', `${gone.length} of 8`],
+      ['Still fusing', `${alive} of ${now.length}`],
+      ['Now remnants', `${gone.length} of ${now.length}`],
       ['Shortest life', `${shortest.st.name}, ${fmtYears(shortest.death)}`],
       ['Longest life', `${longest.st.name}, ${fmtYears(longest.death)}`],
       ['Longest against shortest', `${fmtRatio(longest.death / shortest.death)} to 1`],
@@ -67,7 +67,7 @@ function buildStrips(x0, x1) {
 }
 
 export default {
-  id: 'lives', name: 'Lifetimes', tab: 'All eight', sliderLabel: 'Time since birth',
+  id: 'lives', name: 'Lifetimes', tab: 'All nine', sliderLabel: 'Time since birth',
   init(u) { ui = u; },
   enter() {
     putPanel({

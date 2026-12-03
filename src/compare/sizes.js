@@ -1,4 +1,4 @@
-// Sizes: the eight stars, a few familiar things and two black holes in one row, smallest to
+// Sizes: the nine stars, a few familiar things and two black holes in one row, smallest to
 // largest, all at one scale. The slider flies along the row, zooming out as
 // the things get bigger, so each one in turn fills the same part of the view.
 

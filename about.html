@@ -14,7 +14,7 @@
 
         <section>
           <h2>Made in collaboration with AI</h2>
-          <p>The code, drawings and text on this site were made with Claude, by Anthropic, under my direction. I chose what to build and reviewed each page. The figures come from the published sources listed below.</p>
+          <p>The code, drawings and text on this site were made with AI coding models under my direction. I chose what to build and reviewed each page. The figures come from the published sources listed below.</p>
           <p>There may still be factual errors or inaccuracies. Everything published here has been checked as carefully as I can against real measurements: in December 2026 every page was compared with published values, and the figures that were wrong were corrected. If you find a mistake, please <a href="https://github.com/cloudui/stars/issues">report it</a>.</p>
         </section>
 
@@ -39,6 +39,7 @@
               <dd>The animations (a cloud collapsing, a star exploding, a disk of gas, a nebula) are drawn to look right and to happen in the right order. None is a fluid simulation. Sizes are often compressed so that small things stay visible, and every page says where. The Milky Way is the largest illustration here: nobody has seen it from outside, so its picture is built from measured structure (the bar, the disk’s thickness, fits to the arms on our side of the galaxy) and filled in by guesswork on the far side. Its dots stand for stars but are not real ones.</dd>
             </div>
           </dl>
+          <p>Beside the models are real photographs of the objects named there (a nebula or cluster, a star whose surface or companion can be seen, a newborn star’s disk, the debris of a supernova), so you can hold the model up against what a telescope records. They are measurements, not illustrations, but their colors are often chosen: many are made from infrared light, X-rays or narrow filters that each pass one element’s light. Each photograph says what light it was taken in, whether its color is close to natural, how wide the picture is, and who took it.</p>
           <p>Some of the science is itself unsettled, and the pages say so: which route makes most Type Ia supernovae, what happens inside a common envelope, how stars of 8 to 10 Suns end, how Eta Carinae will die, how many spiral arms the Milky Way has, how much it weighs, and whether it will one day merge with the Andromeda galaxy.</p>
         </section>
 
@@ -100,15 +101,17 @@
         <section>
           <h2>Sources</h2>
           <p>The full citations, and notes on what was rounded, are in comments at the top of each data file in the <a href="https://github.com/cloudui/stars">source code</a>.</p>
-          <h3>The eight stars</h3>
+          <h3>The nine stars</h3>
           <ul>
             <li><b>The Sun:</b> Schröder &amp; Smith (2008), “Distant future of the Sun and Earth revisited”.</li>
             <li><b>Proxima Centauri:</b> Kervella, Thévenin &amp; Lovis (2017) for its mass and width; Boyajian et al. (2012) for its temperature; its far future from Laughlin, Bodenheimer &amp; Adams (1997), “The end of the main sequence”.</li>
             <li><b>Sirius A and B:</b> Bond et al. (2017), “The Sirius system and its astrophysical puzzles”, for both masses, Sirius B’s width, temperature and cooling age, and the distance; Davis et al. (2011) for Sirius A’s width and temperature; Holberg et al. (1998) for Sirius B’s magnitude; crystallization timing after Tremblay et al. (2019), rounded.</li>
+            <li><b>Arcturus:</b> Ramírez &amp; Allende Prieto (2011), “Fundamental parameters and chemical composition of Arcturus”, for its mass, width, temperature, age and iron; distance from its Hipparcos parallax. Its past and future are the Sun’s path from Schröder &amp; Smith (2008), adjusted for a slightly heavier star with fewer heavy elements, and rounded.</li>
             <li><b>Delta Cephei:</b> Mérand et al. (2015) for its width and period; Anderson et al. (2015) for its mass and companion; distance from the Hubble parallax of Benedict et al. (2002).</li>
             <li><b>Betelgeuse:</b> Joyce et al. (2020); its future from Woosley, Heger &amp; Weaver (2002).</li>
             <li><b>Eta Carinae:</b> Hillier et al. (2001); Smith (2006) for the distance; Smith et al. (2003) for the mass of the Homunculus.</li>
             <li><b>The Crab Pulsar:</b> Lyne et al. (2015), “45 years of rotation of the Crab pulsar”; Weisskopf et al. (2011) for the limit on its temperature.</li>
+            <li>The notes beside each star (“Worth knowing”) were checked against the papers and observatory releases they describe: among them MacGregor et al. (2021) for Proxima’s flare, Montargès et al. (2021) for Betelgeuse’s dimming, Howell et al. (2025) for its probable companion, Anderson et al. (2015) for Delta Cephei’s, and the Chandra X-ray Center for Sirius B in X-rays.</li>
             <li>Apparent magnitudes are from the SIMBAD database, and Proxima’s distance from its Gaia parallax.</li>
           </ul>
           <h3>Birth and death</h3>
@@ -143,6 +146,10 @@
             <li><b>The spiral arms</b> follow the fits of Reid et al. (2019) to radio distances of about 200 star-forming regions. Those cover little beyond our side of the galaxy; each arm is continued around the far side at about the same pitch, which is a guess. Past its measured end the Sagittarius–Carina arm is bent to pass through the direction where gas surveys see it edge-on (longitude 282 to 284 degrees). That two of the arms are stronger in old stars is from the Spitzer telescope’s star counts (Benjamin et al. 2008; Churchwell et al. 2009).</li>
             <li><b>The rotation curve</b> is computed from a simple model of the mass: a compact bulge, a flat disk of stars and gas, and a round dark halo of the Navarro–Frenk–White shape, scaled so the speed at the Sun is 233 km/s (McMillan 2017). The measured band is Eilers et al. (2019). Whether the curve falls faster beyond about 60,000 light-years (Jiao et al. 2023; Ou et al. 2024) is disputed.</li>
             <li><b>The globular clusters:</b> positions and distances of 165 from Baumgardt &amp; Vasiliev (2021). Directions of the other marked objects are from the SIMBAD database; their distances are the ones given on their own pages. <b>Andromeda:</b> its approach from van der Marel et al. (2012), and the odds of a merger from Sawala et al. (2025).</li>
+          </ul>
+          <h3>Photographs</h3>
+          <ul>
+            <li>From ESO (including ALMA), ESA/Hubble (NASA and ESA) and NOIRLab, shared under the Creative Commons Attribution 4.0 license, and from NASA’s Chandra X-ray Observatory and Solar Dynamics Observatory, which claim no copyright. Each is resized here and credited where it is shown, with a link to the original. The widths given are worked out from each picture’s field of view and the distance used on this site.</li>
           </ul>
           <h3>Type Ia supernovae</h3>
           <ul>

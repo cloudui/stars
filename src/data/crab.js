@@ -79,6 +79,12 @@ export default makeStar({
   // Distance about 2 kpc, uncertain by a quarter (Gaia's parallax suggests nearer 1.9 kpc). V magnitude of the pulsar itself, about 16.5.
   distLy: 6500, vmag: 16.5,
   origin: 'A star of about 10 Suns lived for 22 million years, became a red supergiant and collapsed. Its light reached Earth on 4 July 1054, when Chinese astronomers recorded a “guest star” bright enough to see in daylight for 23 days. The Crab Nebula is the wreckage, still expanding at 1,500 km a second.',
+  // “Worth knowing”, shown beside the star. Checked 2026-12-03: Messier 1758 (M1); optical pulses found by Cocke, Disney & Taylor at Steward Observatory, January 1969 (Nature 221, 525); typical pulsar periods and ages from the ATNF catalog's spread.
+  notable: [
+    ['Messier’s first', 'Charles Messier noted the nebula in 1758 while hunting a comet. It became number 1 in his list of fuzzy things that are not comets: M1.', 'crab'],
+    ['Seen flashing in 1969', 'It was the first pulsar seen flashing in visible light, 30 times a second, by astronomers at Steward Observatory in Arizona in January 1969. That settled that pulsars are spinning neutron stars.'],
+    ['Young and fast', 'At under a thousand years old it is one of the youngest pulsars known. Most of the thousands known are millions of years old and spin about once a second.'],
+  ],
   keyframes: K,
   phases: {
     ms: { name: 'Main sequence', set: 'ms',

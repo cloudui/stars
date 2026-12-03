@@ -1,0 +1,330 @@
+// Real photographs of objects the site models, for comparing the model with
+// what a telescope records. One place for every page that shows them.
+//
+// Each image is a resized copy (1600 pixels on its long side, plus a 240-pixel
+// thumbnail) in public/photos/, of an image published by an observatory:
+//   ESO, ESA/Hubble and NOIRLab release their images under Creative Commons
+//   Attribution 4.0, on condition that the full credit line is shown, unaltered.
+//   Chandra (NASA/CXC/SAO) claims no copyright and asks for its credit line.
+//   NASA's own images (the Sun, from SDO) are not copyrighted; NASA asks for credit.
+// The credit lines below are copied from each image's own page (`source`),
+// checked 2026-12-03, as were the telescopes, filters and fields of view.
+//
+// `width` is the width of the whole picture (or, with `widthLabel`, another sense of scale), worked out from the field of view on the source page and the
+// distance this site uses for the object (the angle in radians times the
+// distance), rounded. Where the distance is uncertain the width is too.
+//
+// `light` says what light was recorded and how it was turned into color: a
+// picture made from broad blue, green and red filters is close to natural
+// color (though far deeper than an eye could see); one made from narrow
+// filters that each pass one element's light, or from infrared or X-rays, has
+// colors chosen by the people who made it.
+//
+// `focus` is where the thumbnail is centered when it is cropped to a square.
+
+const CC = { before: 'Shared under ', name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' };
+const CHANDRA = { before: '', name: 'No copyright claimed', url: 'https://chandra.harvard.edu/photo/image_use.html' };
+const NASA = { before: '', name: 'NASA image, not copyrighted', url: 'https://www.nasa.gov/nasa-brand-center/images-and-media/' };
+
+export const PHOTOS = {
+  horsehead: {
+    name: 'The Horsehead Nebula',
+    taken: 'Very Large Telescope (ESO), Chile, 2000',
+    light: 'Visible light through blue, green and red filters, shown in those colors: close to natural color.',
+    width: 'about 3 light-years across',
+    see: 'The horse’s head is cold dust standing in front of a sheet of hydrogen made to glow red by the hot star Sigma Orionis, off the picture. A dark nebula and an emission nebula in one view: parts of the same cloud, one in silhouette and one lit.',
+    credit: 'ESO', license: CC, source: 'https://www.eso.org/public/images/eso0202a/',
+  },
+  barnard68: {
+    name: 'Barnard 68',
+    taken: 'Very Large Telescope (ESO), Chile, 1999',
+    light: 'Blue and green visible light and near-infrared light at 806 nm, shown as blue, green and red. The infrared makes reddened stars stand out more than they would to the eye.',
+    width: 'about a light-year across',
+    see: 'Not one star shows in front of it, so it must be close. Stars seen through its thin edges are redder than the rest: the dust scatters away their blue light, the same effect that makes a reflection nebula blue. Inside it is about 10 K.',
+    credit: 'ESO', license: CC, source: 'https://www.eso.org/public/images/eso9924a/',
+  },
+  coalsack: {
+    name: 'The Coalsack',
+    taken: 'An ordinary camera at the ALMA observatory, Chile, 2021',
+    light: 'Natural color, as a long camera exposure records it.',
+    widthLabel: 'Scale', width: 'a wide view of the sky; the dish in front is one of ALMA’s 12-meter radio antennas',
+    see: 'The dark patch in the Milky Way just below the two bright stars of the Southern Cross at the top. It is visible to the naked eye from the southern hemisphere, and in Aboriginal Australian astronomy it is the head of the Emu in the Sky.',
+    credit: 'ESO/ Y. Beletsky (LCO)', license: CC, source: 'https://www.eso.org/public/images/potw2112a/', focus: '45% 8%',
+  },
+  iris: {
+    name: 'The Iris Nebula',
+    taken: 'Mayall 4-meter telescope, Kitt Peak, Arizona, 2009',
+    light: 'Blue, green and orange filters, plus one for hydrogen’s red line: close to natural color.',
+    width: 'about 9 light-years across',
+    see: 'Blue light from the hot star in the middle, HD 200775, scattered toward us by dust. Farther out the dust is brownish and blocks the stars behind it.',
+    credit: 'T.A. Rector/University of Alaska Anchorage, H. Schweiker/WIYN and NOIRLab/NSF/AURA', license: CC, source: 'https://noirlab.edu/public/images/noao-ngc7023/',
+  },
+  m78: {
+    name: 'Messier 78',
+    taken: 'MPG/ESO 2.2-meter telescope, La Silla, Chile, 2011',
+    light: 'Blue, green and red filters, plus one for hydrogen’s red line: close to natural color.',
+    width: 'about 13 light-years across',
+    see: 'Blue haze where dust scatters the light of young B-type stars, and dark lanes where thicker dust blocks it.',
+    credit: 'ESO/Igor Chekalin', license: CC, source: 'https://www.eso.org/public/images/eso1105a/',
+  },
+  pleiades: {
+    name: 'The Pleiades',
+    taken: 'WIYN 0.9-meter telescope, Kitt Peak, Arizona',
+    light: 'Blue and green visible light and near-infrared light, shown as blue, green and red, so cool stars look orange.',
+    width: 'about 9 light-years across: the crowded middle of the cluster',
+    see: 'The blue haze is starlight scattered by dust in a cloud the cluster happens to be passing through, not gas left over from its birth, which was used up or blown away long ago. The brightest stars are hot B-type stars, the heaviest still on the main sequence.',
+    credit: 'NOIRLab/NSF/AURA/T.A. Rector (University of Alaska Anchorage), R. Cool (University of Arizona) and WIYN', license: CC, source: 'https://noirlab.edu/public/images/noao-m45/',
+  },
+  orionNebula: {
+    name: 'The Orion Nebula',
+    taken: 'Hubble Space Telescope, 2004 and 2005',
+    light: 'Blue and green visible light, hydrogen’s red line and two bands of near-infrared, colored blue to red in order of wavelength.',
+    width: 'about 11 light-years across, about the width of the full Moon in the sky',
+    see: 'The four bright stars of the Trapezium, near the middle, light the whole nebula. The hottest, Theta¹ Orionis C at about 39,000 K, is the star this page starts with. Their light has hollowed out a cavity in the cloud, which is why we can see into it. More than 3,000 stars show here.',
+    credit: 'NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team', license: CC, source: 'https://esahubble.org/images/heic0601a/',
+  },
+  lagoon: {
+    name: 'The Lagoon Nebula',
+    taken: 'VLT Survey Telescope (ESO), Chile, 2014',
+    light: 'Five filters from near-ultraviolet to near-infrared, among them hydrogen’s red line, colored in order of wavelength.',
+    width: 'about 70 to 85 light-years across',
+    see: 'Red hydrogen made to glow by hot young O-type stars born inside it, crossed by dark lanes of dust.',
+    credit: 'ESO/VPHAS+ team', license: CC, source: 'https://www.eso.org/public/images/eso1403a/',
+  },
+  carina: {
+    name: 'The Carina Nebula',
+    taken: 'VLT Survey Telescope (ESO), Chile, 2012',
+    light: 'Blue, green and red filters plus hydrogen’s red line: close to natural color, with the hydrogen strengthened.',
+    width: 'about 140 light-years across',
+    see: 'Eta Carinae, one of this site’s nine stars, is the bright star just above the middle. Dozens of O-type stars here light one of the largest glowing clouds in the Milky Way, and dark dust lanes cut through it.',
+    credit: 'ESO. Acknowledgement: VPHAS+ Consortium/Cambridge Astronomical Survey Unit', license: CC, source: 'https://www.eso.org/public/images/eso1250a/',
+  },
+  catseye: {
+    name: 'The Cat’s Eye Nebula',
+    taken: 'Hubble Space Telescope, 2002',
+    light: 'Three narrow filters, two for oxygen and one for hydrogen and nitrogen, each given a color: a map of where each element shines, not natural color.',
+    width: 'about a light-year across',
+    see: 'The faint rings around the bright core are the edges of shells the star shed, one pulse about every 1,500 years, before it threw off the bright inner nebula. Each holds about as much mass as all the Solar System’s planets. Real planetary nebulae are rarely the simple round shell drawn on this page.',
+    credit: 'ESA, NASA, HEIC and The Hubble Heritage Team (STScI/AURA)', license: CC, source: 'https://esahubble.org/images/heic0414a/',
+  },
+  ring: {
+    name: 'The Ring Nebula',
+    taken: 'Hubble Space Telescope, released 2013',
+    light: 'Seven filters, six of them narrow ones that each pass the light of one element (hydrogen, helium, oxygen, nitrogen, sulfur), with a color assigned to each: a map of the elements, not natural color.',
+    width: 'about 1.6 light-years across',
+    see: 'A ring only from here: it is a distorted doughnut seen nearly down its axis, with thinner gas filling the middle and stretching toward and away from us. The speck at the center is the star that shed it, on its way to becoming a white dwarf. Found in 1779 by Antoine Darquier, and by Messier the same month.',
+    credit: 'NASA, ESA, and C. Robert O’Dell (Vanderbilt University)', license: CC, source: 'https://esahubble.org/images/heic1310a/',
+  },
+  helix: {
+    name: 'The Helix Nebula',
+    taken: 'MPG/ESO 2.2-meter telescope, La Silla, Chile, 2009',
+    light: 'Blue, green and red filters: close to natural color.',
+    width: 'about 5 light-years across',
+    see: 'Blue-green from oxygen near the middle, where the central star’s ultraviolet is strongest; red from hydrogen and nitrogen farther out. That is the order this page’s spectrum predicts: oxygen needs the hottest light. Distant galaxies show through the thin gas.',
+    credit: 'ESO', license: CC, source: 'https://www.eso.org/public/images/eso0907a/',
+  },
+  casa: {
+    name: 'Cassiopeia A',
+    taken: 'Chandra X-ray Observatory, a million seconds of exposure, 2004',
+    light: 'X-rays only. Low, medium and high X-ray energies are shown as red, green and blue: nothing here is visible to the eye.',
+    width: 'about 25 light-years; the outer green ring, the shock wave, is about 10 across',
+    see: 'Gas heated to tens of millions of degrees by the blast, which is why a young remnant shines in X-rays. The point near the middle is the neutron star the explosion left, first seen in Chandra’s first image in 1999.',
+    credit: 'NASA/CXC/GSFC/U.Hwang et al.', license: CHANDRA, source: 'https://chandra.harvard.edu/photo/2004/casa/',
+  },
+  tycho: {
+    name: 'Tycho’s supernova remnant',
+    taken: 'Chandra X-ray Observatory, with stars from the Digitized Sky Survey, 2011',
+    light: 'X-rays: low energies in red (the star’s debris), high energies in blue (the blast wave). The stars around it are visible light.',
+    width: 'about 55 light-years across, at a distance of about 10,000 light-years that is itself uncertain',
+    see: 'No neutron star in the middle: a Type Ia supernova destroys the white dwarf completely. Tycho Brahe watched it appear in 1572.',
+    credit: 'X-ray: NASA/CXC/Rutgers/K.Eriksen et al.; Optical: DSS', license: CHANDRA, source: 'https://chandra.harvard.edu/photo/2011/tycho/',
+  },
+  veil: {
+    name: 'The Veil Nebula (western arc)',
+    taken: 'WIYN 0.9-meter telescope, Kitt Peak, Arizona',
+    light: 'Three narrow filters: hydrogen shown red, oxygen blue and sulfur green. Not natural color.',
+    width: 'about 40 light-years across: one arc of the Cygnus Loop, which is several times larger',
+    see: 'Thin threads where the shock wave runs into denser gas, glowing in the lines this page’s spectrum shows, sulfur among them. The bright star, 52 Cygni, is in the foreground and has nothing to do with it.',
+    credit: 'T. A. Rector/University of Alaska Anchorage and WIYN/NOIRLab/NSF/AURA', license: CC, source: 'https://noirlab.edu/public/images/noao-veil-wiyn-0-9-m/',
+  },
+  orionCluster: {
+    name: 'The Orion Nebula Cluster',
+    taken: 'VLT Survey Telescope (ESO), Chile, 2017',
+    light: 'Green, red and near-infrared filters plus hydrogen’s red line: close to natural color, with the hydrogen strengthened.',
+    width: 'about 23 light-years across',
+    see: 'Most of the cluster’s stars are hidden in the glow and dust of the cloud they formed in. In this survey’s measurements a 2017 study found three separate sequences of stars, which may be three bursts of star formation rather than one; this page gives a cluster’s stars a single age.',
+    credit: 'ESO/G. Beccari', license: CC, source: 'https://www.eso.org/public/images/eso1723a/',
+  },
+  hyades: {
+    name: 'The Hyades',
+    taken: 'Digitized Sky Survey 2: photographic plates from Schmidt telescopes, scanned',
+    light: 'Plates taken through blue, red and near-infrared filters, shown as blue, green and red.',
+    width: 'about 24 light-years across',
+    see: 'A V of stars in Taurus, easy to see without a telescope. The brightest, Aldebaran, is not a member: it is about 65 light-years away, less than half as far. The cluster’s four red giants show orange, stars a little heavier than its turnoff that have left the main sequence.',
+    credit: 'NOIRLab/NSF/AURA/Digitized Sky Survey 2', license: CC, source: 'https://noirlab.edu/public/images/noirlab2018e/', focus: '40% 50%',
+  },
+  m67: {
+    name: 'Messier 67',
+    taken: 'Mayall 4-meter telescope, Kitt Peak, Arizona, 1975',
+    light: 'A black-and-white photographic plate.',
+    width: 'about 29 light-years across',
+    see: 'Hundreds of stars much like the Sun in age and makeup. With nothing heavier than about 1.3 Suns left on the main sequence, there are no bright blue stars.',
+    credit: 'NOIRLab/NSF/AURA', license: CC, source: 'https://noirlab.edu/public/images/noao-02463/',
+  },
+  '47tuc': {
+    name: '47 Tucanae',
+    taken: 'VISTA survey telescope (ESO), Chile, 2013',
+    light: 'Three bands of near-infrared light, shown blue to red in order of wavelength, so cool stars look orange as they would to the eye.',
+    width: 'about 200 light-years across',
+    see: 'The orange points scattered through it are red giants, the brightest stars left in a cluster 12 billion years old: the top right of the diagram in the panel.',
+    credit: 'ESO/M.-R. Cioni/VISTA Magellanic Cloud survey. Acknowledgment: Cambridge Astronomical Survey Unit', license: CC, source: 'https://www.eso.org/public/images/eso1302a/',
+  },
+  m13: {
+    name: 'Messier 13',
+    taken: 'Mayall 4-meter telescope, Kitt Peak, Arizona',
+    light: 'Blue and green visible light and near-infrared, shown as blue, green and red.',
+    width: 'about 150 light-years across',
+    see: 'Hundreds of thousands of old stars. The middle was built up from many short exposures so it would not burn out to white. The yellow-orange stars are red giants.',
+    credit: 'T.A. Rector (University of Alaska Anchorage) and H. Schweiker (WIYN and NOIRLab/NSF/AURA)', license: CC, source: 'https://noirlab.edu/public/images/noao-m13kpno4m/',
+  },
+  // ---------- The star page (a note in "Worth knowing" carries each one) ----------
+  sun: {
+    name: 'Venus crossing the Sun',
+    taken: 'Solar Dynamics Observatory (NASA), 6 June 2012',
+    light: 'One narrow band of visible light near 617 nm, colored orange. The brightness is real; the color is not.',
+    widthLabel: 'Scale', width: 'part of the Sun, which is 1.39 million kilometers across',
+    see: 'Venus is the black disk at the edge. It is about a hundredth of the Sun’s width, close to Earth’s size, but at the time it was three to four times nearer to us than the Sun, so it looks about three and a half times bigger than it would beside it. The Sun’s edge is darker than its middle because there we see only its cooler outer layers; the dark spots are sunspots, cooler by roughly 1,500 to 2,000 K. Venus crosses the Sun in pairs eight years apart, more than a century between pairs: the next is in 2117.',
+    credit: 'NASA/SDO, HMI', license: NASA, source: 'https://images.nasa.gov/details/GSFC_20171208_Archive_e001729', focus: '78% 35%',
+  },
+  proxima: {
+    name: 'Proxima Centauri',
+    taken: 'Hubble Space Telescope, released 2013',
+    light: 'Red and near-infrared light, the colors where a red dwarf is brightest.',
+    width: 'half an arcminute of sky',
+    see: 'Even the nearest star is only a point. Its real disk is about a thousandth of an arcsecond wide, some 30,000 times narrower than this picture; the spikes and rings around it are made inside the telescope. It is far too faint to see without one.',
+    credit: 'ESA/Hubble & NASA', license: CC, source: 'https://esahubble.org/images/potw1343a/',
+  },
+  sirius: {
+    name: 'Sirius A and Sirius B',
+    taken: 'Hubble Space Telescope, released 2005',
+    light: 'Blue, red and near-infrared light.',
+    width: 'about 40 times the Earth–Sun distance, at Sirius',
+    see: 'Sirius A is overexposed on purpose so that Sirius B, the tiny dot at lower left, shows at all. The cross and the rings are made inside the telescope. The two circle each other every 50 years.',
+    credit: 'NASA, ESA, H. Bond (STScI), and M. Barstow (University of Leicester)', license: CC, source: 'https://esahubble.org/images/heic0516a/',
+  },
+  siriusx: {
+    name: 'Sirius in X-rays',
+    taken: 'Chandra X-ray Observatory, 14 hours on 28 October 1999',
+    light: 'Low-energy X-rays only, shown in pink and white by brightness.',
+    width: 'about 200 times the Earth–Sun distance, at Sirius',
+    see: 'Here the bright one is Sirius B. Its surface, about 25,000 K, gives off soft X-rays; Sirius A, at under 10,000 K, gives off almost none, and the faint smudge where it sits is probably its ultraviolet leaking through the detector’s filter. The six-pointed spike is made by a grating inside the telescope.',
+    credit: 'NASA/SAO/CXC', license: CHANDRA, source: 'https://chandra.harvard.edu/photo/2000/0065/',
+  },
+  alphacen: {
+    name: 'Alpha Centauri A and B',
+    taken: 'Hubble Space Telescope, released 2016',
+    light: 'Blue and near-infrared light.',
+    width: 'about 70 times the Earth–Sun distance, at Alpha Centauri',
+    see: 'A on the left, B on the right: two stars a little like the Sun, circling each other every 80 years. Proxima, the third member, is far off the picture.',
+    credit: 'ESA/Hubble & NASA', license: CC, source: 'https://esahubble.org/images/potw1635a/',
+  },
+  betelgeuse: {
+    name: 'Betelgeuse dimming',
+    taken: 'Very Large Telescope (ESO), January 2019, then December 2019, January 2020 and March 2020',
+    light: 'Visible light, sharpened by the telescope’s SPHERE instrument until the star’s disk shows; the color is added.',
+    widthLabel: 'Size on the sky', width: 'the star’s disk is about 0.04 arcseconds wide, like a coin seen from 100 kilometers',
+    see: 'One of the few stars whose surface can be pictured at all. Before, at left, it is evenly bright; during the Great Dimming its southern half, at the bottom, went dark. Astronomers concluded that a cloud of dust had formed in front of it from gas it had thrown off. Its brightness was back to normal by April 2020.',
+    credit: 'ESO/M. Montargès et al.', license: CC, source: 'https://www.eso.org/public/images/eso2109a/', focus: '30% 50%',
+  },
+  etacar: {
+    name: 'Eta Carinae and the Homunculus',
+    taken: 'Hubble Space Telescope, released 2012',
+    light: 'Three bands of ultraviolet, one of visible light and one for nitrogen’s red line, given colors: not natural color.',
+    width: 'about a light-year across',
+    see: 'The two lobes, called the Homunculus, are the more than ten Suns of gas and dust the star threw off in the Great Eruption of the 1840s, still flying outward. The star itself, with its companion, is the bright point where the lobes meet.',
+    credit: 'ESA/Hubble & NASA', license: CC, source: 'https://esahubble.org/images/potw1208a/',
+  },
+  crab: {
+    name: 'The Crab Nebula',
+    taken: 'Hubble Space Telescope, 24 exposures, released 2005',
+    light: 'Three narrow filters, for oxygen and sulfur, each given a color: a map of the elements, not natural color.',
+    width: 'about 12 light-years across',
+    see: 'The threads are the outer layers of the star that exploded in 1054, still flying outward. The pulsar is one of the two stars near the middle: the city-sized core left behind, spinning 30 times a second, whose wind of fast particles powers the nebula’s glow.',
+    credit: 'NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). Acknowledgement: Davide De Martin (ESA/Hubble)', license: CC, source: 'https://esahubble.org/images/heic0515a/',
+  },
+
+  // ---------- How stars are born ----------
+  pillars: {
+    name: 'The Pillars of Creation',
+    taken: 'Hubble Space Telescope, 2014',
+    light: 'Three narrow filters, for oxygen, hydrogen and sulfur, each given a color: not natural color.',
+    width: 'about 7 light-years across; the tallest pillar is about 4 light-years tall',
+    see: 'Columns of cold gas and dust in the Eagle Nebula, about 5,700 light-years away, being eaten away by ultraviolet light from hot young stars above the picture. The densest knots, at the pillars’ tips, are where new stars are still forming inside.',
+    credit: 'NASA, ESA/Hubble and the Hubble Heritage Team', license: CC, source: 'https://esahubble.org/images/heic1501a/',
+  },
+  hh46: {
+    name: 'The jets of HH 46/47',
+    taken: 'ALMA radio telescopes and ESO’s New Technology Telescope, Chile, 2013',
+    light: 'Visible light (pink and purple, left) with radio waves from carbon monoxide gas (orange and green, right).',
+    width: 'about 3 light-years across',
+    see: 'A star still forming, about 1,400 light-years away, shooting jets out of both poles at up to about 300 km/s. The jet coming toward us shows in visible light; the one going away is hidden behind dust and shows only to the radio telescopes. Where the jets hit the gas around them it glows: a Herbig–Haro object.',
+    credit: 'ESO/ALMA (ESO/NAOJ/NRAO)/H. Arce. Acknowledgements: Bo Reipurth', license: CC, source: 'https://www.eso.org/public/images/eso1336a/',
+  },
+  hltau: {
+    name: 'The disk around HL Tauri',
+    taken: 'ALMA radio telescopes, Chile, 2014',
+    light: 'Radio waves 1.3 millimeters long, from cold dust, colored orange: invisible to the eye.',
+    width: 'about 250 times the Earth–Sun distance, about four times the width of Neptune’s orbit',
+    see: 'A star no more than about a million years old, about 450 light-years away, inside a disk of gas and dust. The dark gaps may be lanes swept clear by planets forming in it. This was the sharpest picture ALMA had yet made.',
+    credit: 'ALMA (ESO/NAOJ/NRAO)', license: CC, source: 'https://www.eso.org/public/images/eso1436a/',
+  },
+
+  // ---------- How stars die ----------
+  sn1987a: {
+    name: 'Supernova 1987A',
+    taken: 'Hubble Space Telescope, January 2017',
+    light: 'Blue, green, near-infrared and hydrogen’s red line: close to natural color, with the hydrogen strengthened.',
+    width: 'about 120 light-years across, in the Large Magellanic Cloud, 168,000 light-years away',
+    see: 'The nearest supernova seen since Kepler’s in 1604, and the first since then visible without a telescope. The bright ring is gas the star shed about 20,000 years before it exploded, now lit by the blast hitting it. Neutrinos from its collapsing core reached detectors on Earth hours before its light. In 2024 the Webb telescope found signs of the neutron star at its center.',
+    credit: 'NASA, ESA, and R. Kirshner (Harvard-Smithsonian Center for Astrophysics and Gordon and Betty Moore Foundation) and P. Challis (Harvard-Smithsonian Center for Astrophysics)', license: CC, source: 'https://esahubble.org/images/heic1704a/',
+  },
+  n6946: {
+    name: 'N6946-BH1: a star that vanished',
+    taken: 'Hubble Space Telescope, 2007 (left) and 2015 (right)',
+    light: 'Visible and near-infrared light, colored.',
+    widthLabel: 'Scale', width: 'a small patch of the galaxy NGC 6946, 22 million light-years away',
+    see: 'In 2007 a star of about 25 Suns shines in the circle. In 2009 it brightened to over a million Suns for a few months, then faded out of sight, with no supernova: it looked like a star collapsing straight into a black hole. That is now in doubt. In 2024 the Webb telescope found an infrared source there that may instead be two stars that merged.',
+    credit: 'NASA, ESA, and C. Kochanek (OSU)', license: CC, source: 'https://esahubble.org/images/opo1719b/',
+  },
+
+  // ---------- Type Ia supernovae ----------
+  sn1994d: {
+    name: 'Supernova 1994D',
+    taken: 'Hubble Space Telescope, 1994',
+    light: 'Visible light.',
+    widthLabel: 'Scale', width: 'the galaxy NGC 4526, in the Virgo Cluster, about 55 million light-years away',
+    see: 'The bright point at lower left is a Type Ia supernova: one white dwarf, for a few weeks about as bright as the middle of its galaxy, which holds billions of stars. How bright one gets at its peak can be told from how fast it fades, and explosions like it are how astronomers found, in 1998, that the universe’s expansion is speeding up.',
+    credit: 'NASA/ESA, The Hubble Key Project Team and The High-Z Supernova Search Team', license: CC, source: 'https://esahubble.org/images/opo9919i/',
+  },
+  sn1006: {
+    name: 'The remnant of SN 1006',
+    taken: 'Chandra X-ray Observatory, 24 pointings, released 2013',
+    light: 'X-rays: low, medium and high energies shown as red, green and blue.',
+    width: 'about 70 light-years across',
+    see: 'What is left of the supernova of 1006, perhaps the brightest ever recorded: at its peak brighter than Venus. A Type Ia, so there is no neutron star in the middle, only the white dwarf’s debris and the blast wave running ahead of it.',
+    credit: 'NASA/CXC/Middlebury College/F.Winkler', license: CHANDRA, source: 'https://chandra.harvard.edu/photo/2013/sn1006/',
+  },
+  kepler: {
+    name: 'Kepler’s supernova remnant',
+    taken: 'Chandra X-ray Observatory, with stars from the Digitized Sky Survey, released 2013',
+    light: 'X-rays: low, medium and high energies shown as red, green and blue. The stars are visible light.',
+    width: 'about 45 to 60 light-years across, depending on its distance, which is uncertain',
+    see: 'Johannes Kepler watched it appear in 1604: the last supernova in the Milky Way seen with the naked eye. It was a Type Ia, and a long Chandra study found its blast running into gas shed before the explosion: evidence that the white dwarf was fed by a red giant companion rather than merging with another white dwarf.',
+    credit: 'X-ray: NASA/CXC/NCSU/M.Burkey et al; Optical: DSS', license: CHANDRA, source: 'https://chandra.harvard.edu/photo/2013/kepler/',
+  },
+};
+// File names in public/photos/ for the keys that differ from them.
+const FILE = { orionNebula: 'orion-hst', orionCluster: 'orion-vst' };
+
+export const photoSrc = (id) => `/photos/${FILE[id] ?? id}.jpg`;
+export const thumbSrc = (id) => `/photos/thumb/${FILE[id] ?? id}.jpg`;

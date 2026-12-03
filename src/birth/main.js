@@ -8,9 +8,14 @@ import { blackbody, blackbodyCss } from '../scene/star.js';
 import { KINDS, ACTS, COMMON_FACTS, M_LO, M_HI, kindOf, outcome, zamsT, zamsL } from './model.js';
 import { drawBirth, ACT_ENDS } from './stage.js';
 import { fadeWhenMore } from '../fade.js';
+import { stripHtml } from '../photo.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (id) => document.getElementById(id);
+
+// Real photographs of the stages, in order.
+$('photos').innerHTML = stripHtml([['barnard68', 'A cold cloud'], ['pillars', 'Clouds collapsing'], ['hh46', 'Jets from a protostar'], ['hltau', 'A disk around a young star'], ['orionCluster', 'New stars in their cloud']]);
+
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 const sig = (x, n = 2) => Number(x.toPrecision(n)).toLocaleString('en-US', { maximumFractionDigits: 6 });

@@ -10,6 +10,7 @@ import '../chrome.js';
 import * as THREE from 'three';
 import { createBackground } from '../scene/background.js';
 import { fadeWhenMore } from '../fade.js';
+import { thumbHtml } from '../photo.js';
 import { KINDS, REAL, FACTS, AGE_LO, AGE_HI, M_MAX, cluster, evolve, turnoff, msLife, phaseName, path, shareAbove } from './model.js';
 import { drawCluster, drawHR } from './stage.js';
 
@@ -171,7 +172,7 @@ function render() {
   $('keyDash').textContent = view.cl.z > 0.05 ? 'Dashed line: the main sequence of stars with the Sun’s metals.' : 'Pale band: the main sequence, where cores fuse hydrogen.';
   $('keyHot').classList.toggle('off', !stats.offHot);
   $('real').innerHTML = real
-    ? `<b>${real.name}</b> · ${real.sub}`
+    ? `${thumbHtml(real.photo, 'real')}<b>${real.name}</b> · ${real.sub}`
     : 'None of these right now. Choose one to set the age, the kind and the metals to match it.';
   for (const b of document.querySelectorAll('#rows button, #marks button')) b.setAttribute('aria-pressed', String(b.dataset.id === real?.id));
   if (shownKind !== kind) { shownKind = kind; $('stage').setAttribute('aria-label', `A ${k.name.toLowerCase()}, drawn at the age chosen below`); }

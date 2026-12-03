@@ -11,6 +11,9 @@ body.landing #sky { cursor: default; pointer-events: none; }
 body.landing h1 { font-size: clamp(72px, 10vw, 150px); line-height: 0.9; margin: 0 0 14px -6px; }
 /* The wordmark: Righteous, with the o drawn as a black hole by wordmark.js. Click it to replay the opening. */
 body.landing h1 { font-family: 'Righteous', var(--sans); font-weight: 400; font-variation-settings: normal; letter-spacing: 0; cursor: default; }
+/* Until wordmark.js draws the hole, the o keeps its place but is not shown, so the plain o never flashes up first.
+   An inline-block, like the hole's slot, so the letters around it keep the same spacing. */
+.wmO { display: inline-block; color: transparent; text-shadow: none; }
 .wmSlot { display: inline-block; position: relative; height: 0; }
 .wmSlot svg { position: absolute; overflow: visible; pointer-events: none; }
 /* The opening: everything but the wordmark's star is hidden at once, then comes up after the flash,

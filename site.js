@@ -4,10 +4,12 @@
 // To add a page: create its HTML file with those two markers and list it here.
 
 import { basename } from 'node:path';
+import { cardsHtml, starRowHtml } from './src/landing/content.js';
 
 const ORIGIN = 'https://stars.echen.io';
 
-/** file -> { path (its URL, without .html), nav (its name in the nav), title, description, css, preload (extra fonts) } */
+/** file -> { path (its URL, without .html), nav (its name in the nav), title, description, css, preload (extra fonts),
+ *  fill (marker -> function giving the HTML written in its place, so content is there on the first paint) } */
 export const PAGES = {
   'index.html': {
     path: '', nav: 'Home',
@@ -16,6 +18,9 @@ export const PAGES = {
     css: ['/src/landing/landing.css'],
     // The wordmark's font.
     preload: ['/node_modules/@fontsource/righteous/files/righteous-latin-400-normal.woff2'],
+    // Written in at build time rather than by the page's script: the page is centered, so content added
+    // after the first paint made everything jump up.
+    fill: { '<!-- cards -->': cardsHtml, '<!-- stars -->': starRowHtml },
   },
   // Not in the nav: linked from the foot of the landing page.
   'about.html': {
@@ -33,38 +38,38 @@ export const PAGES = {
   'star.html': {
     path: 'star', nav: 'Inside a star',
     title: 'Inside a star, through its life · Cosmodex',
-    description: 'Rotate a 3D star, cut it open layer by layer and scrub through its life from birth to remnant. Eight stars from Proxima Centauri to the Crab Pulsar, with real numbers, fusion shells and an HR diagram.',
-    css: [],
+    description: 'Rotate a 3D star, cut it open layer by layer and scrub through its life from birth to remnant. Nine stars from Proxima Centauri to the Crab Pulsar, with real numbers, fusion shells and an HR diagram.',
+    css: ['/src/photo.css'],
   },
   'compare.html': {
     path: 'compare', nav: 'Compare stars',
     title: 'Compare stars: size, lifetime and brightness · Cosmodex',
-    description: 'Eight real stars side by side. Fly from a neutron star the size of a city to a supergiant wider than the orbit of Mars, race their lifetimes, and move them to the same distance to see which is truly brightest.',
+    description: 'Nine real stars side by side. Fly from a neutron star the size of a city to a supergiant wider than the orbit of Mars, race their lifetimes, and move them to the same distance to see which is truly brightest.',
     css: ['/src/event.css', '/src/compare/compare.css'],
   },
   'binary.html': {
     path: 'binary', nav: 'Pairs of stars',
     title: 'Pairs of stars: orbits, Roche lobes and mass transfer · Cosmodex',
     description: 'Two stars in orbit, seen from above. Set their masses and the gap between them, swell one until it spills gas onto the other, and see what kind of pair that makes, from Sirius and Algol to Cygnus X-1.',
-    css: ['/src/event.css', '/src/binary/binary.css'],
+    css: ['/src/event.css', '/src/binary/binary.css', '/src/photo.css'],
   },
   'typeia.html': {
     path: 'typeia', nav: 'Type Ia supernovae',
     title: 'Type Ia supernovae: a white dwarf pushed past its limit · Cosmodex',
     description: 'Feed a white dwarf from a companion star, or merge two, and watch it reach the Chandrasekhar limit and destroy itself. With the light curve, what is left behind and the supernovae of 1006, 1572 and 1604.',
-    css: ['/src/event.css', '/src/typeia/typeia.css'],
+    css: ['/src/event.css', '/src/typeia/typeia.css', '/src/photo.css'],
   },
   'nebula.html': {
     path: 'nebula', nav: 'Nebulae',
     title: 'Nebulae: five kinds of glowing and dark cloud · Cosmodex',
     description: 'Move a star toward a cloud of gas and dust and turn up its heat: the cloud goes from a dark nebula to a blue reflection nebula to a glowing red emission nebula. Then age a planetary nebula and a supernova remnant, with their spectra.',
-    css: ['/src/event.css', '/src/nebula/nebula.css'],
+    css: ['/src/event.css', '/src/nebula/nebula.css', '/src/photo.css'],
   },
   'cluster.html': {
     path: 'cluster', nav: 'Clusters',
     title: 'Star clusters: open, globular and the turnoff that dates them · Cosmodex',
     description: 'A thousand stars born together, on one slider for their age. Watch the cluster’s HR diagram burn down from the top, read its age off the main-sequence turnoff, and compare a loose young open cluster with an ancient globular.',
-    css: ['/src/event.css', '/src/cluster/cluster.css'],
+    css: ['/src/event.css', '/src/cluster/cluster.css', '/src/photo.css'],
   },
   'galaxy.html': {
     path: 'galaxy', nav: 'Milky Way',
@@ -76,13 +81,13 @@ export const PAGES = {
     path: 'birth', nav: 'How stars are born',
     title: 'How stars are born: from cold cloud to first light · Cosmodex',
     description: 'Watch a cold gas cloud collapse into a star. Drag the mass of the clump to see whether it becomes a brown dwarf, red dwarf, Sun-like or massive star, how long it takes, and its path on the HR diagram.',
-    css: ['/src/event.css'],
+    css: ['/src/event.css', '/src/photo.css'],
   },
   'death.html': {
     path: 'death', nav: 'How stars die',
     title: 'How stars die: mass decides everything · Cosmodex',
     description: 'One slider for a star’s birth mass decides its ending: white dwarf, planetary nebula, supernova, neutron star or black hole, with remnant masses against the Chandrasekhar and neutron-star limits.',
-    css: ['/src/event.css'],
+    css: ['/src/event.css', '/src/photo.css'],
   },
 };
 
@@ -150,7 +155,9 @@ export function sitePlugin() {
         const file = basename(ctx.filename);
         const page = PAGES[file];
         if (!page) return html;
-        return html.replace('<!-- head -->', head(page)).replace('<!-- nav -->', nav(file));
+        html = html.replace('<!-- head -->', head(page)).replace('<!-- nav -->', nav(file));
+        for (const [marker, fill] of Object.entries(page.fill || {})) html = html.replace(marker, fill());
+        return html;
       },
     },
   };

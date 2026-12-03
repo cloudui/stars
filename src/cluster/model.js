@@ -402,22 +402,22 @@ export function path(s) {
 // ---------- real clusters ----------
 
 export const REAL = [
-  { id: 'orion', short: 'Orion', name: 'The Orion Nebula Cluster', kind: 'open', feh: 0, age: 2e6,
+  { id: 'orion', photo: 'orionCluster', short: 'Orion', name: 'The Orion Nebula Cluster', kind: 'open', feh: 0, age: 2e6,
     sub: '1,300 light-years · about 3,500 stars within 8 light-years of the middle · still inside the nebula it was born from',
     when: '2 million years' },
-  { id: 'pleiades', short: 'Pleiades', name: 'The Pleiades', kind: 'open', feh: 0, age: 1.2e8,
+  { id: 'pleiades', photo: 'pleiades', short: 'Pleiades', name: 'The Pleiades', kind: 'open', feh: 0, age: 1.2e8,
     sub: 'Taurus, 444 light-years · about 1,300 stars across 75 light-years · its brightest are blue B-type stars',
     when: '120 million years' },
-  { id: 'hyades', short: 'Hyades', name: 'The Hyades', kind: 'open', feh: 0, age: 6.25e8,
+  { id: 'hyades', photo: 'hyades', short: 'Hyades', name: 'The Hyades', kind: 'open', feh: 0, age: 6.25e8,
     sub: 'Taurus, 153 light-years: the nearest · about 400 stars across 65 light-years, and more drifting away in two tails',
     when: '625 million years' },
-  { id: 'm67', short: 'M67', name: 'Messier 67', kind: 'open', feh: 0, age: 3.7e9,
+  { id: 'm67', photo: 'm67', short: 'M67', name: 'Messier 67', kind: 'open', feh: 0, age: 3.7e9,
     sub: 'Cancer, 2,800 light-years · about 1,500 stars, traced out to 160 light-years · nearly the Sun’s age and makeup',
     when: '3.7 billion years' },
-  { id: '47tuc', short: '47 Tuc', name: '47 Tucanae', kind: 'globular', feh: -0.72, age: 1.2e10, core: 3,
+  { id: '47tuc', photo: '47tuc', short: '47 Tuc', name: '47 Tucanae', kind: 'globular', feh: -0.72, age: 1.2e10, core: 3,
     sub: 'Southern sky, 14,700 light-years · 850,000 Suns of stars, half its light from the inner 13 light-years · a fifth of the Sun’s metals',
     when: '12 billion years' },
-  { id: 'm13', short: 'M13', name: 'Messier 13', kind: 'globular', feh: -1.53, age: 1.25e10,
+  { id: 'm13', photo: 'm13', short: 'M13', name: 'Messier 13', kind: 'globular', feh: -1.53, age: 1.25e10,
     sub: 'Hercules, 24,000 light-years · 480,000 Suns of stars, half its light from the inner 11 light-years · a thirtieth of the Sun’s metals',
     when: '12.5 billion years' },
 ];

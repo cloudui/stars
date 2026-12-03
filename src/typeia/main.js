@@ -9,6 +9,7 @@ import '../chrome.js';
 import * as THREE from 'three';
 import { createBackground } from '../scene/background.js';
 import { fadeWhenMore } from '../fade.js';
+import { stripHtml } from '../photo.js';
 import { ROUTES, LIMIT, IGNITE, ACT_ENDS, CURVE_IA, CURVE_II, FACTS, outcome, widthKm, magAt } from './model.js';
 import { drawIa } from './stage.js';
 
@@ -59,6 +60,7 @@ $('curve').innerHTML = `
   <text x="${px(6)}" y="${py(-15.85)}">Type II, a collapsing giant</text>
   <circle class="here" id="cHere" r="5"/>`;
 $('know').innerHTML = FACTS.map((t) => `<li>${t}</li>`).join('');
+$('photos').innerHTML = stripHtml([['sn1994d', 'SN 1994D in its galaxy'], ['sn1006', 'SN 1006'], ['tycho', 'Tycho’s, 1572'], ['kepler', 'Kepler’s, 1604']]);
 $('routes').innerHTML = Object.entries(ROUTES).map(([id, r]) => `<button type="button" data-route="${id}" aria-pressed="false">${r.name}</button>`).join('');
 
 // ---------- rendering the panels ----------

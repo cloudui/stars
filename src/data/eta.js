@@ -58,6 +58,13 @@ export default makeStar({
   // now about 3.9, still brightening as its dust thins; approximate.
   distLy: 7500, vmag: 4.0,
   origin: 'Born about 2.6 million years ago with perhaps 150 times the Sun’s mass, it burned through its core hydrogen in barely 2 million years and has already blown a third of itself away.',
+  // “Worth knowing”, shown beside the star. Checked 2026-12-03: March 1843 peak near magnitude −0.8, second only to Sirius (Frew 2004; Smith & Frew 2011); orbit 5.54 years; declination −59.7°.
+  notable: [
+    ['Second only to Sirius', 'In March 1843, during the Great Eruption, it reached magnitude −0.8, the second brightest star in the sky. Then the dust it threw off hid it, and for decades it could not be seen without a telescope.', 'etacar'],
+    ['Two stars, colliding winds', 'A hidden companion, itself a few tens of Suns, circles it every 5.54 years. Where their winds collide the gas is hot enough to shine in X-rays, which fade sharply each time the two pass closest.'],
+    ['Southern sky only', 'It never rises for anyone north of about 30 degrees latitude, which leaves out most of the United States and all of Europe.'],
+    ['Not a typical heavy star', 'It is one of the most massive stars known. Most black holes probably come from much lighter stars, a few tens of Suns, and whether those explode or quietly collapse is still an open question.'],
+  ],
   keyframes: K,
   phases: {
     ms: { name: 'Main sequence', set: 'ms',

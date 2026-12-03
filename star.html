@@ -33,6 +33,16 @@
       </dl>
       <p class="unit" id="unit"></p>
       </div>
+      <!-- Bottom right on a wide screen; in the Facts sheet on a phone (moved there by src/chrome.js). -->
+      <aside class="notable toSheet" id="notable" aria-labelledby="notableTitle">
+        <header>
+          <h2 id="notableTitle">Worth knowing</h2>
+          <span class="count" id="noteCount"></span>
+          <button type="button" id="notePrev" aria-label="Previous note">‹</button>
+          <button type="button" id="noteNext" aria-label="Next note">›</button>
+        </header>
+        <div class="notes" id="notes" aria-live="polite"></div>
+      </aside>
       <figure class="hr" id="hrPanel">
         <button class="hrToggle" id="hrToggle" type="button" aria-expanded="false" aria-controls="hr"><span>HR diagram: where it sits among other stars</span><b>Show</b></button>
         <svg id="hr" viewBox="0 0 300 236" role="img" aria-label="Hertzsprung–Russell diagram: surface temperature against brightness"></svg>
