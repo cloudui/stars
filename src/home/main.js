@@ -291,6 +291,31 @@ function redraw() {
   renderMass();
   show(current?.id || LANES.find((l) => l.fate === fateOf(mass).id).nodes[0].id, true);
 }
+// The dock is as tall as the longest stage's text needs at this width, so no stage's
+// text has to scroll. Phones keep their fixed dock, where the text scrolls.
+const dock = document.querySelector('.homeDock');
+function fitDock() {
+  dock.style.height = '';
+  wrap.style.bottom = '';
+  if (innerWidth <= 860) return;
+  const st = $('stageInfo'), keep = current, gap = innerHeight <= 800 ? 12 : 16;
+  let over = 0;
+  for (const n of NODES) {
+    show(n.id, true);
+    over = Math.max(over, st.scrollHeight - st.clientHeight);
+  }
+  current = keep;
+  if (keep) show(keep.id, true);
+  if (over <= 0) return;
+  // Never so tall that the map drops below the height it is laid out for (428 in layout()).
+  const r = dock.getBoundingClientRect(), room = r.bottom - gap - wrap.getBoundingClientRect().top - 428;
+  const h = Math.min(r.height + over + 2, Math.max(r.height, room));
+  dock.style.height = `${h}px`;
+  wrap.style.bottom = `calc(var(--edge) + ${h + gap}px)`;
+}
+fitDock();
+addEventListener('resize', fitDock);
+document.fonts.ready.then(fitDock);
 redraw();
 new ResizeObserver(() => { if (wrap.clientWidth !== G.seenW || wrap.clientHeight !== G.seenH) { G.seenW = wrap.clientWidth; G.seenH = wrap.clientHeight; redraw(); } }).observe(wrap);
 requestAnimationFrame(frame);
