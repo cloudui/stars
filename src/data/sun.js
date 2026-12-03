@@ -211,6 +211,13 @@ export default makeStar({
   // Distance and apparent visual magnitude, for the compare page.
   distLy: 1.5813e-5, vmag: -26.74, // 1 AU; IAU nominal value
   isSun: true,
+  // “Worth knowing”, shown beside the star. Checked 2026-12-03: mass share (IAU/NASA), corona 1–3 MK, rotation about 25 days at the equator and 35 near the poles, solar neutrino flux 6.5e10 per cm² per second (Borexino 2014: 6.6 ± 0.7).
+  notable: [
+    ['Nearly all the mass', 'The Sun holds 99.86% of the Solar System’s mass. Jupiter has most of what is left.'],
+    ['A hotter crown', 'The surface is 5,772 K, but the thin outer atmosphere, the corona, is 1 to 3 million K. Why it is so much hotter than the surface below it is still not fully explained.'],
+    ['It does not turn as one', 'The equator spins once in about 25 days, the regions near the poles in about 35. The twisting winds up its magnetic field, which flips about every 11 years: the sunspot cycle.'],
+    ['Ghost particles', 'Fusion in the core also makes neutrinos, which fly straight out. About 65 billion pass through every square centimeter of you each second, at night too, and almost none of them stop.'],
+  ],
   keyframes: K,
   phases: PHASES,
   sets: LAYER_SETS,

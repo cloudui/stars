@@ -1,4 +1,4 @@
-// The compare page: the eight stars side by side, three ways. Each view (sizes,
+// The compare page: the nine stars side by side, three ways. Each view (sizes,
 // lifetimes, brightness) draws on the shared 2D stage and fills the two panels;
 // this file owns the sky, the dock and switching between them.
 

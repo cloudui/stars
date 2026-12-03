@@ -94,7 +94,7 @@ export const PHOTOS = {
     taken: 'VLT Survey Telescope (ESO), Chile, 2012',
     light: 'Blue, green and red filters plus hydrogen’s red line: close to natural color, with the hydrogen strengthened.',
     width: 'about 140 light-years across',
-    see: 'Eta Carinae, one of this site’s eight stars, is the bright star just above the middle. Dozens of O-type stars here light one of the largest glowing clouds in the Milky Way, and dark dust lanes cut through it.',
+    see: 'Eta Carinae, one of this site’s nine stars, is the bright star just above the middle. Dozens of O-type stars here light one of the largest glowing clouds in the Milky Way, and dark dust lanes cut through it.',
     credit: 'ESO. Acknowledgement: VPHAS+ Consortium/Cambridge Astronomical Survey Unit', license: CC, source: 'https://www.eso.org/public/images/eso1250a/',
   },
   catseye: {

@@ -53,7 +53,7 @@ const CARDS = [
   },
   {
     href: 'star', title: 'Inside a star',
-    text: 'Cut open eight real stars and run their lives.',
+    text: 'Cut open nine real stars and run their lives.',
     art: `<circle cx="110" cy="48" r="40" fill="#ffb060"/>
       <path d="M110,48L150,48A40,40 0 0 0 110,8Z" fill="#b8431c"/>
       <path d="M110,48L139,48A29,29 0 0 0 110,19Z" fill="#e8742c"/>

@@ -161,8 +161,27 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
     if (b) onSelect(b.dataset.go || null);
   });
 
+  // The notes card: one note at a time, stepped with the arrows. The panel above it leaves room for it.
+  let notes = [], noteAt = 0;
+  function showNote(i) {
+    noteAt = (i + notes.length) % notes.length;
+    $('notes').querySelectorAll(':scope > div').forEach((d, j) => d.setAttribute('aria-hidden', String(j !== noteAt)));
+    $('noteCount').textContent = `${noteAt + 1} of ${notes.length}`;
+  }
+  $('notePrev').addEventListener('click', () => showNote(noteAt - 1));
+  $('noteNext').addEventListener('click', () => showNote(noteAt + 1));
+  new ResizeObserver(() => {
+    const card = $('notable');
+    const h = card.offsetHeight && getComputedStyle(card).position === 'fixed' ? card.offsetHeight + 12 : 0;
+    document.documentElement.style.setProperty('--noteH', `${h}px`);
+  }).observe($('notable'));
+
   /** Rebuild the parts that only change when the star changes. */
   function setStar(st) {
+    notes = st.notable || [];
+    $('notable').hidden = !notes.length;
+    $('notes').innerHTML = notes.map(([title, text]) => `<div><h3>${title}</h3><p>${text}</p></div>`).join('');
+    if (notes.length) showNote(0);
     $('starName').textContent = st.name;
     $('tagline').textContent = st.tagline;
     $('panelTitle').textContent = `Inside ${st.short}`;
@@ -275,6 +294,7 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
         </nav>` : '';
     }
     $('hint').hidden = !!L;
+    document.body.classList.toggle('layerOpen', !!L);
     if (L) {
       $('dT').textContent = s.hole ? 'cannot be measured' : `${fmtTemp(L.tIn)} inside, ${fmtTemp(L.tOut)} at its outer edge`;
       $('dR').textContent = L.rIn < 1e-7

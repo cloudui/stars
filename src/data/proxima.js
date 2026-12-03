@@ -46,6 +46,14 @@ export default makeStar({
   tagline: 'The nearest star to the Sun, 4.2 light-years away in Centaurus. Too faint to see without a telescope.',
   // Distance from the Gaia parallax (768.07 mas); V magnitude from SIMBAD.
   distLy: 4.2465, vmag: 11.13,
+  // “Worth knowing”, shown beside the star. Checked 2026-12-03: Innes 1915; MacGregor et al. (2021, ApJL 911, L25) for the 2019 flare; Proxima b (Anglada-Escudé et al. 2016) and d (Faria et al. 2022); orbit from Kervella et al. (2017), about 550,000 years, now near its farthest at 13,000 au (Akeson et al. 2021 give 511,000).
+  notable: [
+    ['The nearest star', 'Robert Innes found it in 1915. It is the nearest star to the Sun, yet far too faint to see without a telescope: magnitude 11.'],
+    ['A violent flare', 'In May 2019 it grew 14,000 times brighter in ultraviolet light within a few seconds, a flare about 100 times more powerful than similar ones on the Sun.'],
+    ['At least two planets', 'Proxima b, found in 2016, has at least Earth’s mass and orbits where water could be liquid, though flares may strip its air. Proxima d, found in 2022, has at least a quarter of Earth’s mass.'],
+    ['A slow orbit', 'It circles Alpha Centauri A and B about once every half million years. It is near the far end of that orbit now, about 13,000 times the Earth–Sun distance from them.'],
+    ['The commonest kind of star', 'About three in four stars in the Milky Way are red dwarfs like it. None of them has lived long enough to run out of fuel.'],
+  ],
   keyframes: K,
   phases: {
     ms: {

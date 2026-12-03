@@ -92,6 +92,12 @@ export default makeStar({
   tagline: 'The red shoulder of Orion, about 550 light-years away.',
   // Distance from Joyce et al. (2020), 168 pc. V wanders between about 0.0 and 1.6; 0.5 is typical.
   distLy: 548, vmag: 0.5,
+  // “Worth knowing”, shown beside the star. Checked 2026-12-03: the Great Dimming (Montargès et al. 2021, Nature 594, 365); Michelson & Pease (1921, ApJ 53, 249), measured December 1920; the companion (Howell et al. 2025, ApJL, “probable”; Hubble's detection of its wake, about 2,100-day orbit).
+  notable: [
+    ['The Great Dimming', 'Over the winter of 2019 to 2020 it lost about two-thirds of its light, and some wondered if it was about to explode. It had thrown off a burst of gas that cooled into a cloud of dust in front of it.'],
+    ['The first star measured', 'In December 1920, Albert Michelson and Francis Pease measured its width with a 20-foot interferometer on the Mount Wilson telescope: the first star other than the Sun whose size was measured.'],
+    ['A probable companion', 'In 2025 a faint star was seen right beside it, on an orbit of about six years, and given the name Siwarha. The detection is called probable; the next good chance to confirm it is late 2027.'],
+  ],
   keyframes: K,
   phases: {
     ms: {

@@ -65,6 +65,13 @@ export default makeStar({
   // Same distance as Sirius A; V magnitude from Holberg et al. (1998).
   distLy: 8.6, vmag: 8.44,
   origin: 'It was once the brighter of the pair: a blue star of about 5 Suns. It ran through its life in a little over 100 million years, swelled into a giant, shed four-fifths of its mass and became a white dwarf about 126 million years ago, while Sirius A is still in its prime.',
+  // “Worth knowing”, shown beside the star. Checked 2026-12-03: Bessel 1844, Clark 1862; Adams 1915; mean density 2.7 million g/cm³ from Bond et al. 2017 (computed: a 5 cm³ teaspoon is about 13 metric tons); Chandra X-ray image (CXC 2000); typical white dwarf mass about 0.6 Suns.
+  notable: [
+    ['Found by its pull', 'In 1844 Friedrich Bessel saw Sirius weaving across the sky and worked out that something unseen was pulling it. Alvan Graham Clark spotted that something in 1862, while testing a new telescope lens.'],
+    ['Impossibly dense', 'In 1915 its spectrum showed a hot, white surface. To be that hot and still so faint it had to be tiny: a Sun’s worth of mass in a ball the size of Earth. A teaspoon of it would weigh over 10 tons.'],
+    ['Brighter in X-rays', 'In visible light it is 10,000 times fainter than Sirius A. In X-rays it is the brighter of the two, because its surface is so much hotter.'],
+    ['A heavy one', 'It weighs about as much as the Sun. Most white dwarfs weigh about 0.6 Suns; Sirius B came from a star of about 5, and heavier stars leave heavier, smaller white dwarfs.'],
+  ],
   keyframes: K,
   phases: {
     ms: { name: 'Main sequence', set: 'ms',

@@ -1,6 +1,6 @@
 // Brightness: how bright each star looks from Earth (apparent magnitude)
 // against how bright it really is (absolute magnitude, its brightness from 10
-// parsecs). The slider moves all eight to one distance, so the only thing
+// parsecs). The slider moves all nine to one distance, so the only thing
 // left to tell them apart is the light they give off.
 //
 // Magnitudes are for visible light, and absolute magnitudes come straight
@@ -17,7 +17,7 @@ const TEN_PC = 10 * PC_LY;
 const D_LO = Math.log(AU_LY), D_HI = Math.log(1e5);
 const M_TOP = -43, M_BOTTOM = 36;
 
-const NAMES = { sun: 'Sun', proxima: 'Proxima', sirius: 'Sirius A', siriusb: 'Sirius B', betelgeuse: 'Betelgeuse', deltacep: 'Delta Cephei', crab: 'Crab Pulsar', eta: 'Eta Carinae' };
+const NAMES = { sun: 'Sun', proxima: 'Proxima', sirius: 'Sirius A', siriusb: 'Sirius B', betelgeuse: 'Betelgeuse', arcturus: 'Arcturus', deltacep: 'Delta Cephei', crab: 'Crab Pulsar', eta: 'Eta Carinae' };
 const COLS = [...STARS].sort((a, b) => a.distLy - b.distLy || a.vmag - b.vmag).map((st) => ({
   st, name: NAMES[st.id],
   abs: st.vmag - 5 * Math.log10(st.distLy / TEN_PC),
@@ -61,7 +61,7 @@ function describe() {
       ['Brightest', `${top.name}, ${fmtMag(top.m)}`],
       ['Faintest', `${low.name}, ${fmtMag(low.m)}`],
       ['Brightest against faintest', `${fmtRatio(10 ** (0.4 * (low.m - top.m)))}×`],
-      ['Naked-eye stars', `${out.filter((c) => c.m <= 6).length + swallowed.length} of 8`],
+      ['Naked-eye stars', `${out.filter((c) => c.m <= 6).length + swallowed.length} of ${out.length + swallowed.length}`],
     ],
     honest: 'For visible light only. Betelgeuse gives off most of its light as infrared, so it is far more powerful than it looks here. Eta Carinae and the Crab Pulsar are dimmed by dust, which is not corrected for. Delta Cephei and Betelgeuse vary; these are typical values.',
   });
@@ -74,12 +74,12 @@ function describe() {
 }
 
 export default {
-  id: 'light', name: 'Brightness', tab: 'All eight', sliderLabel: 'Move them all to',
+  id: 'light', name: 'Brightness', tab: 'All nine', sliderLabel: 'Move them all to',
   init(u) { ui = u; },
   enter() {
     putPanel({
       title: 'How bright each one looks',
-      hint: 'The large number is its apparent magnitude at the distance set below. Drag the slider to move all eight.',
+      hint: 'The large number is its apparent magnitude at the distance set below. Drag the slider to move all nine.',
       know: [
         '<b>The distance modulus:</b> m − M = 5 log₁₀(d ÷ 10 parsecs), where m is apparent magnitude, M is absolute and d is the distance.',
         '<b>The Sun is ordinary.</b> From 10 parsecs it would be magnitude +4.8, a faint star you would lose from a city.',

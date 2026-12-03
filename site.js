@@ -38,13 +38,13 @@ export const PAGES = {
   'star.html': {
     path: 'star', nav: 'Inside a star',
     title: 'Inside a star, through its life · Cosmodex',
-    description: 'Rotate a 3D star, cut it open layer by layer and scrub through its life from birth to remnant. Eight stars from Proxima Centauri to the Crab Pulsar, with real numbers, fusion shells and an HR diagram.',
+    description: 'Rotate a 3D star, cut it open layer by layer and scrub through its life from birth to remnant. Nine stars from Proxima Centauri to the Crab Pulsar, with real numbers, fusion shells and an HR diagram.',
     css: [],
   },
   'compare.html': {
     path: 'compare', nav: 'Compare stars',
     title: 'Compare stars: size, lifetime and brightness · Cosmodex',
-    description: 'Eight real stars side by side. Fly from a neutron star the size of a city to a supergiant wider than the orbit of Mars, race their lifetimes, and move them to the same distance to see which is truly brightest.',
+    description: 'Nine real stars side by side. Fly from a neutron star the size of a city to a supergiant wider than the orbit of Mars, race their lifetimes, and move them to the same distance to see which is truly brightest.',
     css: ['/src/event.css', '/src/compare/compare.css'],
   },
   'binary.html': {

@@ -54,6 +54,12 @@ export default makeStar({
   // (Anderson et al. 2015 re-reduce Hipparcos to 4.09 mas, about 244 pc). V swings between 3.48 and 4.37; this is the middle.
   distLy: 887, vmag: 3.95,
   origin: 'Born about 95 million years ago as a blue star of nearly 5 Suns. It spent 90 million years on the main sequence, swelled into a red giant, ignited helium, and is now looping back across the HR diagram through the narrow band where stars pulse.',
+  // “Worth knowing”, shown beside the star. Checked 2026-12-03: Goodricke and Pigott (Hoskin; arXiv 1204.6241): Pigott found Eta Aquilae in September 1784, Goodricke began timing Delta Cephei on 19 October 1784; Leavitt 1912; Anderson et al. (2015) for the companion (about 2,200 days, e = 0.65, 0.2 to 1.2 Suns); member of Cepheus OB6.
+  notable: [
+    ['Timed in 1784', 'John Goodricke, a deaf 20-year-old in York, timed its changes in 1784, a month after his friend Edward Pigott found the same in Eta Aquilae. Delta Cephei gave the class its name.'],
+    ['A ruler for the universe', 'In 1912 Henrietta Leavitt found that brighter Cepheids pulse more slowly. In the 1920s Edwin Hubble used Cepheids in Andromeda to show it is a separate galaxy.'],
+    ['A hidden partner', 'In 2015 its light showed it is being tugged by a small companion on a stretched six-year orbit. A wider companion is visible in a small telescope.'],
+  ],
   keyframes: K,
   phases: {
     ms: { name: 'Main sequence', set: 'ms',
