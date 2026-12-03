@@ -117,7 +117,7 @@ function render() {
     $('examples').innerHTML = f.examples.length
       ? `Watch it happen from the inside: ${f.examples.map((x) => `<a href="star?star=${x.star}&u=${x.u}">${x.name}</a>`).join(' or ')}.`
       : '';
-    $('examples').insertAdjacentHTML('beforeend', ` <a id="birthLink" href="birth">How a star of this mass is born</a>.`);
+    $('examples').insertAdjacentHTML('beforeend', ` <a id="birthLink" href="birth">How a star of this mass is born</a>. <a id="remLink" href="remnants">What it leaves: ${{ wd: 'the white dwarf', ns: 'the neutron star', bh: 'the black hole' }[f.zone]}</a>.`);
     for (const el of document.querySelectorAll('#map [data-fate]')) el.classList.toggle('on', el.dataset.fate === f.id);
     for (const el of document.querySelectorAll('#limits [data-zone]')) el.classList.toggle('on', el.dataset.zone === f.zone);
   }
@@ -143,6 +143,7 @@ function render() {
   $('vEject').innerHTML = o.ejected < 0.005 ? 'almost nothing' : `${suns(o.ejected)} <small>${Math.round((o.ejected / mass) * 100)}% of the star</small>`;
 
   $('birthLink').href = `birth?m=${sig(mass, 3).replace(/,/g, '')}`;
+  $('remLink').href = `remnants?m=${+o.remMass.toPrecision(3)}${f.zone === 'ns' && o.remMass < 1.44 ? '&k=ns' : ''}`;
   $('here').setAttribute('cy', my(mass));
   $('hereLine').setAttribute('y1', my(mass)); $('hereLine').setAttribute('y2', my(mass));
   $('limHere').setAttribute('cx', lx(o.remMass));

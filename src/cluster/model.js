@@ -102,6 +102,7 @@
 //   simulation: nothing moves, and no star escapes.
 
 import { fateOf, outcome } from '../death/fates.js';
+import { whiteDwarfRadius } from '../data/remnants.js';
 import { logTable as table, hydrogenLife, heliumLife } from '../data/lifetimes.js';
 import { zamsT, spectralClass, outcome as birthOutcome } from '../birth/model.js';
 
@@ -153,10 +154,6 @@ export function turnoff(age, z = 0) {
   if (!m) return null;
   const s = makeStar(m, z, 0.5, 0.5, 0.5);
   return { m, T: s.Tt, L: s.Lt, cls: spectralClass(s.Tt) };
-}
-
-function whiteDwarfRadius(m) {
-  return 0.0126 * Math.pow(m, -1 / 3) * Math.sqrt(Math.max(0.02, 1 - Math.pow(m / 1.44, 4 / 3)));
 }
 
 /**

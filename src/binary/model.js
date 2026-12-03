@@ -36,7 +36,9 @@
 //   1.438 and 1.390, period 7.75 hours, eccentricity 0.617.
 // Separations not quoted above follow from the masses and the period.
 
-export const R_SUN_KM = 695700;
+import { whiteDwarfRadius, horizonKm, R_SUN_KM } from '../data/remnants.js';
+
+export { R_SUN_KM };
 export const AU_KM = 1.495979e8;
 export const AU_RSUN = AU_KM / R_SUN_KM;
 
@@ -55,9 +57,9 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 /** Width of an object left to itself, in solar radii. */
 export function baseRadius(kind, M) {
-  if (kind === 'wd') return 0.0126 * M ** (-1 / 3) * Math.sqrt(Math.max(1e-4, 1 - (M / 1.44) ** (4 / 3)));
+  if (kind === 'wd') return whiteDwarfRadius(M);
   if (kind === 'ns') return 12 / R_SUN_KM;
-  if (kind === 'bh') return (2.953 * M) / R_SUN_KM;
+  if (kind === 'bh') return horizonKm(M) / R_SUN_KM;
   return M < 1 ? M ** 0.8 : M ** 0.57;
 }
 function luminosity(M) {

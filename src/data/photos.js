@@ -252,6 +252,15 @@ export const PHOTOS = {
     see: 'The threads are the outer layers of the star that exploded in 1054, still flying outward. The pulsar is one of the two stars near the middle: the city-sized core left behind, spinning 30 times a second, whose wind of fast particles powers the nebula’s glow.',
     credit: 'NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). Acknowledgement: Davide De Martin (ESA/Hubble)', license: CC, source: 'https://esahubble.org/images/heic0515a/',
   },
+  // ---------- Stellar remnants ----------
+  vela: {
+    name: 'The Vela Pulsar',
+    taken: 'Chandra X-ray Observatory, 89 hours in eight pointings, June to September 2010',
+    light: 'X-rays only, shown in blue: nothing here is visible to the eye.',
+    width: 'about 1.3 light-years across, at 950 light-years',
+    see: 'The neutron star itself is the bright point in the middle, about 20 km across. The arcs and the curling jet are its wind: particles flung out by the spinning magnetic field at about half the speed of light, glowing in X-rays. Repeated images show the jet whipping about like a loose hose.',
+    credit: 'NASA/CXC/Univ of Toronto/M.Durant et al', license: CHANDRA, source: 'https://chandra.harvard.edu/photo/2013/vela/',
+  },
 
   // ---------- How stars are born ----------
   pillars: {

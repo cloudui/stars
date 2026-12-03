@@ -11,8 +11,8 @@
 import { makeStar, photo, rad, reword, CO_CORE, PRIMORDIAL } from './model.js';
 import { SETS as SIRIUS } from './sirius.js';
 
-const NOW = 0.242; // age of the Sirius system, billion years
-const WD_AGE = 0.116; // when it became a white dwarf: 126 million years ago
+export const NOW = 0.242; // age of the Sirius system, billion years
+export const WD_AGE = 0.116; // when it became a white dwarf: 126 million years ago
 
 const K = [
   { u: 0, age: 0, phase: 'ms', L: 510, R: 2.6, Teff: 17000, M: 5, Tc: 27e6, Xc: 0.7,

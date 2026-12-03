@@ -1,0 +1,64 @@
+/* The stellar remnants page. Reuses the panels, dock and type from style.css and event.css. */
+body.remnants .dock { padding: 12px 18px; gap: 16px; align-items: center; }
+body.remnants .choice { flex: none; }
+body.remnants .choice button { padding: 6px 11px; }
+body.remnants .choice[hidden] { display: none; }
+body.remnants .mass { flex: 1 1 180px; margin-bottom: 0; min-width: 0; }
+body.remnants .dock > button { margin-bottom: 0; }
+body.remnants .dock > button[hidden] { display: none; }
+/* The mass slider runs through the three kinds' colors: white dwarfs, neutron stars, black holes. */
+body.remnants #ctlM input::-webkit-slider-runnable-track { background: linear-gradient(90deg, #cfe0ff 0 36%, #9fd0ff 36% 43.5%, #ffab5c 43.5%); }
+body.remnants #ctlM input::-moz-range-track { background: linear-gradient(90deg, #cfe0ff 0 36%, #9fd0ff 36% 43.5%, #ffab5c 43.5%); }
+body.remnants #ctlB input::-webkit-slider-runnable-track { background: linear-gradient(90deg, #fff 0%, #cfe0ff 40%, #ff9a5c 80%, #7a3020); }
+body.remnants #ctlB input::-moz-range-track { background: linear-gradient(90deg, #fff 0%, #cfe0ff 40%, #ff9a5c 80%, #7a3020); }
+body.remnants #ctlB.spinCtl input::-webkit-slider-runnable-track { background: linear-gradient(90deg, rgba(190, 205, 240, 0.3), #be9fff); }
+body.remnants #ctlB.spinCtl input::-moz-range-track { background: linear-gradient(90deg, rgba(190, 205, 240, 0.3), #be9fff); }
+body.remnants .vitals small { display: block; font-size: 12px; color: var(--faint); }
+body.remnants .intro { color: var(--dim); font-size: 13px; line-height: 1.5; margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+
+#mr { width: 100%; display: block; margin-top: 8px; cursor: ew-resize; touch-action: none; }
+#mr text { font: 400 10px var(--sans); fill: var(--faint); }
+#mr .plot { fill: rgba(3, 4, 10, 0.35); stroke: var(--line); }
+#mr .tick { stroke: var(--faint); }
+#mr .axisT { fill: var(--dim); }
+#mr .ref { stroke: rgba(190, 205, 240, 0.18); stroke-dasharray: 2 3; }
+#mr .refT { fill: var(--faint); font-size: 9.5px; }
+#mr .gap { fill: rgba(190, 205, 240, 0.05); }
+#mr .limBand { fill: rgba(255, 198, 92, 0.13); }
+#mr .lim { stroke: var(--bone); stroke-dasharray: 2 3; opacity: 0.7; }
+#mr .limT { fill: var(--dim); }
+#mr .faintT { fill: var(--faint); font-size: 9.5px; }
+#mr .lab { fill: var(--bone); font-size: 10.5px; }
+#mr .curve { fill: none; stroke-width: 2; }
+#mr .curve.wd { stroke: #cfe0ff; }
+#mr .curve.ns { stroke: #9fd0ff; }
+#mr .curve.bh { stroke: #ffab5c; }
+#mr .curve.spun { stroke-width: 1.2; stroke-dasharray: 3 3; opacity: 0.8; }
+#mr .nsBand { fill: rgba(159, 208, 255, 0.22); }
+#mr .known { fill: var(--bone); stroke: var(--void); stroke-width: 1; opacity: 0.75; }
+#mr .known.on { fill: var(--gold); opacity: 1; }
+#mr .here { fill: var(--gold); stroke: var(--void); stroke-width: 2; filter: drop-shadow(0 0 5px rgba(255, 198, 92, 0.9)); }
+#mr .hereLine { stroke: var(--gold); stroke-width: 1; opacity: 0.5; }
+
+/* The chosen real one: its measured figures. */
+.real { font-size: 12.5px; color: var(--dim); margin-top: 8px; }
+.real b { color: var(--bone); font-weight: 600; }
+.real dl { margin: 8px 0 4px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+.real dl div { display: contents; }
+.real dt { color: var(--faint); }
+.real dd { margin: 0; color: var(--bone); }
+.real p { margin: 6px 0 0; }
+.real a { color: var(--gold); text-underline-offset: 3px; }
+.real .photoThumb { float: right; width: 64px; height: 64px; margin: 2px 0 6px 10px; }
+body.remnants .rows button { padding: 4px 8px; }
+
+@media (max-width: 860px) {
+  body.remnants .dock { flex-wrap: wrap; gap: 8px 12px; padding: 10px 12px; }
+  body.remnants #kinds { flex: 1 1 100%; order: 0; }
+  body.remnants #flavors { flex: 1 1 100%; order: 2; }
+  body.remnants .choice button { padding: 6px 2px; font-size: 12px; }
+  body.remnants #ctlM { order: 1; flex: 1 1 100%; }
+  body.remnants #play { order: 3; }
+  body.remnants #ctlB { order: 4; flex: 1 1 60%; }
+  body.remnants .mass { font-size: 12px; }
+}

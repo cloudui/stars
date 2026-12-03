@@ -83,6 +83,12 @@ export const PAGES = {
     description: 'One slider along Hubble’s tuning fork: watch an elliptical flatten, grow a disk, wind up spiral arms and break into an irregular. Add a bar, turn it edge-on, and compare with Andromeda, Messier 87, the Whirlpool and the Magellanic Clouds.',
     css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/galaxies/galaxies.css', '/src/photo.css'],
   },
+  'remnants.html': {
+    path: 'remnants', nav: 'Remnants',
+    title: 'Stellar remnants: white dwarfs, neutron stars and black holes · Cosmodex',
+    description: 'One slider for the mass of a dead star’s core: a white dwarf that shrinks as it gets heavier, a neutron star the width of a city, then a black hole. Cut each open, watch white dwarfs freeze and pulsars slow down, and spin up a black hole.',
+    css: ['/src/event.css', '/src/remnants/remnants.css', '/src/photo.css'],
+  },
   'birth.html': {
     path: 'birth', nav: 'How stars are born',
     title: 'How stars are born: from cold cloud to first light · Cosmodex',
@@ -104,6 +110,7 @@ const NAV = [
   { pages: ['index.html'] },
   { label: 'Stars', pages: ['life.html', 'star.html', 'compare.html'] },
   { label: 'Births and deaths', pages: ['birth.html', 'death.html'] },
+  { pages: ['remnants.html'] },
   { label: 'Pairs', pages: ['binary.html', 'typeia.html'] },
   { pages: ['nebula.html'] },
   { pages: ['cluster.html'] },

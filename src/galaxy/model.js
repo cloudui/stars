@@ -283,7 +283,7 @@ export const OBJECTS = [
   { id: 'sun', name: 'The Sun', kind: 'star', l: 0, b: 0, d: 0, sub: 'Home: a middle-aged star in the thin disk, on the inner edge of the Local arm', links: [['star?star=sun', 'Inside the Sun']], zoom: 300, pos: [0, -R0, 0] },
   // Sagittarius A* is the center by definition here. (Placed by its coordinates it would land some 30 light-years
   // off, because the Sun sits about 65 light-years above the plane that galactic latitude is measured from.)
-  { id: 'sgra', name: 'Sagittarius A*', kind: 'hole', l: 359.94, b: -0.05, d: R0, sub: 'The black hole at the center', links: [['compare?view=sizes', 'Its size, on the compare page']], zoom: 60000, pos: [0, 0, 0] },
+  { id: 'sgra', name: 'Sagittarius A*', kind: 'hole', l: 359.94, b: -0.05, d: R0, sub: 'The black hole at the center', links: [['compare?view=sizes', 'Its size, on the compare page'], ['remnants?m=10', 'What a black hole is']], zoom: 60000, pos: [0, 0, 0] },
   obj('proxima', 'Proxima Centauri', 'star', 313.94, -1.93, starDist('proxima'), 'The nearest star: a red dwarf', [['star?star=proxima', 'Inside Proxima Centauri']], 40),
   obj('sirius', 'Sirius A and B', 'star', 227.23, -8.89, starDist('sirius'), 'The brightest star in the night sky, and its white dwarf', [['star?star=sirius', 'Inside Sirius A'], ['star?star=siriusb', 'Sirius B'], ['binary?pair=sirius', 'The pair']], 40),
   obj('hyades', 'The Hyades', 'open', 179.63, -21.12, 153, 'The nearest open cluster, 625 million years old', [['cluster?c=hyades', 'The Hyades, on the clusters page']], 3000),

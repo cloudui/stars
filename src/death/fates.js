@@ -12,6 +12,7 @@
 // dwarfs, Laughlin et al. 1997), shared with the life map and the clusters page.
 
 import { hydrogenLife, lifeDigits } from '../data/lifetimes.js';
+import { whiteDwarfRadiusKm, horizonKm } from '../data/remnants.js';
 
 export const M_LO = 0.08;
 export const M_HI = 120;
@@ -130,7 +131,7 @@ export const FATES = [
         text: 'Gravity wins completely. Inside the event horizon, a few tens of kilometers across, nothing can get out, including light. It shows itself only through gas glowing as it falls in, or through gravitational waves when two of them merge.' },
     ],
     facts: [
-      'A collapsed core heavier than about <b>2.2 Suns</b> cannot be a neutron star. The exact limit is not known: estimates run up to nearly 3.',
+      'A collapsed core heavier than about <b>2.2 to 2.5 Suns</b> cannot be a neutron star. The exact limit is not known, because no one knows what neutron-star matter becomes at its highest densities. See <a href="remnants?m=2.2&k=ns">what holds a remnant up</a>.',
       'The line between neutron stars and black holes is not clean. Models suggest the two outcomes are interleaved between about 18 and 25 Suns and beyond.',
       'Above about 40 Suns a star is too luminous ever to become a red supergiant: the <b>Humphreys–Davidson limit</b>. No red supergiant brighter than that has been found.',
       'Eta Carinae’s <b>Great Eruption</b> in the 1840s threw off more than ten Suns of gas and briefly made it the second-brightest star in the sky.',
@@ -147,20 +148,16 @@ export const fateOf = (m) => FATES.find((f) => m < f.hi) || FATES[FATES.length -
 const lerp = (a, b, t) => a + (b - a) * t;
 const frac = (m, f) => Math.min(1, Math.max(0, Math.log(m / f.lo) / Math.log(f.hi / f.lo)));
 
-/** Radius of a white dwarf of mass m (Suns), in km. */
-function whiteDwarfRadius(m) {
-  return 696000 * 0.0126 * Math.pow(m, -1 / 3) * Math.sqrt(Math.max(0.02, 1 - Math.pow(m / 1.44, 4 / 3)));
-}
 
 export function outcome(m) {
   const fate = fateOf(m);
   const t = frac(m, fate);
   let remMass, widthKm;
-  if (fate.id === 'fade') { remMass = m; widthKm = 2 * whiteDwarfRadius(m); }
-  else if (fate.id === 'pn') { remMass = 0.109 * m + 0.394; widthKm = 2 * whiteDwarfRadius(remMass); }
-  else if (fate.id === 'edge') { remMass = lerp(1.27, 1.37, t); widthKm = 2 * whiteDwarfRadius(remMass); }
+  if (fate.id === 'fade') { remMass = m; widthKm = 2 * whiteDwarfRadiusKm(m); }
+  else if (fate.id === 'pn') { remMass = 0.109 * m + 0.394; widthKm = 2 * whiteDwarfRadiusKm(remMass); }
+  else if (fate.id === 'edge') { remMass = lerp(1.27, 1.37, t); widthKm = 2 * whiteDwarfRadiusKm(remMass); }
   else if (fate.id === 'sn') { remMass = lerp(1.4, 2.0, t); widthKm = 24; }
-  else { remMass = lerp(5, 20, t); widthKm = 5.9 * remMass; }
+  else { remMass = lerp(5, 20, t); widthKm = 2 * horizonKm(remMass); }
   return {
     fate, t, remMass, widthKm,
     // Years of hydrogen burning, in the core (in a red dwarf, the whole star): see ../data/lifetimes.js.

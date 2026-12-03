@@ -182,6 +182,27 @@ const CARDS = [
       <circle cx="110" cy="48" r="7" fill="url(#dWd)"/><circle cx="110" cy="48" r="1.8" fill="#fff"/>`,
   },
   {
+    href: 'remnants', title: 'Stellar remnants',
+    text: 'White dwarfs, neutron stars and black holes: what is left when a star dies.',
+    // A flat diagram, like the page: the three kinds side by side, heaviest to the right. A white dwarf cut open to
+    // its freezing core, a neutron star the size of a dot with its beams and field, and a black hole with its disk.
+    art: `<defs>
+        <linearGradient id="rDisk" x1="0" x2="1"><stop offset="0" stop-color="#ff8a4c" stop-opacity="0"/><stop offset=".3" stop-color="#ffb070"/><stop offset=".5" stop-color="#fff1dc"/><stop offset=".7" stop-color="#ffb070"/><stop offset="1" stop-color="#ff8a4c" stop-opacity="0"/></linearGradient>
+        <radialGradient id="rGlow"><stop offset="0" stop-color="#ffb070" stop-opacity=".35"/><stop offset="1" stop-color="#ffb070" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="44" cy="50" r="24" fill="#dbe8ff"/>
+      <path d="M44,50L44,26A24,24 0 0 1 68,50Z" fill="#ffd9a8"/>
+      <path d="M44,50L44,37A13,13 0 0 1 57,50Z" fill="#cde4ff"/>
+      <path d="M44,26A24,24 0 0 1 68,50" fill="none" stroke="#96beff" stroke-width="1.5"/>
+      <g fill="none" stroke="rgba(160,200,255,.45)" stroke-width=".8"><path d="M112,46C96,30 96,66 112,54"/><path d="M112,46C128,30 128,66 112,54"/><path d="M112,46C88,16 86,80 112,54"/><path d="M112,46C136,16 138,80 112,54"/></g>
+      <path d="M111,46L100,14L106,13Z" fill="rgba(220,235,255,.55)"/><path d="M113,54L124,86L118,87Z" fill="rgba(220,235,255,.35)"/>
+      <circle cx="112" cy="50" r="4.5" fill="#cfe4ff"/>
+      <circle cx="180" cy="50" r="30" fill="url(#rGlow)"/>
+      <ellipse cx="180" cy="50" rx="34" ry="7" fill="none" stroke="url(#rDisk)" stroke-width="4"/>
+      <circle cx="180" cy="50" r="10" fill="#000" stroke="rgba(255,190,120,.6)" stroke-width="1"/>
+      <path d="M146,50A34,7 0 0 0 214,50" fill="none" stroke="url(#rDisk)" stroke-width="4"/>`,
+  },
+  {
     href: 'binary', title: 'Pairs of stars',
     text: 'Binary orbits, gas spilling from one star onto the other, and X-ray binaries.',
     // A flat diagram, like the other pages you work with: a giant that fills its Roche lobe is pulled into a
@@ -262,6 +283,7 @@ const CARDS = [
 const CARD_GROUPS = [
   ['Single stars', ['life', 'star', 'compare']],
   ['Births and deaths', ['birth', 'death']],
+  ['Remnants', ['remnants']],
   ['Pairs of stars', ['binary', 'typeia']],
   ['Nebulae', ['nebula']],
   ['Clusters', ['cluster']],

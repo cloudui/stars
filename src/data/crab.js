@@ -16,7 +16,7 @@ import { onion, hShell } from './betelgeuse.js';
 
 const TC = 0.022; // billion years from birth to the supernova
 const YEAR = 1e-9;
-const SINCE = 972; // years since 1054
+export const SINCE = 972; // years since 1054
 const KM = 1 / 695700;
 const HOT = [['Hydrogen', 0.7], ['Helium', 0.28], ['Heavier elements', 0.02]];
 const giant = { L: 30600, R: 450, Teff: 3600 };
@@ -100,7 +100,7 @@ export default makeStar({
     psr: { name: 'Pulsar', set: 'ns',
       blurb: 'It is not shining by heat. Its power comes from its spin, which is slowing by about 36 billionths of a second every day. That lost energy, about 100,000 times the Sun’s output, is what keeps the whole Crab Nebula glowing.' },
     old: { name: 'Old neutron star', set: 'ns',
-      blurb: 'After a few million years the spin has slowed too far to power the beams, the nebula has long since dispersed, and the star fades from view.' },
+      blurb: 'After ten million years the spin has slowed to once every few seconds, the nebula has long since dispersed, and the star is fading from view. Within a few tens of millions of years it will be spinning too slowly to power its beams at all.' },
   },
   sets: {
     ms: {
@@ -137,10 +137,10 @@ export default makeStar({
   shedU: 0.78,
   shedEndU: 0.92,
   supernova: true,
-  beamsU: [0.81, 0.97],
+  beamsU: [0.81, 1.03], // still on at the end of the timeline, ten million years on
   notToScale: ['rsg', 'final', 'sn', 'young', 'psr', 'old'],
   milestones: [
     { age: TC, before: 'Explodes in about', after: 'Exploded as a supernova' },
-    { age: TC + 2e6 * YEAR, before: 'Beams switch off in roughly', after: 'Beams switched off' },
+    { age: TC + 2e7 * YEAR, before: 'Beams switch off in roughly', after: 'Beams switched off' },
   ],
 });

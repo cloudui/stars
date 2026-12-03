@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="event remnants">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="The remnant cut open, or a black hole seen from above, drawn for the mass chosen below"></canvas>
+
+    <section class="ident">
+      <!-- nav -->
+      <div class="about" data-tab="Facts">
+        <p class="kicker">Stellar remnants</p>
+        <p class="intro" id="intro"></p>
+        <h1 id="name"></h1>
+        <p class="phase" id="lit"></p>
+        <p class="blurb" id="text"></p>
+        <dl class="vitals" id="vitals"></dl>
+        <p class="unit" id="honest"></p>
+        <p class="examples" id="links"></p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" data-tab="Mass and size">
+      <h2>Heavier means smaller</h2>
+      <p class="hint">Width against mass for all three kinds, both on stretched scales. Drag across the chart to choose a mass.</p>
+      <svg id="mr" viewBox="0 0 300 214" role="img" aria-label="Width against mass for white dwarfs, neutron stars and black holes"></svg>
+      <p class="note" id="mrNote"></p>
+      <h4>Real ones</h4>
+      <ul class="rows" id="rows"></ul>
+      <div class="real" id="real"></div>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <div class="choice" id="kinds"></div>
+      <label class="mass" id="ctlM">
+        <span>Mass <output id="mOut" for="m"></output></span>
+        <input id="m" type="range" min="0" max="1000" step="1" />
+      </label>
+      <div class="choice" id="flavors"></div>
+      <button id="play" type="button" aria-pressed="false">Play</button>
+      <label class="mass" id="ctlB">
+        <span><span id="bLabel"></span> <output id="bOut" for="b"></output></span>
+        <input id="b" type="range" min="0" max="1000" step="1" />
+      </label>
+    </footer>
+
+    <script type="module" src="/src/remnants/main.js"></script>
+  </body>
+</html>

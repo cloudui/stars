@@ -49,8 +49,8 @@ export const LANES = [
         text: 'The iron core collapses, and it is too heavy for neutrons to hold up. Either a supernova begins and much of it falls back in, or the star vanishes with barely a flash. Stars that lost their hydrogen first explode as Type Ib or Ic supernovae.',
         links: [death(60, 'Watch the collapse'), star('eta', 'Eta Carinae’s last moments', 0.87)] },
       { id: 'hole', kind: 'hole', name: 'Black hole', sub: 'Eta Carinae’s end',
-        text: 'A collapsed core heavier than about 2.2 Suns (the limit is uncertain, perhaps as high as 3). Inside its event horizon, a few tens of kilometers across, nothing gets out, light included. Cygnus X-1, the first one identified, holds about 21 Suns.',
-        links: [star('eta', 'What Eta Carinae leaves', 0.95), death(60), { href: 'binary?pair=cygx1', label: 'Cygnus X-1 and its star' }] },
+        text: 'A collapsed core heavier than about 2.2 to 2.5 Suns (the limit is not known exactly). Inside its event horizon, a few tens of kilometers across, nothing gets out, light included. Cygnus X-1, the first one identified, holds about 21 Suns.',
+        links: [star('eta', 'What Eta Carinae leaves', 0.95), { href: 'remnants?m=10', label: 'What a black hole is' }, death(60), { href: 'binary?pair=cygx1', label: 'Cygnus X-1 and its star' }] },
     ],
   },
   {
@@ -67,7 +67,7 @@ export const LANES = [
         links: [death(18, 'Watch the explosion'), { href: 'nebula?kind=remnant', label: 'What the explosion leaves: a supernova remnant' }, star('betelgeuse', 'From inside Betelgeuse', 0.925), star('crab', 'The supernova of 1054', 0.785)] },
       { id: 'ns', kind: 'ns', name: 'Neutron star', sub: 'the Crab Pulsar',
         text: 'More than the Sun’s mass in a ball about 24 km across, held up by neutron degeneracy pressure: neutrons refusing to be packed any closer. The Crab Pulsar, 6,500 light-years away, spins 30 times a second and sweeps beams of radiation past Earth.',
-        links: [star('crab', 'The Crab Pulsar'), death(18), { href: 'binary?pair=psr', label: 'Two neutron stars in orbit' }] },
+        links: [star('crab', 'The Crab Pulsar'), { href: 'remnants?r=crab', label: 'Neutron stars, pulsars and magnetars' }, death(18), { href: 'binary?pair=psr', label: 'Two neutron stars in orbit' }] },
     ],
   },
   {
@@ -81,7 +81,7 @@ export const LANES = [
         links: [death(9, 'Watch the borderline ending')] },
       { id: 'one', kind: 'wd', T: 30000, name: 'Oxygen–neon white dwarf', sub: 'or, rarely, a supernova',
         text: 'Most end as the heaviest white dwarfs there are, close to the 1.4-Sun Chandrasekhar limit. In some the core collapses instead, an electron-capture supernova that leaves a neutron star. Where the line falls is uncertain: estimates run from 7 to 11 Suns.',
-        links: [death(9, 'Watch the borderline ending')] },
+        links: [death(9, 'Watch the borderline ending'), { href: 'remnants?m=1.25', label: 'The heaviest white dwarfs' }] },
     ],
   },
   {
@@ -101,7 +101,7 @@ export const LANES = [
         links: [death(1, 'Watch it happen'), { href: 'nebula?kind=planetary', label: 'Age a planetary nebula' }, star('sun', 'The Sun shedding its layers', 0.93), star('siriusb', 'Sirius B, 120 million years ago', 0.57)] },
       { id: 'wd', kind: 'wd', T: 25000, name: 'White dwarf', sub: 'Sirius B',
         text: 'The core left behind: roughly the Sun’s mass in a ball the size of Earth, held up by electron degeneracy pressure, which is electrons refusing to be packed any closer. No fusion. It only cools. About 97% of all stars end this way. Sirius B, 8.6 light-years away, is the nearest.',
-        links: [star('siriusb', 'Sirius B'), star('sun', 'The Sun as a white dwarf', 0.98), death(1), { href: 'binary?pair=sirius', label: 'Sirius A and B as a pair' }, { href: 'typeia', label: 'With a close partner: a Type Ia supernova' }] },
+        links: [star('siriusb', 'Sirius B'), { href: 'remnants?m=0.6', label: 'White dwarfs: why heavier is smaller' }, star('sun', 'The Sun as a white dwarf', 0.98), death(1), { href: 'binary?pair=sirius', label: 'Sirius A and B as a pair' }, { href: 'typeia', label: 'With a close partner: a Type Ia supernova' }] },
     ],
   },
   {
@@ -115,7 +115,7 @@ export const LANES = [
         links: [star('proxima', 'Proxima as a blue dwarf', 0.8)] },
       { id: 'hewd', kind: 'wd', T: 7000, name: 'Helium white dwarf', sub: 'Proxima’s end',
         text: 'With the hydrogen gone and the core far too cool to fuse helium (that takes about 100 million K), the star shrinks to a ball of helium not much bigger than Earth and cools forever. No nebula and no explosion.',
-        links: [star('proxima', 'Proxima as a white dwarf', 0.96), death(0.12)] },
+        links: [star('proxima', 'Proxima as a white dwarf', 0.96), { href: 'remnants?m=0.3', label: 'Helium white dwarfs' }, death(0.12)] },
     ],
   },
 ];
