@@ -3,7 +3,7 @@ body.cluster #stage { pointer-events: auto; cursor: crosshair; }
 body.cluster .dock { padding: 12px 18px; gap: 18px; align-items: center; }
 body.cluster .choice { flex: none; }
 body.cluster .choice button { padding: 6px 12px; }
-body.cluster .ageCtl { flex: 1 1 200px; min-width: 0; padding-right: 26px; }
+body.cluster .ageCtl { flex: 1 1 200px; min-width: 0; }
 body.cluster .mass { margin-bottom: 0; min-width: 0; }
 /* Real clusters, marked along the slider at their ages. The track is inset by half the thumb's width. */
 .marks { position: relative; height: 22px; margin: 2px 8px 0; }

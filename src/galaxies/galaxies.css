@@ -13,9 +13,9 @@
 body.galaxies .panel .unit { margin-top: 8px; }
 body.galaxies .mass { flex: 2 1 240px; }
 @media (max-width: 860px) {
-  /* The slider and Play share the first row; the two choosers take the second. */
-  body.galaxies .mass { flex: 1 1 60%; order: 0; }
-  body.galaxies #play { order: 1; }
+  /* Play and the slider share the first row, Play first as on every page; the two choosers take the second. */
+  body.galaxies #play { order: 0; }
+  body.galaxies .mass { flex: 1 1 60%; order: 1; }
   body.galaxies #bars, body.galaxies #views { flex: 1 1 auto; order: 2; }
   body.galaxies #bars button, body.galaxies #views button { padding: 6px 7px; font-size: 12px; }
 }
