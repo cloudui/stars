@@ -32,6 +32,11 @@ body.home h1 { font-size: clamp(26px, 2.6vw, 38px); margin: 0 0 0 4px; }
 .node .hit { fill: transparent; }
 .node .halo { fill: none; stroke: var(--gold); stroke-width: 1.3; opacity: 0; transition: opacity 0.15s; }
 .node.sel .halo, .node:focus-visible .halo { opacity: 0.9; }
+/* The stage the moving marker is passing through. */
+.node .glyph { transition: transform 0.35s ease-out; }
+.node.passing .glyph { transform: scale(1.3); }
+.node.passing .halo { opacity: 0.7; stroke: var(--lane); }
+#lifeMap .node.passing .name { fill: var(--gold); }
 .node .body { filter: drop-shadow(0 0 7px currentColor); }
 .node .name { font-size: 15px; fill: var(--bone); }
 .node .sub { font-size: 13px; fill: var(--faint); }

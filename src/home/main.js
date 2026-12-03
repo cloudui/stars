@@ -102,7 +102,7 @@ function nodeSvg(n) {
     return `<a class="node" data-node="${n.id}" data-lane="${n.lane || ''}" href="${n.links[0].href}" transform="translate(${n.x},${n.y})" aria-label="${n.name}: ${n.sub}">
       <rect class="hit" x="-34" y="-24" width="${G.W - 8}" height="48"/>
       <circle class="halo" r="${Math.max(n.r || 0, 10) + 7}"/>
-      ${glyph(n)}
+      <g class="glyph">${glyph(n)}</g>
       <text class="name" x="38" y="-1">${n.name}</text>
       <text class="sub" x="38" y="16">${n.sub}</text>
     </a>`;
@@ -112,7 +112,7 @@ function nodeSvg(n) {
   return `<a class="node" data-node="${n.id}" data-lane="${n.lane || ''}" href="${n.links[0].href}" transform="translate(${n.x},${n.y})" aria-label="${n.name}: ${n.sub}">
     <circle class="hit" r="30"/>
     <circle class="halo" r="${Math.max(r, 10) + 8}"/>
-    ${glyph(n)}
+    <g class="glyph">${glyph(n)}</g>
     <text class="name" y="${below}">${n.name}</text>
     <text class="sub" y="${below + 17}">${n.sub}</text>
   </a>`;
@@ -134,6 +134,7 @@ function drawVertical() {
 }
 
 function draw() {
+  G.passing = undefined;
   G.vertical = wrap.clientWidth < 700;
   map.classList.toggle('vertical', G.vertical);
   if (G.vertical) return drawVertical();
@@ -263,6 +264,14 @@ function frame(now) {
   traveller.setAttribute('cx', p.x);
   traveller.setAttribute('cy', p.y);
   traveller.style.opacity = travel > 1 ? Math.max(0, 1 - (travel - 1) / 0.08) : Math.min(1, travel / 0.03);
+  // Each stage lights up while the marker passes through it.
+  const lane = LANES.find((l) => l.fate === fateOf(mass).id);
+  let at = null;
+  if (!still && travel <= 1) for (const n of [...START, ...lane.nodes]) if (Math.hypot(n.x - p.x, n.y - p.y) < 22) at = n.id;
+  if (at !== G.passing) {
+    G.passing = at;
+    for (const el of map.querySelectorAll('.node')) el.classList.toggle('passing', el.dataset.node === at);
+  }
   requestAnimationFrame(frame);
 }
 

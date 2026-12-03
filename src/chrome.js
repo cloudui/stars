@@ -57,23 +57,41 @@ function initSheets() {
     <button type="button" data-sheet="panel" aria-pressed="false">${panel.dataset.tab || 'More'}</button>`;
   about.after(tabs);
 
+  // On a phone the title stays where it is and everything else on the left
+  // moves into a sheet of its own, which opens under the two buttons just as
+  // the panel does. The sheet scrolls; the buttons never do, so they can
+  // always close it. The elements are moved, not copied, so their ids and
+  // listeners still work; on a wide screen they go back where they were.
+  const sheet = document.createElement('div');
+  sheet.className = 'factsSheet';
+  document.body.append(sheet);
+  const order = [...about.children];
+  const extra = [...ident.querySelectorAll(':scope > .hr')];
+  const moved = [...order.filter((el) => !el.matches('h1, .phase, .kicker')), ...extra];
+  function fold() {
+    if (phone.matches) sheet.append(...moved);
+    else { about.append(...order); ident.append(...extra); }
+  }
+
   let open = null;
-  // Sheets fill the gap between the title and the dock, whatever height those are.
+  // Sheets fill the gap between the buttons and the dock, whatever height those are.
   function place() {
     const floor = (dock ? dock.getBoundingClientRect().top : innerHeight) - 10;
-    const top = open === 'facts' ? ident.getBoundingClientRect().top : tabs.getBoundingClientRect().bottom + 8;
+    const top = tabs.getBoundingClientRect().bottom + 8;
     const root = document.documentElement.style;
     root.setProperty('--sheetTop', `${top}px`);
     root.setProperty('--sheetMax', `${Math.max(160, floor - top)}px`);
   }
   function set(which) {
     open = which;
-    ident.classList.toggle('facts', open === 'facts');
+    document.body.classList.toggle('sheetFacts', open === 'facts');
     document.body.classList.toggle('sheetPanel', open === 'panel');
     for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.sheet === open));
-    if (open !== 'facts') ident.scrollTop = 0;
+    sheet.scrollTop = 0;
     place();
   }
+  fold();
+  phone.addEventListener('change', () => { fold(); if (!phone.matches) set(null); });
   tabs.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (b) set(open === b.dataset.sheet ? null : b.dataset.sheet);

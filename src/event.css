@@ -74,8 +74,5 @@ body.event .blurb { font-size: 14px; }
   body.event .ident { top: var(--edge); }
   body.event .kicker { margin: 0 0 12px 56px; height: 42px; display: flex; align-items: center; color: var(--bone); font-size: 15px; }
   body.event h1 { font-size: 24px; margin: 0 0 6px; }
-  /* Opened as a sheet, it starts under the menu button and names the page itself. */
-  body.event .ident.facts { top: calc(var(--edge) + 52px); }
-  body.event .ident.facts .kicker { margin: 0 0 6px; height: auto; color: var(--dim); font-size: 14px; }
   .mass { flex-basis: 100%; margin-bottom: 0; }
 }
