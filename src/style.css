@@ -73,6 +73,8 @@ button { cursor: pointer; }
 .about {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none;
   text-shadow: 0 1px 14px rgba(3, 4, 10, 0.95), 0 0 3px rgba(3, 4, 10, 0.8);
+  /* The heading hangs 3px to the left so round letters line up by eye; a scrolling box would cut that off. */
+  padding-left: 4px; margin-left: -4px;
 }
 /* Set by fadeWhenMore() in src/fade.js while there is more to scroll to. */
 .about.more { mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
