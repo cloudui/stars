@@ -27,9 +27,14 @@ body.cluster .rows a em, body.cluster .rows button em { color: var(--gold); }
 .odd { color: var(--dim); font-size: 13px; margin: 8px 0 2px; padding-left: 10px; border-left: 2px solid rgba(255, 198, 92, 0.45); }
 
 /* The diagram is the point of the panel, so the panel is a little wider here. */
-@media (min-width: 861px) { body.cluster .panel { width: min(400px, 31vw); } }
+@media (min-width: 861px) {
+  body.cluster .panel { width: min(400px, 31vw); }
+  /* The six rows stay short so all of them can be seen under the diagram: only the chosen one shows its details. */
+  body.cluster .rows button { padding-top: 5px; padding-bottom: 5px; }
+  body.cluster .rows button:not([aria-pressed='true']) small { display: none; }
+}
 #hrBox { margin: 10px -6px 0; }
-#hr { display: block; width: 100%; aspect-ratio: 1 / 0.9; cursor: crosshair; touch-action: manipulation; }
+#hr { display: block; width: 100%; aspect-ratio: 1 / 0.86; cursor: crosshair; touch-action: manipulation; }
 #pick { font-size: 12.5px; color: var(--dim); margin: 4px 6px 0; min-height: 4.5em; }
 #pick b { color: var(--bone); font-weight: 600; }
 #pick a { color: var(--gold); text-underline-offset: 3px; }

@@ -20,9 +20,11 @@
 //   4.4 Suns (older work quotes 5.3 for an assumed age of 70 million years).
 // - Metal-poor stars: a turnoff near 0.8 Suns at 10 to 12 billion years for
 //   [Fe/H] = -1.5 to -2 (Baraffe et al. 1997; BaSTI isochrones as used for NGC
-//   2808). That is 0.56 of Ekström's solar lifetime at 0.8 Suns, so lifetimes
-//   are multiplied by 1 - 0.44 z, where z runs from 0 (the Sun's metals) to 1
-//   ([Fe/H] = -1.5). A fit to one number, not a model.
+//   2808). That is 0.56 of Ekström's solar lifetime at 0.8 Suns, so low-mass
+//   lifetimes are multiplied by 1 - 0.44 z, where z runs from 0 (the Sun's
+//   metals) to 1 ([Fe/H] = -1.5). A fit to one number, not a model. The factor
+//   fades to 1 by 3 Suns, because heavy stars live about as long whatever
+//   their metals.
 //
 // Real clusters
 // - Pleiades: 135 to 136 pc (Gaia; 444 light-years as on the nebulae page);
@@ -54,7 +56,9 @@
 // - Globular clusters' metals run from [Fe/H] about -0.4 (NGC 6304, NGC 6441)
 //   to about -2.3 or -2.5: "a third to less than a hundredth" of the Sun's.
 //   Ages: 11 to 13.5 billion years in recent absolute-age work (Ying et al.
-//   2025); the page says 10 to 13.
+//   2025); the page says nearly all are 10 to 13. A few are younger: Whiting 1
+//   is about 6 billion years old (Carraro et al. 2007), and Palomar 1, Palomar
+//   12 and Terzan 7 are under 10; they came in with dwarf galaxies.
 // - Red giant tip: models give 2,000 to 2,500 Suns (the page uses 2,200).
 //   Horizontal branch: RR Lyrae stars have absolute visual magnitude about
 //   +0.6, which is about 50 Suns in visible light.
@@ -66,6 +70,12 @@
 // - How a star brightens on the main sequence is fitted to the Sun's path in
 //   Schröder & Smith (0.70 at birth, 1.00 today, 1.26 at 7.1 billion years) and
 //   applied to every mass.
+// - How long a low-mass star spends as a subgiant and red giant (F_SUB, F_RGB)
+//   is set so that the Sun reaches the tip of the giant branch at 12.0 billion
+//   years (12.17 in Schröder & Smith) and so that a globular has about 1.3
+//   horizontal-branch stars for each red giant brighter than them, as counted
+//   in real ones (the R parameter: Salaris et al. 2004). The climb follows
+//   fuel use: time left before the tip goes as brightness^-0.86.
 // - Everything after the main sequence is a drawn path with rounded landmarks:
 //   red giant tip near 2,200 Suns, helium burning near 50 Suns for low-mass
 //   stars (the red clump and horizontal branch), giant temperatures, blue
@@ -74,8 +84,14 @@
 //   mass when z = 1, which puts their main sequence about one magnitude under
 //   the Sun-like one at the same temperature, as measured for subdwarfs.
 // - White dwarfs cool by Mestel's law, L = (t / 8.8 million years × M^5/7)^-7/5.
-//   It reproduces Sirius B (1.02 Suns, 126 million years: 0.025 Suns) but real
-//   white dwarfs cool differently once they start to crystallize.
+//   It reproduces Sirius B (1.02 Suns, 126 million years: 0.025 Suns). Real
+//   white dwarfs cool faster once they have crystallized through, and heavy
+//   ones do that early, so the law is divided by 1 + (t / t_D)^2 with t_D =
+//   12 billion years × (0.6 / M)^3. That is a stand-in, not a cooling model:
+//   it keeps the faint end of an old cluster's sequence near 3e-5 Suns (as in
+//   M4 and NGC 6397) and sends the heavy white dwarfs below it.
+// - Neutron stars and black holes are all kept. Real clusters lose most
+//   neutron stars to the kick of the supernova, and the page says so.
 // - Stars are drawn from Kroupa's (2001) mass function. Between 0.08 and 120
 //   Suns it gives 76% red dwarfs and 20% from 0.5 to 2 Suns, the same shares as
 //   the birth page, and more heavy stars than that page's count of stars alive
@@ -109,17 +125,19 @@ const T_H = [[0.8, 21552.7], [0.9, 13461.1], [1, 8540.3], [1.1, 5464.7], [1.25, 
 // burns for about 100 million years whatever the mass (the horizontal branch and red clump).
 const T_HE = [[0.5, 110], [2, 110], [2.5, 236.8], [3, 117.1], [4, 37.75], [5, 19.38], [7, 6.919], [9, 3.492], [12, 2.124], [15, 1.315], [20, 0.874], [25, 0.692], [32, 0.543], [40, 0.478], [60, 0.397], [85, 0.348], [120, 0.308]];
 // Share of the main-sequence lifetime spent crossing to the giant branch, and climbing it.
-const F_SUB = [[0.8, 0.25], [1, 0.25], [1.25, 0.15], [1.5, 0.1], [2, 0.04], [2.5, 0.02], [8, 0.015], [120, 0.01]];
-const F_RGB = [[0.8, 0.15], [1, 0.15], [1.5, 0.12], [2, 0.06], [2.5, 0.02], [5, 0.01], [8, 0.004], [120, 0.001]];
+const F_SUB = [[0.8, 0.3], [1, 0.3], [1.25, 0.15], [1.5, 0.1], [2, 0.04], [2.5, 0.02], [8, 0.015], [120, 0.01]];
+const F_RGB = [[0.8, 0.09], [1, 0.1], [1.5, 0.1], [2, 0.06], [2.5, 0.02], [5, 0.01], [8, 0.004], [120, 0.001]];
 // Brightness on arriving at the main sequence, Sun today = 1. Rounded textbook values.
 const ZAMS_L = [[0.08, 0.0003], [0.1, 0.0009], [0.2, 0.0055], [0.3, 0.011], [0.4, 0.02], [0.5, 0.038], [0.6, 0.072], [0.7, 0.14], [0.8, 0.25], [0.9, 0.42], [1, 0.7], [1.1, 1.1], [1.25, 2.1], [1.5, 4.8], [1.7, 8.3], [2, 16], [2.5, 39], [3, 79], [4, 235], [5, 540], [7, 1800], [9, 4000], [12, 9800], [15, 19000], [20, 43000], [25, 76000], [32, 130000], [40, 210000], [60, 500000], [85, 890000], [120, 1700000]];
 
 /** How far a cluster's metal content is from the Sun's: 0 for the Sun's, 1 for [Fe/H] = -1.5. */
 export const metalZ = (feh) => clamp(-feh / 1.5, 0, 1.1);
-const lifeFactor = (z) => 1 - 0.44 * z;
+// Fitted at 0.8 Suns only. Heavy stars live about as long whatever their metals (the Geneva grids at a seventh of
+// the Sun's metals are within about 10% from 9 to 60 Suns), so the factor fades to 1 by 3 Suns.
+const lifeFactor = (z, m) => 1 - 0.44 * z * (1 - smooth(Math.log(m), Math.log(1.2), Math.log(3)));
 
 /** Years of hydrogen burning in the core: the main-sequence lifetime. */
-export const msLife = (m, z = 0) => table(T_H, m) * 1e6 * lifeFactor(z);
+export const msLife = (m, z = 0) => table(T_H, m) * 1e6 * lifeFactor(z, m);
 
 /** The mass that is just leaving the main sequence at this age, or null if none has yet. */
 export function turnoffMass(age, z = 0) {
@@ -133,8 +151,9 @@ export function turnoffMass(age, z = 0) {
 // Brightness is fitted to the Sun's path in Schröder & Smith (2008).
 // Metal-poor stars brighten more: a globular's turnoff is about twice the Sun's brightness at 0.8 Suns.
 const msGain = (f, z = 0) => 1 + (0.65 * f + 0.5 * f * f * f) * (1 + 0.9 * z);
-// Light stars warm a little as they age; heavy ones swell and cool by about a fifth.
-const msWarm = (f, heavy) => lerp(1 + 0.084 * f - 0.049 * f * f, 1 - 0.2 * Math.pow(f, 1.5), heavy);
+// Light stars warm a little as they age. Heavier ones swell and cool: by about a tenth at 1.5 Suns and a fifth
+// from 2.4 Suns up (`drop`), so that the turnoff always gets cooler as a cluster ages.
+const msWarm = (f, heavy, drop) => lerp(1 + 0.084 * f - 0.049 * f * f, 1 - drop * Math.pow(f, 1.5), heavy);
 
 /** Where a star of mass m joins the main sequence: [temperature, brightness]. */
 export const zams = (m, z = 0) => [zamsT(m) * (1 + 0.2 * z), table(ZAMS_L, m) * (1 + 0.8 * z)];
@@ -162,19 +181,20 @@ export function makeStar(m, z, u, j1, j2) {
   const low = 1 - smooth(lm, Math.log(1.8), Math.log(2.3));
   // 1 for stars heavy enough to become supergiants, and for those too heavy ever to turn red.
   const big = smooth(m, 7.5, 10), huge = smooth(m, 32, 45);
-  const heavy = smooth(lm, Math.log(1.1), Math.log(1.6));
+  const heavy = smooth(lm, Math.log(1.1), Math.log(1.6)), drop = lerp(0.07, 0.2, smooth(lm, Math.log(1.45), Math.log(2.4)));
   const hot = 1 + 0.2 * z, cool = 1 + 0.07 * z, coolTip = 1 + 0.21 * z;
 
   const tMs = msLife(m, z);
   const tArr = Math.min(birthOutcome(m).time, tMs * 0.5);
-  const t1 = tMs * (1 + table(F_SUB, m));
+  // Metal-poor low-mass stars cross to the giant branch in about half the share of their lives.
+  const t1 = tMs * (1 + table(F_SUB, m) * (1 - 0.5 * Math.min(z, 1) * low));
   const t2 = t1 + tMs * table(F_RGB, m) * (1 - big);
   const dHe = table(T_HE, m) * 1e6;
   const t3 = t2 + dHe;
   const t4 = t3 + dHe * 0.12 * (1 - big);
 
   const Lz = table(ZAMS_L, m) * (1 + 0.8 * z), Tz = zamsT(m) * hot;
-  const Lt = Lz * msGain(1, z), Tt = Tz * msWarm(1, heavy);
+  const Lt = Lz * msGain(1, z), Tt = Tz * msWarm(1, heavy, drop);
   // The foot of the giant branch, or for a heavy star the supergiant it becomes.
   const Tb = llerp(llerp(4950 * cool, 3700 * cool * lerp(0.95, 1.05, u), big), Tt * 0.75, huge);
   const Lb = Lt * lerp(lerp(0.8, 1.75, low), 1.35, big);
@@ -194,10 +214,10 @@ export function makeStar(m, z, u, j1, j2) {
   const rem = fate.zone; // wd, ns or bh
   const remR = rem === 'wd' ? whiteDwarfRadius(end.remMass) : 0;
   return {
-    m, z, u, low, big, huge, heavy, tArr, tMs, t1, t2, t3, t4,
+    m, z, u, low, big, huge, heavy, drop, tArr, tMs, t1, t2, t3, t4,
     Lz, Tz, Lt, Tt, Lb, Tb, Ltip, Ttip, TheLow, LheLow, Tred, Tblue, LheMid, Lsg, Lagb, Tagb,
     hayashi: clamp(4100 * Math.pow(m, 0.12), 2900, 4700) * cool,
-    fate: fate.id, rem, remMass: end.remMass, remR, cool0: 8.8e6 * Math.pow(end.remMass, 5 / 7),
+    fate: fate.id, rem, remMass: end.remMass, remR, cool0: 8.8e6 * Math.pow(end.remMass, 5 / 7), debye: 1.2e10 * Math.pow(0.6 / end.remMass, 3),
     jT: Math.pow(10, (j1 - 0.5) * 0.014), jL: Math.pow(10, (j2 - 0.5) * 0.09),
   };
 }
@@ -206,10 +226,10 @@ export function makeStar(m, z, u, j1, j2) {
 export const PHASES = {
   pre: 'still settling on to the main sequence',
   ms: 'main-sequence star',
-  sub: 'subgiant',
+  sub: 'subgiant (out of core hydrogen, starting to swell)',
   rgb: 'red giant',
   he: 'helium-burning giant',
-  agb: 'giant, for the second time',
+  agb: 'red giant for the second time',
   wd: 'white dwarf',
   ns: 'neutron star',
   bh: 'black hole',
@@ -218,14 +238,15 @@ export const PHASES = {
 /** What a star is called at a stage, which depends on its mass and the cluster's metals. */
 export function phaseName(s, phase, T) {
   if (phase === 'sub' && s.big > 0.5) return s.huge > 0.5 ? 'blue supergiant' : 'supergiant, swelling';
+  if (phase === 'sub' && s.low < 0.5) return 'star out of core hydrogen, swelling fast into a giant';
   if (phase === 'he') {
     if (s.huge > 0.5) return T > 30000 ? 'Wolf–Rayet star' : 'luminous blue variable';
     if (s.big > 0.5) return 'red supergiant';
-    if (s.low > 0.5) return T > 5600 ? 'horizontal-branch star' : 'red clump giant';
-    return T > 5400 ? 'yellow giant, on a blue loop' : 'helium-burning giant';
+    if (s.low > 0.5) return T > 5600 ? 'horizontal-branch star' : s.z > 0.3 ? 'red horizontal-branch star' : 'red clump giant';
+    return T > 5400 ? 'yellow giant, fusing helium' : 'helium-burning giant';
   }
   if (phase === 'rgb' && s.big > 0.5) return 'red supergiant';
-  if (phase === 'agb') return s.m >= 8 ? 'super-AGB giant' : 'AGB giant';
+  if (phase === 'agb') return s.m >= 8 ? 'red giant for the second time, the heaviest kind that still ends as a white dwarf' : 'red giant for the second time (on the asymptotic giant branch)';
   if (phase === 'wd') return s.fate === 'edge' ? 'oxygen–neon white dwarf' : 'white dwarf';
   return PHASES[phase];
 }
@@ -243,10 +264,11 @@ export function evolve(s, age, out) {
     phase = 'pre';
     L = s.Lz * Math.min(300, Math.pow(x, -0.67));
     const turn = smooth(x, 0.25, 1);
-    T = s.Tz <= s.hayashi * 1.06 ? s.Tz * (0.95 + 0.05 * x) : llerp(s.hayashi, s.Tz, turn);
+    // The smallest stars never leave the Hayashi track, and start a little warmer than they end (about 2,900 K).
+    T = s.Tz <= s.hayashi * 1.06 ? llerp(Math.max(s.Tz, Math.min(s.hayashi, 2950)), s.Tz, x) : llerp(s.hayashi, s.Tz, turn);
   } else if (age < s.tMs) {
     const f = age / s.tMs;
-    phase = 'ms'; L = s.Lz * msGain(f, s.z); T = s.Tz * msWarm(f, s.heavy);
+    phase = 'ms'; L = s.Lz * msGain(f, s.z); T = s.Tz * msWarm(f, s.heavy, s.drop);
   } else if (age < s.t1) {
     const x = (age - s.tMs) / (s.t1 - s.tMs);
     phase = 'sub';
@@ -254,7 +276,12 @@ export function evolve(s, age, out) {
     // A light star keeps its temperature for most of this stage; a heavier one crosses quickly.
     T = llerp(s.Tt, s.Tb, Math.pow(x, lerp(1, 3, s.low)));
   } else if (age < s.t2) {
-    const x = (age - s.t1) / (s.t2 - s.t1), k = Math.pow(x, lerp(1.5, 3, s.low));
+    // A low-mass star climbs the giant branch faster the brighter it gets, because a brighter star burns through
+    // the same fuel sooner: the time left before the tip goes as brightness^-0.86. So few stars are caught near
+    // the top.
+    const x = (age - s.t1) / (s.t2 - s.t1), a = Math.pow(s.Lb, -0.86), b = Math.pow(s.Ltip, -0.86);
+    const fuel = Math.log(Math.pow(a - x * (a - b), -1 / 0.86) / s.Lb) / Math.log(s.Ltip / s.Lb);
+    const k = lerp(Math.pow(x, 1.5), fuel, s.low);
     phase = 'rgb';
     L = llerp(s.Lb, s.Ltip, k); T = llerp(s.Tb, s.Ttip, k);
   } else if (age < s.t3) {
@@ -271,9 +298,11 @@ export function evolve(s, age, out) {
     const L0 = lerp(s.LheMid * 1.3, s.LheLow, s.low), T0 = llerp(s.Tred, Math.min(s.TheLow, 5200), s.low);
     L = llerp(L0, s.Lagb, k); T = llerp(T0, s.Tagb, Math.pow(x, 0.6));
   } else if (s.rem === 'wd') {
-    // A white dwarf has no fuel: it only cools. Mestel's law.
+    // A white dwarf has no fuel: it only cools. Mestel's law, and then faster once it has crystallized through,
+    // which a heavy one does early: after 12 billion years the heavy ones are the faintest and coolest of all.
     phase = 'wd';
-    L = Math.min(100, Math.pow((age - s.t4 + 1e4) / s.cool0, -1.4));
+    const dt = age - s.t4 + 1e4;
+    L = Math.min(100, Math.pow(dt / s.cool0, -1.4)) / (1 + (dt / s.debye) ** 2);
     T = 5772 * Math.pow(L / (s.remR * s.remR), 0.25);
     out.phase = phase; out.L = L; out.T = T;
     return out;
@@ -319,7 +348,7 @@ export const KINDS = {
     feh: 0, n: 1500, lo: 0.08,
     // The picture: a loose clump. Core radius and the edge of the drawing, in light-years.
     core: 10, edge: 38, slope: 2, frame: 27, dot: 1.2, glow: 1,
-    text: 'A few hundred to a few thousand stars born together from one cloud, loosely held by their own gravity. Open clusters live in the disk of the galaxy, most are young, and their stars have about the Sun’s mix of elements. Because every star in one is the same age, the only thing that differs is mass, and mass sets how fast a star burns out.',
+    text: 'Tens to a few thousand stars born together from one cloud, loosely held by their own gravity. Open clusters live in the disk of the galaxy, most are young, and their stars have about the Sun’s mix of elements. Because every star in one is the same age, the only thing that differs is mass, and mass sets how fast a star burns out.',
     drawn: 'Drawn: 1,500 stars, every one down to the smallest red dwarf. That is about the size of the Pleiades.',
     links: [['birth', 'How a cloud breaks into a cluster of stars'], ['binary', 'Stars in pairs']],
   },
@@ -327,7 +356,7 @@ export const KINDS = {
     name: 'Globular cluster', short: 'Globular cluster',
     feh: -1.5, n: 6000, lo: 0.5,
     core: 6, edge: 130, slope: 1.5, frame: 48, dot: 0.68, glow: 0.8,
-    text: 'Hundreds of thousands of stars packed into a ball, tightly bound and far more crowded at the middle than anywhere near the Sun. Globular clusters orbit in the halo around the galaxy and are among the oldest things in it, 10 to 13 billion years old. Their stars formed before much besides hydrogen and helium existed, so they hold only a few percent of the Sun’s share of heavier elements.',
+    text: 'Hundreds of thousands of stars packed into a ball, tightly bound and far more crowded at the middle than anywhere near the Sun. Most globular clusters orbit in the halo around the galaxy, and they are among the oldest things in it: nearly all are 10 to 13 billion years old. Their stars formed when there was much less besides hydrogen and helium, so they hold from about a third to under a hundredth of the Sun’s share of heavier elements.',
     drawn: 'Drawn: 6,000 stars, the ones born heavier than half a Sun out of about 25,000. The red dwarfs are left out, as they are too faint to pick out in a real globular. Real ones hold ten to a hundred times more.',
     links: [['death?m=0.9', 'How these stars end'], ['star?star=siriusb', 'A white dwarf up close']],
   },
@@ -335,8 +364,8 @@ export const KINDS = {
 
 const made = {};
 /** The stars of a cluster of one kind and metal content. Made once and kept. */
-export function cluster(kind, feh) {
-  const key = `${kind}|${feh}`;
+export function cluster(kind, feh, core = KINDS[kind].core) {
+  const key = `${kind}|${feh}|${core}`;
   if (made[key]) return made[key];
   const k = KINDS[kind], z = metalZ(feh), imf = kroupa(k.lo), r = rng(kind === 'open' ? 11 : 29);
   const stars = [];
@@ -345,8 +374,8 @@ export function cluster(kind, feh) {
     const m = Math.min(M_MAX * 0.999, imf.at((i + r()) / k.n));
     const s = makeStar(m, z, r(), r(), r());
     // Where it sits: a core with a thinning halo, heavier stars a little closer in.
-    const q = r(), th = r() * Math.PI * 2, lim = Math.pow(1 + (k.edge / k.core) ** 2, 1 - k.slope);
-    const rad = k.core * Math.sqrt(Math.pow(1 - q * (1 - lim), 1 / (1 - k.slope)) - 1) * clamp(Math.pow(m / 0.6, -0.14), 0.62, 1.25);
+    const q = r(), th = r() * Math.PI * 2, lim = Math.pow(1 + (k.edge / core) ** 2, 1 - k.slope);
+    const rad = core * Math.sqrt(Math.pow(1 - q * (1 - lim), 1 / (1 - k.slope)) - 1) * clamp(Math.pow(m / 0.6, -0.14), 0.62, 1.25);
     s.x = Math.cos(th) * rad; s.y = Math.sin(th) * rad;
     s.seed = r();
     stars.push(s);
@@ -396,7 +425,7 @@ export const REAL = [
   { id: 'm67', short: 'M67', name: 'Messier 67', kind: 'open', feh: 0, age: 3.7e9,
     sub: 'Cancer, 2,800 light-years · about 1,500 stars, traced out to 160 light-years · nearly the Sun’s age and makeup',
     when: '3.7 billion years' },
-  { id: '47tuc', short: '47 Tuc', name: '47 Tucanae', kind: 'globular', feh: -0.72, age: 1.2e10,
+  { id: '47tuc', short: '47 Tuc', name: '47 Tucanae', kind: 'globular', feh: -0.72, age: 1.2e10, core: 3,
     sub: 'Southern sky, 14,700 light-years · 850,000 Suns of stars, half its light from the inner 13 light-years · a fifth of the Sun’s metals',
     when: '12 billion years' },
   { id: 'm13', short: 'M13', name: 'Messier 13', kind: 'globular', feh: -1.53, age: 1.25e10,
@@ -407,12 +436,12 @@ export const REAL = [
 export const FACTS = [
   '<b>Same age, same distance, same ingredients.</b> A cluster’s stars formed together from one cloud, so the only thing that differs between them is mass. That makes a cluster the cleanest test there is of how stars change with age.',
   '<b>The turnoff is a clock.</b> The main sequence is the band where stars fuse hydrogen in their cores. The heaviest star still on it has a known lifetime, and that lifetime is the age of the whole cluster.',
-  '<b>Open clusters:</b> tens to a few thousand stars, in the disk of the galaxy. More than 7,000 are cataloged from the Gaia spacecraft’s measurements, probably a few percent of all there are.',
-  '<b>Globular clusters:</b> tens of thousands to millions of stars, in the halo around the galaxy. About 160 are known around the Milky Way. The largest, Omega Centauri, holds about 4 million Suns of stars.',
+  '<b>Open clusters:</b> tens to a few thousand stars, in the disk of the galaxy. More than 7,000 clusters are cataloged from the Gaia spacecraft’s measurements, about 5,600 of them firmly held together, probably a few percent of all there are.',
+  '<b>Globular clusters:</b> tens of thousands to millions of stars, most of them in the halo around the galaxy. About 160 are known around the Milky Way. The largest, Omega Centauri, holds about 4 million Suns of stars.',
   '<b>Metals,</b> to an astronomer, are all elements heavier than helium. Globular stars have from about a third to less than a hundredth of the Sun’s share. With fewer metals a star’s gas is more transparent, so it is smaller, hotter and bluer for its mass, and its main sequence sits to the left of the Sun-like one.',
-  '<b>The horizontal branch.</b> After the red giant stage a low-mass star burns helium in its core at about 50 times the Sun’s brightness, whatever its color. In a globular these stars form a level line across the diagram. In a cluster rich in metals they bunch at its red end: the red clump.',
+  '<b>The horizontal branch.</b> After the red giant stage a low-mass star burns helium in its core at roughly 50 times the Sun’s brightness, nearly whatever its color. In a globular these stars form a nearly level line across the diagram. In a cluster rich in metals they bunch at its red end: the red clump.',
   '<b>Most open clusters fall apart</b> within a few hundred million years, pulled at by the galaxy and by passing gas clouds. The Hyades is shedding stars in two long tails now. The Sun was probably born in a cluster that scattered long ago.',
   '<b>Blue stragglers</b> are stars found on the main sequence above the turnoff, where nothing should be left. They are thought to be two stars that merged, or one that took gas from a partner. Allan Sandage found the first, in the globular Messier 3, in 1953.',
   '<b>Where the galaxy’s middle is.</b> In 1918 Harlow Shapley mapped the globular clusters and found them gathered around a point far off in Sagittarius, not around the Sun: the first sign that we are nowhere near the center of the Milky Way.',
-  '<b>White dwarfs are a second clock.</b> They only cool, so the faintest one in a cluster has been cooling longest, and that gives the cluster’s age without using the turnoff.',
+  '<b>White dwarfs are a second clock.</b> They only cool, so the faint end of a cluster’s white dwarf sequence shows how long its oldest ones have been cooling. That gives the cluster’s age without using the turnoff.',
 ];

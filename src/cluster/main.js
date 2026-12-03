@@ -38,14 +38,14 @@ const masses = (m) => `${sig(m, m < 0.1 ? 1 : 2)} Suns`;
 const PH = ['pre', 'ms', 'sub', 'rgb', 'he', 'agb', 'wd', 'ns', 'bh'];
 const age$ = { at: (v) => AGE_LO * (AGE_HI / AGE_LO) ** v, of: (x) => Math.log(x / AGE_LO) / Math.log(AGE_HI / AGE_LO) };
 
-let kind = 'open', feh = 0, age = 1.2e8;
+let kind = 'open', feh = 0, age = 1.2e8, core = KINDS.open.core;
 let playing = false, dirty = true;
 // The view both drawings share.
 const view = { cl: null, L: null, T: null, ph: null, sx: null, sy: null, sr: null, hxs: null, hys: null, ref: 1, px: 0, gas: 0, fade: 1, sel: -1, hover: -1, flashes: [], to: null, track: null, age, wide: true };
 let stats = null, lastAge = age;
 
 function setCluster() {
-  const cl = cluster(kind, feh), n = cl.stars.length;
+  const cl = cluster(kind, feh, core), n = cl.stars.length;
   if (view.cl === cl) return;
   view.cl = cl;
   for (const k of ['L', 'T', 'sx', 'sy', 'sr', 'hxs', 'hys']) view[k] = new Float32Array(n);
@@ -59,13 +59,14 @@ const out = {};
 /** Move every star to the current age, and count what the cluster holds. */
 function update() {
   const { stars, z } = view.cl, n = stars.length, c = new Array(PH.length).fill(0);
-  let total = 0, top = -1;
+  let total = 0, top = -1, offHot = 0;
   for (let i = 0; i < n; i++) {
     const s = stars[i];
     evolve(s, age, out);
     const p = PH.indexOf(out.phase);
     view.L[i] = out.L; view.T[i] = out.T; view.ph[i] = p; c[p]++;
     total += out.L;
+    if (out.T > 50119) offHot++;
     if (top < 0 || out.L > view.L[top]) top = i;
     // A heavy star that died since the last frame, while playing forward, goes off as a supernova.
     if (playing && s.rem !== 'wd' && s.t4 > lastAge && s.t4 <= age && view.flashes.length < 12) view.flashes.push({ x: s.x, y: s.y, t: 0, strength: s.rem === 'ns' ? 1 : 0.45 });
@@ -81,7 +82,7 @@ function update() {
   view.ref = to ? to.L : stars[n - 1].Lt;
   view.gas = 1 - clamp((Math.log10(age) - 6.3) / 0.75) ** 1.5;
   view.age = age;
-  stats = { c, total, few, top, to };
+  stats = { c, total, few, top, to, offHot };
 }
 
 // ---------- the panels ----------
@@ -97,7 +98,8 @@ $('rows').innerHTML = REAL.map((r) => `
 // The same clusters as marks along the slider, each at its age.
 $('marks').innerHTML = REAL.map((r) => `<button type="button" data-id="${r.id}" class="${r.id === 'm13' ? 'after' : r.id === '47tuc' ? 'before' : ''}" style="--at:${age$.of(r.age).toFixed(4)}" aria-pressed="false" title="${r.name}, ${r.when} old">${r.short}</button>`).join('');
 
-const matches = (r) => r.kind === kind && r.feh === feh && Math.abs(Math.log(r.age / age)) < 0.004;
+const coreOf = (r) => r.core ?? KINDS[r.kind].core;
+const matches = (r) => r.kind === kind && r.feh === feh && coreOf(r) === core && Math.abs(Math.log(r.age / age)) < 0.004;
 
 function metals() {
   if (feh > -0.05) return 'the same share as the Sun';
@@ -111,11 +113,12 @@ function pickText() {
   const name = phaseName(s, ph, T);
   const links = `<a href="birth?m=${+Math.min(s.m, 60).toPrecision(3)}">Its birth</a> · <a href="death?m=${+s.m.toPrecision(3)}">its ending</a>`;
   const born = `born with ${masses(s.m)}`;
-  const ends = s.rem === 'wd' ? `will leave a white dwarf of ${masses(s.remMass)}` : s.rem === 'ns' ? 'will explode and leave a neutron star' : 'will collapse into a black hole';
+  const ends = s.rem === 'wd' ? `will leave a white dwarf of ${s.remMass > 1.2 ? `${s.remMass.toFixed(2)} Suns` : masses(s.remMass)}` : s.rem === 'ns' ? 'will explode and leave a neutron star' : 'will collapse into a black hole';
   if (ph === 'ns' || ph === 'bh') return `<b>${name[0].toUpperCase()}${name.slice(1)}</b>, ${born}. It died ${years(age - s.t4)} ago and gives off too little light to draw. ${links}.`;
-  const now = `${kelvin(Math.min(T, 99000))}, ${suns(L)} in brightness`;
+  const now = `${T > 99500 ? 'Over 100,000 K' : kelvin(T)}, ${suns(L)} in brightness`;
+  const left = s.remMass > 1.2 ? `${s.remMass.toFixed(2)} Suns` : masses(s.remMass);
   let then;
-  if (ph === 'wd') then = `It stopped fusing ${years(Math.max(age - s.t4, 1e4))} ago, holds ${masses(s.remMass)}, and has been cooling since.`;
+  if (ph === 'wd') then = `It stopped fusing ${years(Math.max(age - s.t4, 1e4))} ago, holds ${left}, and has been cooling since.`;
   else if (ph === 'pre') then = `It reaches the main sequence at ${years(s.tArr)} and ${ends}.`;
   else if (ph === 'ms') then = s.tMs > 1.38e10 ? `Its hydrogen will outlast the present age of the universe, 13.8 billion years.` : `It runs out of core hydrogen at ${years(s.tMs)} and ${ends}.`;
   else then = `It left the main sequence ${years(age - s.tMs)} ago and ${ends} at ${years(s.t4)}.`;
@@ -142,7 +145,7 @@ function render() {
   const odd = kind === 'open' && age > 1.5e9
     ? `Few open clusters last this long. Most drift apart within a few hundred million years; Messier 67 is one of the rare survivors, and the oldest known are 8 to 10 billion years old.`
     : kind === 'globular' && age < 8e9
-      ? `The Milky Way has no globular cluster this young: its own are all 10 to 13 billion years old. Clusters this rich still form in galaxies that are colliding or bursting with new stars.`
+      ? `The Milky Way has almost no globular clusters this young. Nearly all of its own are 10 to 13 billion years old, and the few younger ones came in with small galaxies it swallowed. Clusters this rich still form in galaxies that are colliding or bursting with new stars.`
       : '';
   $('odd').textContent = odd; $('odd').hidden = !odd;
   $('text').textContent = k.text;
@@ -151,7 +154,7 @@ function render() {
   const crossing = c[2] ? ` <small>and ${count(c[2])} subgiant${c[2] === 1 ? '' : 's'} on the way</small>` : '';
   $('vitals').innerHTML = [
     ['Age', years(age, 3)],
-    ['Turnoff', to ? `${masses(to.m)} <small>spectral type ${to.cls}, ${kelvin(to.T)}</small>` : `none yet <small>the heaviest stars last ${years(msLife(M_MAX, view.cl.z))}</small>`],
+    ['Turnoff', to ? `${masses(to.m)} <small>spectral type ${to.cls}, ${kelvin(to.T)}</small>` : `none yet <small>the heaviest stars there are, ${M_MAX} Suns, last ${years(msLife(M_MAX, view.cl.z))}</small>`],
     ['On the main sequence', `${count(c[1])} of ${count(n)}${settling}`],
     ['Giants and supergiants', `${count(giants)}${crossing}`],
     ['White dwarfs', count(c[6])],
@@ -161,12 +164,12 @@ function render() {
     ['Elements heavier than helium', metals()],
     ['The gas it formed from', view.gas > 0.6 ? 'still around it' : view.gas > 0.03 ? 'being blown away' : 'long gone'],
   ].map(([key, v]) => `<div><dt>${key}</dt><dd>${v}</dd></div>`).join('');
-  $('honest').textContent = `${k.drawn} Single stars only: real clusters are full of pairs, which thicken the main sequence. Each star’s path is an approximation, built from published lifetimes and a few landmarks, not from a full model of a star, and the brief stage between giant and white dwarf is left out. The picture is a made-up cluster of this kind, to the scale on its ruler, not a map of a real one: nothing in it moves and no star escapes. Dot sizes stand for brightness, not width, and the exposure is turned up as the cluster fades.${kind === 'globular' ? ' Real globulars also formed their stars in more than one burst.' : ''}`;
+  $('honest').textContent = `${k.drawn} Single stars only: real clusters are full of pairs, which thicken the main sequence. Each star’s path is an approximation, built from published lifetimes and a few landmarks, not from a full model of a star, and white dwarfs cool by a simple rule. The picture is a made-up cluster of this kind, to the scale on its ruler, not a map of a real one. Nothing in it moves and no star escapes. Real clusters shed their lightest stars over time, and most neutron stars are thrown out by the kick of the explosion that makes them, so the counts of dark remnants here are upper limits. Dot sizes stand for brightness, not width, and the exposure is turned up as the cluster fades.${kind === 'globular' ? ' Real globulars also formed their stars in more than one burst.' : ''}`;
   $('links').innerHTML = `${k.links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(' · ')}.`;
 
   // The right panel.
   $('pick').innerHTML = pickText();
-  $('counts').innerHTML = `Heaviest star still shining: ${masses(view.cl.stars[stats.top].m)}. Born heavier than the turnoff: ${to ? `${sig(shareAbove(to.m) * 100, 2)}% of all stars` : 'none yet'}.${view.cl.z > 0.05 ? ' Dashed line: where the main sequence would lie with the Sun’s share of metals.' : ''}`;
+  $('counts').innerHTML = `Heaviest star still shining: ${masses(view.cl.stars[stats.top].m)}. Born heavier than the turnoff: ${to ? `${sig(shareAbove(to.m) * 100, 2)}% of all stars` : 'none yet'}.${view.cl.z > 0.05 ? ' Dashed line: the main sequence of stars with the Sun’s metals.' : ''}${stats.offHot ? ' Arrowheads: hotter than 50,000 K, off the chart.' : ''}`;
   for (const b of document.querySelectorAll('#rows button, #marks button')) b.setAttribute('aria-pressed', String(b.dataset.id === real?.id));
   if (shownKind !== kind) { shownKind = kind; $('stage').setAttribute('aria-label', `A ${k.name.toLowerCase()}, drawn at the age chosen below`); }
 
@@ -192,13 +195,13 @@ function select(i) {
 
 function setKind(next) {
   if (next === kind) return;
-  kind = next; feh = KINDS[kind].feh; playing = false;
+  kind = next; feh = KINDS[kind].feh; core = KINDS[kind].core; playing = false;
   render();
 }
 function load(id) {
   const r = REAL.find((x) => x.id === id);
   if (!r) return;
-  ({ kind, feh, age } = r); playing = false;
+  ({ kind, feh, age } = r); core = coreOf(r); playing = false;
   render();
 }
 
@@ -261,7 +264,7 @@ function place() {
     const fig = $('hrBox');
     fig.style.bottom = `${Math.round(H - dock.top + 8)}px`;
     const top = document.querySelector('.sheetTabs')?.getBoundingClientRect().bottom ?? 150;
-    x0 = 0; x1 = W; y0 = top + 4; y1 = fig.getBoundingClientRect().top - 40;
+    x0 = 0; x1 = W; y0 = top + 4; y1 = fig.getBoundingClientRect().top - 54;
   } else {
     x0 = document.querySelector('.ident').getBoundingClientRect().right + 8;
     x1 = $('panel').getBoundingClientRect().left - 8;
@@ -331,11 +334,11 @@ function frame(t) {
 
 const q = new URLSearchParams(location.search);
 const first = REAL.find((r) => r.id === q.get('c'));
-if (first) ({ kind, feh, age } = first);
+if (first) { ({ kind, feh, age } = first); core = coreOf(first); }
 else {
-  if (KINDS[q.get('kind')]) { kind = q.get('kind'); feh = KINDS[kind].feh; }
+  if (KINDS[q.get('kind')]) { kind = q.get('kind'); feh = KINDS[kind].feh; core = KINDS[kind].core; }
   if (Number(q.get('age'))) age = clamp(Number(q.get('age')), AGE_LO, AGE_HI);
-  else if (!q.get('kind')) ({ kind, feh, age } = REAL[1]);
+  else if (!q.get('kind')) { ({ kind, feh, age } = REAL[1]); core = coreOf(REAL[1]); }
 }
 fold();
 render();
@@ -350,7 +353,7 @@ fadeWhenMore(document.querySelector('.about'));
 window.__cluster = {
   load, select,
   set(p) {
-    if (p.kind && KINDS[p.kind]) { kind = p.kind; feh = KINDS[kind].feh; }
+    if (p.kind && KINDS[p.kind]) { kind = p.kind; feh = KINDS[kind].feh; core = KINDS[kind].core; }
     if (p.feh != null) feh = p.feh;
     if (p.age) age = clamp(p.age, AGE_LO, AGE_HI);
     playing = false; render();

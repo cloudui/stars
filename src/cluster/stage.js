@@ -25,10 +25,11 @@ const sizeOf = (rel) => clamp(2.3 * Math.pow(10, 0.15 * rel), 0.45, 6.2);
 
 // ---------- the gas a young cluster is still wrapped in ----------
 
-let gas = null;
+let gas = null, gasIn = null;
 /** Glowing hydrogen with dark lanes and a hollow blown out of the middle, painted once from layered noise. */
-function gasTexture() {
-  if (gas) return gas;
+function gasTexture(filled) {
+  const made = filled ? gasIn : gas;
+  if (made) return made;
   const N = 360, canvas = document.createElement('canvas'); canvas.width = canvas.height = N;
   const g = canvas.getContext('2d'), img = g.createImageData(N, N), out = img.data;
   for (let j = 0; j < N; j++) {
@@ -36,8 +37,9 @@ function gasTexture() {
       const x = ((i + 0.5) / N * 2 - 1) * 1.5, y = ((j + 0.5) / N * 2 - 1) * 1.5;
       const wx = x + 0.55 * (fbm(x * 1.3 + 3, y * 1.3, 3, 211) - 0.5), wy = y + 0.55 * (fbm(x * 1.3, y * 1.3 + 7, 3, 223) - 0.5);
       const rad = Math.hypot(wx, wy * 1.12);
-      // A ragged shell around the cluster: the young stars' light and winds have cleared the middle.
-      const env = Math.exp(-(((rad - 0.78) / 0.36) ** 2)) + 0.16 * Math.exp(-((rad / 0.5) ** 2));
+      // Either the cloud the stars are still buried in, brightest around them, or what is left once their light
+      // and winds have cleared the middle: a ragged shell.
+      const env = filled ? 1.25 * Math.exp(-((rad / 0.62) ** 2)) : Math.exp(-(((rad - 0.78) / 0.36) ** 2)) + 0.16 * Math.exp(-((rad / 0.5) ** 2));
       const body = fbm(wx * 2.2, wy * 2.2, 5, 205), threads = fbm(wx * 5, wy * 5, 4, 277, 0, true);
       const dust = clamp((fbm(wx * 3.1 + 5, wy * 3.1, 4, 251) - 0.52) * 5);
       const e = Math.max(0, env * (0.1 + 1.5 * body) - 0.22) * (0.45 + 0.9 * threads * threads) * (1 - 0.85 * dust) * clamp((1.45 - Math.hypot(x, y)) * 4);
@@ -48,8 +50,8 @@ function gasTexture() {
     }
   }
   g.putImageData(img, 0, 0);
-  gas = canvas;
-  return gas;
+  if (filled) gasIn = canvas; else gas = canvas;
+  return canvas;
 }
 
 function ruler(g, cx, y, pxPerLy, maxPx) {
@@ -78,9 +80,13 @@ export function drawCluster(g, box, v) {
   if (v.gas > 0.01) {
     const R = U * 1.5;
     g.globalCompositeOperation = 'lighter';
-    g.globalAlpha = v.fade * v.gas * 0.8;
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    g.drawImage(gasTexture(), cx - R, cy - R, 2 * R, 2 * R);
+    // In its first million years or two the cluster is still buried in the glowing cloud. Then the middle clears
+    // and the hole widens.
+    const buried = 1 - clamp((Math.log10(v.age) - 6.05) / 0.5), Rs = R * (0.86 + 0.2 * (1 - v.gas));
+    if (buried > 0.01) { g.globalAlpha = v.fade * v.gas * buried * 0.75; g.drawImage(gasTexture(true), cx - R * 0.9, cy - R * 0.9, 1.8 * R, 1.8 * R); }
+    g.globalAlpha = v.fade * v.gas * (0.8 - 0.4 * buried);
+    g.drawImage(gasTexture(false), cx - Rs, cy - Rs, 2 * Rs, 2 * Rs);
     g.globalAlpha = v.fade;
   }
   // Stars thin out and fade toward the edge of the drawing, so it has no outline.
@@ -216,8 +222,8 @@ export function drawHR(g, w, h, v) {
   // Names for the regions.
   const it = (text, T, L, rot = 0, a = 1) => { g.save(); g.translate(hx(T), hy(L)); g.rotate(rot); g.font = `italic ${font(10)}`; g.fillStyle = `rgba(139,149,179,${a})`; g.textAlign = 'center'; g.fillText(text, 0, 0); g.restore(); };
     const [ta, la] = zams(3, v.cl.z), [tb, lb] = zams(9, v.cl.z), [tm, lm] = zams(5.2, v.cl.z);
-  it('main sequence', tm * 1.42, lm * 1.5, Math.atan2(hy(la) - hy(lb), hx(ta) - hx(tb)));
-  it('giants', 3500, 420);
+  it('main sequence', tm * 1.6, lm * 1.5, Math.atan2(hy(la) - hy(lb), hx(ta) - hx(tb)));
+  it('giants', 2780, 260);
   it('supergiants', 5200, 9e4);
   it('white dwarfs', 21000, 0.0009, Math.atan2(hy(0.0008) - hy(0.012), hx(8000) - hx(15000)));
   if (v.cl.z > 0.6 && v.age > 2e9) it('horizontal branch', 21000, 9);
@@ -243,9 +249,18 @@ export function drawHR(g, w, h, v) {
   for (let i = 0; i < n; i++) {
     const L = v.L[i];
     if (!(L > 0)) { v.hxs[i] = -99; v.hys[i] = -99; continue; }
+    // A white dwarf that has faded below the bottom of the chart is left off it.
+    if (Math.log10(L) < AX.lMin) { v.hxs[i] = -99; v.hys[i] = -99; continue; }
     const T = v.T[i], x = hx(T), y = hy(L);
     v.hxs[i] = x; v.hys[i] = y;
     const c = tint(T), giant = v.ph[i] >= 2 && v.ph[i] <= 5;
+    if (Math.log10(T) > AX.tMax) {
+      // Hotter than the chart goes: an arrowhead on its left edge.
+      g.fillStyle = rgba(c, 0.85);
+      g.beginPath(); g.moveTo(x0 + 0.5, y); g.lineTo(x0 + 6, y - 2.7); g.lineTo(x0 + 6, y + 2.7); g.closePath(); g.fill();
+      v.hxs[i] = x0 + 3;
+      continue;
+    }
     g.fillStyle = rgba(c, giant ? 0.95 : 0.72);
     g.beginPath(); g.arc(x, y, (giant ? 2.1 : 1.35) * big, 0, TAU); g.fill();
   }
