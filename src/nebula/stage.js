@@ -74,7 +74,7 @@ function cloudField(N) {
  * at a rate that goes as the density squared, so thin gas costs almost nothing and a dense knot stops it.
  */
 function ultraviolet(tex, o, starY) {
-  const G = 120, used = new Float32Array(G * G), { N, rho } = tex, K = 28;
+  const G = 120, used = new Float32Array(G * G), dustTo = new Float32Array(G * G), { N, rho } = tex, K = 28;
   const at = (x, y) => {
     const i = Math.floor(((x / CLOUD_R / SPAN) + 1) / 2 * N), j = Math.floor(((y / CLOUD_R / SPAN) + 1) / 2 * N);
     return i < 0 || j < 0 || i >= N || j >= N ? 0 : rho[j * N + i];
@@ -83,15 +83,18 @@ function ultraviolet(tex, o, starY) {
     for (let i = 0; i < G; i++) {
       const x = ((i + 0.5) / G * 2 - 1) * SPAN * CLOUD_R, y = ((j + 0.5) / G * 2 - 1) * SPAN * CLOUD_R;
       const dx = x - o.d, dy = y - starY, dist = Math.hypot(dx, dy), step = dist / K;
-      let sum = 0;
+      let sum = 0, dust = 0;
       for (let k = 0; k < K; k++) {
-        const f = (k + 0.5) / K, n = (at(o.d + dx * f, starY + dy * f) + 0.02) / 0.55; // 1 is the density the bubble is quoted for
+        const f = (k + 0.5) / K, p = at(o.d + dx * f, starY + dy * f), n = (p + 0.02) / 0.55; // 1 is the density the bubble is quoted for
         sum += (dist * f) ** 2 * n * n * step;
+        dust += p * step;
       }
       used[j * G + i] = sum;
+      // The dust the star's visible light has to cross to get here, which is what puts a spot in shadow.
+      dustTo[j * G + i] = dust;
     }
   }
-  return { G, used, budget: o.bubble ** 3 / 3 };
+  return { G, used, dustTo, budget: o.bubble ** 3 / 3 };
 }
 
 /** Light the cloud for the star in `o`, and paint it into the texture. */
@@ -101,22 +104,26 @@ function paintCloud(tex, o, c, starY, o3) {
   tex.key = key;
   const { N, rho } = tex, img = tex.ctx.createImageData(N, N), out = img.data;
   const blue = mix(c, [95, 140, 255], 0.8).map((v) => v / 255);
-  const uv = o.bubble > 0.05 ? ultraviolet(tex, o, starY) : null;
+  const uv = ultraviolet(tex, o, starY), hot = o.bubble > 0.05;
   for (let j = 0; j < N; j++) {
     for (let i = 0; i < N; i++) {
       const p = rho[j * N + i];
       if (p <= 0.004) continue;
       const x = ((i + 0.5) / N * 2 - 1) * SPAN * CLOUD_R, y = ((j + 0.5) / N * 2 - 1) * SPAN * CLOUD_R;
       const dist = Math.hypot(x - o.d, y - starY);
-      let dust = 1 - Math.exp(-3.4 * p), R = 0, G = 0, B = 0, ion = 0, spent = 1;
-      if (uv) {
+      let dust = 1 - Math.exp(-3.4 * p), R = 0, G = 0, B = 0, ion = 0, spent = 1, shade = 1;
+      {
         // Read the coarse grid smoothly.
         const gx = clamp((i + 0.5) / N * uv.G - 0.5, 0, uv.G - 1.001), gy = clamp((j + 0.5) / N * uv.G - 0.5, 0, uv.G - 1.001);
         const ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy, q = iy * uv.G + ix;
         const used = lerp(lerp(uv.used[q], uv.used[q + 1], fx), lerp(uv.used[q + uv.G], uv.used[q + uv.G + 1], fx), fy);
-        spent = used / uv.budget;
-        // Ionized where light is left, with a soft edge, so a knot it cannot enter is a dark globule with a glowing rim.
-        const w = clamp((1 - spent) / 0.3); ion = w * w * (3 - 2 * w);
+        // Starlight dims as it crosses dust, so the far side of a thick knot lies in its shadow.
+        shade = Math.exp(-0.24 * lerp(lerp(uv.dustTo[q], uv.dustTo[q + 1], fx), lerp(uv.dustTo[q + uv.G], uv.dustTo[q + uv.G + 1], fx), fy));
+        if (hot) {
+          spent = used / uv.budget;
+          // Ionized where light is left, with a soft edge, so a knot it cannot enter is a dark globule with a glowing rim.
+          const w = clamp((1 - spent) / 0.3); ion = w * w * (3 - 2 * w);
+        }
       }
       if (ion > 0) {
         const rim = clamp((spent - 0.62) * 3), near = o3 * clamp(1 - dist / (o.bubble * 0.3 + 0.01));
@@ -128,7 +135,7 @@ function paintCloud(tex, o, c, starY, o3) {
       if (ion < 1) {
         // Dust scatters starlight: brightest close to the star, and thick dust shadows itself.
         const lit = clamp(Math.log10(Math.max(o.L / Math.max(dist, 1) ** 2, 1e-9)) / 3);
-        const s2 = (1 - ion) * lit * lit * p * Math.exp(-3.5 * p) * 7.5 * (0.6 + 0.6 * tex.fine[j * N + i]);
+        const s2 = (1 - ion) * shade * lit * lit * p * Math.exp(-1.9 * p) * 6.5 * (0.6 + 0.6 * tex.fine[j * N + i]);
         R += blue[0] * s2; G += blue[1] * s2; B += blue[2] * s2;
       }
       const top = Math.max(R, G, B), a = Math.max(dust, Math.min(1, top)), k = j * N * 4 + i * 4;
