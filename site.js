@@ -4,7 +4,8 @@
 // To add a page: create its HTML file with those two markers and list it here.
 
 import { basename } from 'node:path';
-import { cardsHtml, starRowHtml } from './src/landing/content.js';
+import { existsSync } from 'node:fs';
+import { CARDS, cardsHtml, starRowHtml } from './src/landing/content.js';
 
 const ORIGIN = 'https://stars.echen.io';
 
@@ -119,8 +120,18 @@ const NAV = [
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
+// The link-preview image: a page with a card on the landing page has its own (that card, large, with its
+// title; drawn by scripts/og-page.html, rendered by `node scripts/og.mjs`); the rest use the site's.
+const SITE_ALT = 'The Cosmodex wordmark, its o drawn as a black hole with a jet, beside a star cut open to show its layers, above a row of eight stars in their real colors';
+function preview(page) {
+  const card = CARDS.find((c) => c.href === page.path);
+  if (!card || !existsSync(new URL(`./public/og/${page.path}.jpg`, import.meta.url))) return [`${ORIGIN}/og-image.jpg`, SITE_ALT];
+  return [`${ORIGIN}/og/${page.path}.jpg`, `A drawing for the page \u201c${card.title}\u201d on Cosmodex, with the wordmark. ${card.text}`];
+}
+
 function head(page) {
   const url = `${ORIGIN}/${page.path}`;
+  const [image, alt] = preview(page);
   return `<meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#03040a" />
@@ -142,10 +153,10 @@ function head(page) {
     <meta property="og:title" content="${esc(page.title)}" />
     <meta property="og:description" content="${esc(page.description)}" />
     <meta property="og:url" content="${url}" />
-    <meta property="og:image" content="${ORIGIN}/og-image.jpg" />
+    <meta property="og:image" content="${image}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The Cosmodex wordmark, its o drawn as a black hole with a jet, beside a star cut open to show its layers, above a row of eight stars in their real colors" />
+    <meta property="og:image:alt" content="${esc(alt)}" />
     <meta name="twitter:card" content="summary_large_image" />`;
 }
 

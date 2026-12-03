@@ -109,7 +109,7 @@ function galaxiesArt() {
 }
 
 // Other drawings that were tried for these cards are kept in scripts/cards.html.
-const CARDS = [
+export const CARDS = [
   {
     href: 'life', title: 'The life of a star', tag: 'Start here',
     text: 'Every path a star can take, on one map.',
