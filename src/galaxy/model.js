@@ -244,6 +244,7 @@ export const PARTS = {
       ['Nobel Prize', '2020, to Reinhard Genzel and Andrea Ghez for the stars’ orbits'],
     ],
     links: [['compare?view=sizes', 'Its size, next to the stars'], ['death?m=40', 'How black holes are made']],
+    photo: 'sgra',
   },
 };
 
@@ -252,7 +253,8 @@ export const HONEST = 'Nobody has seen the Milky Way from outside: we sit inside
 export const FACTS = [
   '<b>Why we think there is dark matter.</b> Orbital speed tells you how much mass lies inside an orbit. Far from the center the speed should fall, as it does for the planets around the Sun. It barely does. Vera Rubin and Kent Ford found the same flat curve in the Andromeda galaxy in 1970, and it has since turned up in spiral galaxies everywhere.',
   '<b>A galactic year.</b> The Sun takes about 220 million years to go around once (figures from 200 to 250 million are quoted), at about 250 kilometers a second: a little faster than the 230 a circular orbit at its distance needs, which is the speed the chart shows. It has made about 20 circuits since it formed. One circuit ago, the first dinosaurs were appearing.',
-  '<b>The band of light in the night sky</b> is the disk seen from inside it. It is brightest toward Sagittarius, the direction of the center, and is split by dark lanes of dust.',
+  // A fact can be [html, photo id] to carry a photograph (src/data/photos.js).
+  ['<b>The band of light in the night sky</b> is the disk seen from inside it. It is brightest toward Sagittarius, the direction of the center, and is split by dark lanes of dust.', 'milkyway'],
   '<b>How we learned where we are.</b> In 1918 Harlow Shapley mapped the globular clusters and found them gathered around a point far off in Sagittarius, not around the Sun. In 1924 Edwin Hubble showed that the Andromeda “nebula” is another galaxy far outside our own.',
   '<b>Why the arms do not wind up.</b> Stars near the center go around in far less time than stars at the edge. Arms made of the same stars forever would wrap into a tight coil within a few turns. So the arms must be patterns that stars pass through, though whether they last billions of years or keep breaking and reforming is not settled.',
   '<b>The Local Group.</b> The Milky Way and the Andromeda galaxy are the two big members of a group of about a hundred known galaxies, nearly all of them dwarfs, spread over some 10 million light-years.',
@@ -300,6 +302,15 @@ export const OBJECTS = [
   obj('47tuc', '47 Tucanae', 'globular', 305.9, -44.89, 14700, 'A globular cluster 12 billion years old, far below the disk', [['cluster?c=47tuc', '47 Tucanae, on the clusters page']], 60000),
   obj('m13', 'Messier 13', 'globular', 59.01, 40.91, 24000, 'A globular cluster in the halo, above the disk', [['cluster?c=m13', 'Messier 13, on the clusters page']], 80000),
 ];
+
+// Photographs of the marked objects (src/data/photos.js), shown with the chosen one's details. Delta Cephei
+// has none: it is a point of light.
+const PHOTO_OF = {
+  sun: 'sun', sgra: 'sgra', proxima: 'proxima', sirius: 'sirius', hyades: 'hyades', pleiades: 'pleiades',
+  betelgeuse: 'betelgeuse', orion: 'orionNebula', veil: 'veil', m67: 'm67', lagoon: 'lagoon', eagle: 'pillars',
+  crab: 'crab', eta: 'carina', tycho: 'tycho', casa: 'casa', '47tuc': '47tuc', m13: 'm13',
+};
+for (const o of OBJECTS) o.photo = PHOTO_OF[o.id];
 
 /** The two satellites and the neighbor drawn when the view is wide enough: longitude, latitude, distance, size. */
 export const NEIGHBORS = [

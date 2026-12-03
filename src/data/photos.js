@@ -322,6 +322,23 @@ export const PHOTOS = {
     see: 'Johannes Kepler watched it appear in 1604: the last supernova in the Milky Way seen with the naked eye. It was a Type Ia, and a long Chandra study found its blast running into gas shed before the explosion: evidence that the white dwarf was fed by a red giant companion rather than merging with another white dwarf.',
     credit: 'X-ray: NASA/CXC/NCSU/M.Burkey et al; Optical: DSS', license: CHANDRA, source: 'https://chandra.harvard.edu/photo/2013/kepler/',
   },
+  // The Milky Way page. The panorama is kept at 2400 pixels wide, not 1600: it holds the whole sky.
+  milkyway: {
+    name: 'The Milky Way across the whole sky',
+    taken: 'An ordinary digital camera, from ESO’s La Silla and Paranal observatories in Chile and from La Palma in the Canary Islands, August 2008 to February 2009',
+    light: 'Visible light, processed to show the sky as the eye sees it on a dark night, though far deeper: close to natural color.',
+    widthLabel: 'Covers', width: 'the entire sky, every direction around Earth, unrolled flat like a map of the world',
+    see: 'Our galaxy’s disk, seen from inside it. The sky is laid out so the band runs straight across, with the center of the galaxy, toward Sagittarius, in the middle. There the bulge swells above and below the band, and dark lanes of dust split it. Below right are the Large and Small Magellanic Clouds; the small smudge at lower left is the Andromeda galaxy. Almost 300 patches of sky, each photographed four times: nearly 1,200 pictures.',
+    credit: 'ESO/S. Brunier', license: CC, source: 'https://www.eso.org/public/images/eso0932a/',
+  },
+  sgra: {
+    name: 'Sagittarius A*, the black hole at the center',
+    taken: 'The Event Horizon Telescope: eight radio observatories around the world, from Hawaii to the South Pole, linked into one Earth-sized telescope. Observed April 2017, published May 2022',
+    light: 'Radio waves 1.3 millimeters long, far too long for the eye. The brightness is measured; the orange is chosen.',
+    widthLabel: 'Size on the sky', width: 'the ring is 52 millionths of an arcsecond across, like a doughnut on the Moon seen from Earth. At 27,000 light-years that is about 64 million kilometers, a little over half the width of Mercury’s orbit',
+    see: 'Not the black hole itself, which gives off nothing, but hot gas swirling around it, its light bent by the hole’s gravity into a ring around a dark middle, the shadow. The ring is about two and a half times as wide as the black hole itself (25 million kilometers), just what Einstein’s theory predicts for 4 million Suns. The gas changes within minutes, so this is an average of thousands of pictures made from the data; the bright knots are less certain than the ring.',
+    credit: 'EHT Collaboration', license: CC, source: 'https://www.eso.org/public/images/eso2208-eht-mwa/',
+  },
 };
 // File names in public/photos/ for the keys that differ from them.
 const FILE = { orionNebula: 'orion-hst', orionCluster: 'orion-vst' };

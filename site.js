@@ -75,7 +75,7 @@ export const PAGES = {
     path: 'galaxy', nav: 'Milky Way',
     title: 'The Milky Way: the galaxy all of this is in · Cosmodex',
     description: 'Turn the Milky Way from face-on to edge-on, light up its bar, disk, spiral arms, halo and dark matter, carry the Sun around its 220-million-year orbit, and find real stars, clusters and nebulae where they sit in it.',
-    css: ['/src/event.css', '/src/galaxy/galaxy.css'],
+    css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/photo.css'],
   },
   'birth.html': {
     path: 'birth', nav: 'How stars are born',

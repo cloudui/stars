@@ -67,10 +67,17 @@ export function openPhoto(id) {
   // The thumbnail stands in until the full picture arrives.
   box.style.backgroundImage = `url("${thumbSrc(id)}")`;
   img.classList.remove('in');
-  img.onload = () => img.classList.add('in');
-  img.src = photoSrc(id);
+  // Once the picture has faded in, the stand-in goes: a thumbnail cropped to a different shape (the panorama's)
+  // would otherwise show above and below it.
+  const src = photoSrc(id);
+  const shown = () => {
+    img.classList.add('in');
+    setTimeout(() => { if (img.getAttribute('src') === src) box.style.backgroundImage = 'none'; }, 350);
+  };
+  img.onload = shown;
+  img.src = src;
   // The same picture again may not fire another load.
-  if (img.complete && img.naturalWidth) img.classList.add('in');
+  if (img.complete && img.naturalWidth) shown();
   img.alt = `${p.name}: ${p.light}`;
   view.querySelector('#pvName').textContent = p.name;
   view.querySelector('.pvSee').textContent = p.see;

@@ -12,6 +12,7 @@ import { createBackground } from '../scene/background.js';
 import { fadeWhenMore } from '../fade.js';
 import { KPC, R0, R0_KPC, V0, SUN_PERIOD, PARTS, HONEST, FACTS, OBJECTS, KINDS, W_LO, W_HI, speeds, period, onPlane } from './model.js';
 import { buildGalaxy, drawOverlay, drawCurve, curveFrame } from './stage.js';
+import { thumbHtml } from '../photo.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = matchMedia('(max-width: 860px)');
@@ -58,7 +59,7 @@ for (const o of marks) { [o.label, o.side, o.dy] = TAGS[o.id]; o.color = KINDS[o
 // ---------- the panels ----------
 
 $('parts').innerHTML = Object.entries(PARTS).map(([id, p]) => `<button type="button" data-part="${id}" aria-pressed="false" title="${p.title}">${p.short}</button>`).join('');
-$('know').innerHTML = FACTS.map((x) => `<li>${x}</li>`).join('');
+$('know').innerHTML = FACTS.map((x) => Array.isArray(x) ? `<li>${thumbHtml(x[1], 'fact')}${x[0]}</li>` : `<li>${x}</li>`).join('');
 $('honest').textContent = HONEST;
 $('rows').innerHTML = OBJECTS.map((o) => `<button type="button" data-id="${o.id}" aria-pressed="false" title="${o.name}"><i style="background:${KINDS[o.kind].color}"></i>${o.id === 'sun' ? 'The Sun' : TAGS[o.id][0]}</button>`).join('');
 
@@ -68,12 +69,13 @@ function pickText() {
   const o = byId(sel);
   if (!o) return 'Choose one to fly to it, or click a marker in the picture. Each is drawn where it has been measured to be.';
   const links = o.links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(' · ');
-  if (o.id === 'sun') return `<b>The Sun</b> · ${o.sub}. ${ly(R0)} from the center. ${links}.`;
+  const photo = o.photo ? thumbHtml(o.photo, 'pick') : '';
+  if (o.id === 'sun') return `${photo}<b>The Sun</b> · ${o.sub}. ${ly(R0)} from the center. ${links}.`;
   // Heights are from the middle plane of the disk; the Sun, where latitude is measured from, is 65 light-years above it.
   const [x, y] = o.pos, z = o.pos[2] + SUN_Z, rc = Math.hypot(x, y, o.pos[2]);
   const height = Math.abs(z) < 30 ? 'about level with the middle of the disk' : `${ly(Math.abs(z))} ${z > 0 ? 'above' : 'below'} the middle of the disk`;
   const where = o.id === 'sgra' ? `${ly(o.d)} from the Sun` : `${ly(o.d, o.d < 100 ? 3 : 2)} from the Sun, ${ly(rc)} from the center, ${height}`;
-  return `<b>${o.name}</b> · ${KINDS[o.kind].name.toLowerCase()}. ${o.sub}. It is ${where}. ${links}.`;
+  return `${photo}<b>${o.name}</b> · ${KINDS[o.kind].name.toLowerCase()}. ${o.sub}. It is ${where}. ${links}.`;
 }
 
 const EARTH = [[-66, 'when an asteroid ended the age of the dinosaurs'], [-150, 'the time of the giant long-necked dinosaurs'], [-230, 'when the first dinosaurs appeared'], [-250, 'the time of the largest mass extinction known']];
@@ -101,6 +103,7 @@ function render() {
   if ($('lit').textContent !== p.title) {
     $('lit').textContent = p.title;
     $('text').textContent = p.text;
+    if (p.photo) $('text').insertAdjacentHTML('afterbegin', thumbHtml(p.photo, 'part'));
     $('vitals').innerHTML = p.vitals.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     $('links').innerHTML = `${p.links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(' · ')}.`;
   }

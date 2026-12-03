@@ -61,3 +61,9 @@ body.galaxy .real a { color: var(--gold); text-underline-offset: 3px; }
   body.galaxy #stage { transition: opacity 0.2s; }
   body.sheetFacts #stage, body.sheetPanel #stage { opacity: 0.12; }
 }
+
+/* Photographs: beside a part's text, a fact, and the chosen object's details (src/photo.css). */
+body.galaxy .blurb .photoThumb.part { float: right; width: 60px; height: 60px; margin: 3px 0 4px 12px; }
+body.galaxy .know .photoThumb.fact { float: right; width: 52px; height: 52px; margin: 2px 0 4px 10px; }
+body.galaxy .real .photoThumb.pick { float: right; width: 52px; height: 52px; margin: 2px 0 4px 10px; }
+body.galaxy .know li, body.galaxy .real { display: flow-root; }
