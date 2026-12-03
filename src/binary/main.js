@@ -107,7 +107,7 @@ for (const i of [1, 2]) {
 
 $('know').innerHTML = [
   '<b>The heavier the star, the likelier a partner.</b> About 44% of stars like the Sun are in pairs or larger groups, and more than 90% of the heaviest, O-type stars. Only about a quarter of red dwarfs are.',
-  '<b>Pairs are how stars are weighed.</b> Kepler’s third law gives the combined mass from just the distance apart and the time for one trip around. Almost every star mass we know comes from a pair.',
+  '<b>Binaries are how stars are weighed.</b> Kepler’s third law gives the combined mass from just the distance apart and the time for one trip around. Almost every star mass we know comes from a pair.',
   '<b>Both orbit the balance point,</b> the center of mass. The heavier one moves in the smaller circle, and the lighter one moves faster.',
   '<b>The Roche lobe</b> is the teardrop of space where a star’s own gravity wins. Gas beyond it belongs to the companion, or to neither. It is named for Édouard Roche, who worked it out in the mid-1800s.',
   '<b>The heavier star ages first,</b> so it is the first to swell and spill. That is how a pair can end up with the more evolved star being the lighter one, as in Algol.',

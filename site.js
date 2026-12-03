@@ -48,9 +48,9 @@ export const PAGES = {
     css: ['/src/event.css', '/src/compare/compare.css'],
   },
   'binary.html': {
-    path: 'binary', nav: 'Pairs of stars',
-    title: 'Pairs of stars: orbits, Roche lobes and mass transfer · Cosmodex',
-    description: 'Two stars in orbit, seen from above. Set their masses and the gap between them, swell one until it spills gas onto the other, and see what kind of pair that makes, from Sirius and Algol to Cygnus X-1.',
+    path: 'binary', nav: 'Binary stars',
+    title: 'Binary stars: orbits, Roche lobes and mass transfer · Cosmodex',
+    description: 'Two stars in orbit, seen from above. Set their masses and the gap between them, swell one until it spills gas onto the other, and see what kind of binary that makes, from Sirius and Algol to Cygnus X-1.',
     css: ['/src/event.css', '/src/binary/binary.css', '/src/photo.css'],
   },
   'typeia.html': {
@@ -111,7 +111,7 @@ const NAV = [
   { label: 'Stars', pages: ['life.html', 'star.html', 'compare.html'] },
   { label: 'Births and deaths', pages: ['birth.html', 'death.html'] },
   { pages: ['remnants.html'] },
-  { label: 'Pairs', pages: ['binary.html', 'typeia.html'] },
+  { label: 'Binaries', pages: ['binary.html', 'typeia.html'] },
   { pages: ['nebula.html'] },
   { pages: ['cluster.html'] },
   { label: 'Galaxies', pages: ['galaxy.html', 'galaxies.html'] },

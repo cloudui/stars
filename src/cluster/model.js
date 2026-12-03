@@ -336,7 +336,7 @@ export const KINDS = {
     core: 10, edge: 38, slope: 2, frame: 27, dot: 1.2, glow: 1,
     text: 'Tens to a few thousand stars born together from one cloud, loosely held by their own gravity. Open clusters live in the disk of the galaxy, most are young, and their stars have about the Sun’s mix of elements. Because every star in one is the same age, the only thing that differs is mass, and mass sets how fast a star burns out.',
     drawn: 'Drawn: 1,500 stars, every one down to the smallest red dwarf. That is about the size of the Pleiades.',
-    links: [['birth', 'How a cloud breaks into a cluster of stars'], ['binary', 'Stars in pairs'], ['galaxy?part=arms', 'Where they sit in the galaxy']],
+    links: [['birth', 'How a cloud breaks into a cluster of stars'], ['binary', 'Binary stars'], ['galaxy?part=arms', 'Where they sit in the galaxy']],
   },
   globular: {
     name: 'Globular cluster', short: 'Globular cluster',

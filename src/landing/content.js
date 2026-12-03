@@ -203,8 +203,8 @@ const CARDS = [
       <path d="M146,50A34,7 0 0 0 214,50" fill="none" stroke="url(#rDisk)" stroke-width="4"/>`,
   },
   {
-    href: 'binary', title: 'Pairs of stars',
-    text: 'Binary orbits, gas spilling from one star onto the other, and X-ray binaries.',
+    href: 'binary', title: 'Binary stars',
+    text: 'Two stars in orbit: gas spilling from one onto the other, stars that touch, and X-ray binaries.',
     // A flat diagram, like the other pages you work with: a giant that fills its Roche lobe is pulled into a
     // teardrop pointing at its partner, and gas leaves from the tip, curves round and lands on the disk around a
     // white dwarf, seen from above as on the page. The thin outline is the dwarf's own lobe.
@@ -284,7 +284,7 @@ const CARD_GROUPS = [
   ['Single stars', ['life', 'star', 'compare']],
   ['Births and deaths', ['birth', 'death']],
   ['Remnants', ['remnants']],
-  ['Pairs of stars', ['binary', 'typeia']],
+  ['Binary stars', ['binary', 'typeia']],
   ['Nebulae', ['nebula']],
   ['Clusters', ['cluster']],
   ['Galaxies', ['galaxy', 'galaxies']],

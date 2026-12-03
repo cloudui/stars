@@ -259,12 +259,12 @@ export function solve(s) {
 
 export const CLASSES = {
   detached: {
-    sub: 'Detached pair',
+    sub: 'Detached binary',
     title: 'Two stars keeping their distance',
     text: 'Each star sits well inside its own Roche lobe, the teardrop of space where its gravity wins. Nothing passes between them, and each lives as it would alone. Most pairs spend most of their lives like this.',
   },
   semi: {
-    sub: 'Semi-detached pair',
+    sub: 'Semi-detached binary',
     title: 'One star is feeding the other',
     text: 'One star has swelled until it fills its Roche lobe. Gas at the tip of the teardrop is no longer held by either star and spills across to the neighbor. If the neighbor is small, the stream swings around it and settles into a disk; if it is large, the stream hits it directly.',
   },
@@ -294,7 +294,7 @@ export const CLASSES = {
     text: 'The swollen star is now wider than the gap between them, so its companion is orbiting inside it. Drag from the gas shrinks the orbit within years to centuries and throws the envelope off into space. What is left is a very close pair, or one merged star. No one has watched it happen from start to finish.',
   },
   compact: {
-    sub: 'Compact pair',
+    sub: 'Compact binary',
     title: 'Two dead stars circling in',
     text: 'Neither can swell or shed gas, so the only thing that changes this orbit is gravitational waves: ripples in space that carry energy away and draw the two together, slowly at first, then faster and faster. Two neutron stars end in a kilonova, a major source of gold and platinum. Two white dwarfs can end as a Type Ia supernova.',
   },
