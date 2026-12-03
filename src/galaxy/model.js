@@ -24,7 +24,8 @@
 //   Portail 2015); the box-shaped bulge 27 ± 2 degrees; pattern speed 43 ± 9 km/s per kpc (all as given in BG16).
 // - Disk: thin disk scale length 2.6 ± 0.5 kpc and scale height 300 ± 50 pc; thick disk 2.0 ± 0.2 kpc and
 //   900 ± 180 pc; stars 5 ± 1 × 10^10 Suns in all, 1.4 to 1.7 × 10^10 of them in the bulge and bar (BG16).
-// - Halo: stars 4 to 7 × 10^8 Suns; dark halo 1.3 ± 0.3 × 10^12 Suns within 282 ± 30 kpc (BG16).
+// - Halo: stars 1.5 ± 0.4 × 10^9 Suns (Deason, Belokurov & Sanders 2019; Mackereth & Bovy 2020 find 1.3; BG16
+//   adopted 4 to 7 × 10^8); dark halo 1.3 ± 0.3 × 10^12 Suns within 282 ± 30 kpc (BG16).
 // - Sagittarius A*: 4.30 million Suns (GRAVITY 2022, as on the compare page).
 // - New stars: 1.65 ± 0.19 Suns a year (Licquia & Newman 2015).
 // - The oldest disk stars began forming about 13 billion years ago (Xiang & Rix 2022).
@@ -107,6 +108,12 @@ function arm(id, name, width, weight, old, measured, nodes) {
 const norma = seg(4.46, 18, -1.0, 19.5, 5, 54), outer = seg(12.24, 18, 3.0, 9.4, -16, 71, -360);
 const scutum = seg(4.91, 23, 14.1, 12.1, 0, 30), sgr = seg(6.04, 24, 17.1, 1.0, 2, 97);
 const perseus = seg(8.87, 40, 10.3, 8.7, -23, 115), local = seg(8.26, 9, 11.4, 11.4, -8, 34);
+// Two places where the drawing departs from the fits on purpose. The Scutum–Centaurus fit runs on inward to
+// azimuth 104 (about 3.6 kpc); here the arm stops at 30, where it meets the near end of the bar. And past the
+// measured end of the Sagittarius arm the spiral is bent outward to pass through the Carina tangent: gas surveys
+// see that arm edge-on at longitude 282 to 284 degrees, which puts it 8.0 kpc from the center at azimuth -14
+// (Eta Carinae and its nebula sit in it). Continued at its fitted pitch it would pass half a kiloparsec inside.
+const CARINA = [-14, 7.85];
 
 /**
  * width: the arm's measured width (1 sigma) near its kink; weight: how much of the drawing's young stars it
@@ -116,8 +123,8 @@ const perseus = seg(8.87, 40, 10.3, 8.7, -23, 115), local = seg(8.26, 9, 11.4, 1
 export const ARMS = [
   arm('perseus', 'Perseus arm', 0.35, 1, true, [-23, 115], [[205, 5.2], ...perseus, onward(perseus[2], -150, 10.3)]),
   arm('scutum', 'Scutum–Centaurus arm', 0.23, 1, true, [0, 30], [...scutum, onward(scutum[2], -256, 12), onward(onward(scutum[2], -256, 12), -300, 12)]),
-  arm('sagittarius', 'Sagittarius–Carina arm', 0.27, 0.7, false, [2, 97], [[150, 5.3], ...sgr, onward(sgr[2], -170, 12)]),
-  arm('norma', 'Norma arm', 0.2, 0.6, false, [5, 54], [...norma, outer[0]]),
+  arm('sagittarius', 'Sagittarius–Carina arm', 0.27, 0.7, false, [2, 97], [[150, 5.3], ...sgr, CARINA, onward(CARINA, -170, 12)]),
+  arm('norma', 'Norma arm', 0.14, 0.6, false, [5, 54], [...norma, outer[0]]),
   arm('outer', 'Outer arm', 0.65, 0.5, false, [-376, -289], [...outer, onward(outer[2], -450, 8)]),
   arm('local', 'Local arm', 0.31, 0.45, false, [-8, 34], local),
 ];
@@ -158,14 +165,14 @@ export const PARTS = {
   },
   bar: {
     short: 'Bar', title: 'The bulge and the bar',
-    text: 'The middle of the galaxy is a bar of mostly old, yellow and red stars about 30,000 light-years long, thickest at the center, where it swells into the bulge. Seen from the side the bulge is shaped like a box or a peanut. We look at the bar nearly end-on: its near end points about 30 degrees away from the line between us and the center. The bar turns as one piece, and its pull stirs gas inward and may drive the two main spiral arms.',
+    text: 'The middle of the galaxy is a bar of mostly old, yellow and red stars roughly 25,000 to 30,000 light-years long, thickest at the center, where it swells into the bulge. Seen from the side the bulge is shaped like a box or a peanut. We look at the bar nearly end-on: its near end points about 30 degrees away from the line between us and the center. The bar turns as one piece, and its pull stirs gas inward and may drive the two main spiral arms.',
     vitals: [
-      ['Length', 'about 30,000 light-years <small>16,000 from the center to each end</small>'],
+      ['Length', '23,000 to 33,000 light-years <small>where the bar ends and the arms begin is disputed; the longer figure is drawn</small>'],
       ['Angle to our line of sight', '27 to 33 degrees'],
       ['Share of the galaxy’s stars', 'about a third <small>14 to 17 billion Suns</small>'],
-      ['One turn of the bar', 'very roughly 150 million years <small>faster than the Sun’s 220 million</small>'],
+      ['One turn of the bar', '150 to 190 million years <small>faster than the Sun’s 220 million</small>'],
       ['Its stars', 'mostly about 10 billion years old'],
-      ['Found', '1990s, in infrared light <small>dust hides it in visible light</small>'],
+      ['Found', 'suspected in the 1960s from the motions of gas, confirmed in infrared light in the 1990s <small>dust hides it in visible light</small>'],
     ],
     links: [['cluster?kind=globular', 'Old stars: a globular cluster']],
   },
@@ -187,21 +194,21 @@ export const PARTS = {
     short: 'Arms', title: 'The spiral arms',
     text: 'The arms are where the disk’s gas is squeezed and new stars form, so they are traced by glowing nebulae, dust lanes and short-lived blue stars. They are patterns, not fixed sets of stars: stars and gas drift in one side of an arm and out the other, like cars through a slow patch of traffic. The Sun sits on the inner edge of a small one, the Local arm (also called the Orion arm or spur), between the Sagittarius and Perseus arms.',
     vitals: [
-      ['Main arms', 'Scutum–Centaurus and Perseus <small>the two that show in old stars as well as young</small>'],
+      ['Main arms', 'Scutum–Centaurus and Perseus <small>thought to be the two that gather old stars as well as young</small>'],
       ['Others', 'Sagittarius–Carina, Norma and its outer part, and the Local arm'],
       ['How many', 'disputed: two, or four, plus spurs'],
-      ['Pitch', '9 to 17 degrees <small>how far an arm leans in from a circle</small>'],
-      ['Width', '700 to 2,000 light-years, wider farther out'],
-      ['Mapped by', 'radio distances to about 200 star-forming regions <small>on our side of the galaxy only</small>'],
+      ['Pitch', 'mostly 10 to 15 degrees, changing along each arm <small>how far an arm leans in from a circle</small>'],
+      ['Width', 'roughly 1,000 to 4,000 light-years across, wider farther out'],
+      ['Mapped by', 'radio distances to about 200 star-forming regions <small>nearly all on our side of the galaxy</small>'],
     ],
     links: [['nebula?kind=emission', 'Emission nebulae mark the arms'], ['birth', 'How stars are born']],
   },
   halo: {
     short: 'Halo', title: 'The halo of old stars',
-    text: 'Around the disk is a sparse, roughly round cloud of very old stars, reaching several times farther out than the disk. It holds only about one star in a hundred, but it includes the globular clusters, each a tight ball of hundreds of thousands of stars over 10 billion years old. Much of the halo is wreckage: small galaxies the Milky Way pulled apart and absorbed. The largest, called Gaia-Sausage-Enceladus, fell in about 10 billion years ago, and the Sagittarius dwarf galaxy is being torn up now.',
+    text: 'Around the disk is a sparse, roughly round cloud of very old stars, reaching several times farther out than the disk. It holds only one or two stars in a hundred, but it includes the globular clusters, each a tight ball of hundreds of thousands of stars, nearly all over 10 billion years old. Much of the halo is wreckage: small galaxies the Milky Way pulled apart and absorbed. The largest, called Gaia-Sausage-Enceladus, fell in about 10 billion years ago, and the Sagittarius dwarf galaxy is being torn up now.',
     vitals: [
       ['Globular clusters', 'about 170 known <small>165 are drawn, each where it has been measured</small>'],
-      ['Mass of halo stars', 'about a billion Suns'],
+      ['Mass of halo stars', 'one to one and a half billion Suns'],
       ['Reaches', 'past 300,000 light-years'],
       ['Its stars', '10 to 13 billion years old, with few heavy elements'],
       ['Orbits', 'long, tilted loops in every direction, not the disk’s neat circles'],
@@ -242,7 +249,7 @@ export const HONEST = 'Nobody has seen the Milky Way from outside: we sit inside
 
 export const FACTS = [
   '<b>Why we think there is dark matter.</b> Orbital speed tells you how much mass lies inside an orbit. Far from the center the speed should fall, as it does for the planets around the Sun. It barely does. Vera Rubin and Kent Ford found the same flat curve in the Andromeda galaxy in 1970, and it has since turned up in spiral galaxies everywhere.',
-  '<b>A galactic year.</b> The Sun takes about 220 million years to go around once (figures from 200 to 250 million are quoted), at about 250 kilometers a second. It has made about 20 circuits since it formed. One circuit ago, the first dinosaurs were appearing.',
+  '<b>A galactic year.</b> The Sun takes about 220 million years to go around once (figures from 200 to 250 million are quoted), at about 250 kilometers a second: a little faster than the 230 a circular orbit at its distance needs, which is the speed the chart shows. It has made about 20 circuits since it formed. One circuit ago, the first dinosaurs were appearing.',
   '<b>The band of light in the night sky</b> is the disk seen from inside it. It is brightest toward Sagittarius, the direction of the center, and is split by dark lanes of dust.',
   '<b>How we learned where we are.</b> In 1918 Harlow Shapley mapped the globular clusters and found them gathered around a point far off in Sagittarius, not around the Sun. In 1924 Edwin Hubble showed that the Andromeda “nebula” is another galaxy far outside our own.',
   '<b>Why the arms do not wind up.</b> Stars near the center go around in far less time than stars at the edge. Arms made of the same stars forever would wrap into a tight coil within a few turns. So the arms must be patterns that stars pass through, though whether they last billions of years or keep breaking and reforming is not settled.',
@@ -270,7 +277,9 @@ export const KINDS = {
 
 export const OBJECTS = [
   { id: 'sun', name: 'The Sun', kind: 'star', l: 0, b: 0, d: 0, sub: 'Home: a middle-aged star in the thin disk, on the inner edge of the Local arm', links: [['star?star=sun', 'Inside the Sun']], zoom: 300, pos: [0, -R0, 0] },
-  obj('sgra', 'Sagittarius A*', 'hole', 359.94, -0.05, R0, 'The black hole at the center', [['compare?view=sizes', 'Its size, on the compare page']], 60000),
+  // Sagittarius A* is the center by definition here. (Placed by its coordinates it would land some 30 light-years
+  // off, because the Sun sits about 65 light-years above the plane that galactic latitude is measured from.)
+  { id: 'sgra', name: 'Sagittarius A*', kind: 'hole', l: 359.94, b: -0.05, d: R0, sub: 'The black hole at the center', links: [['compare?view=sizes', 'Its size, on the compare page']], zoom: 60000, pos: [0, 0, 0] },
   obj('proxima', 'Proxima Centauri', 'star', 313.94, -1.93, starDist('proxima'), 'The nearest star: a red dwarf', [['star?star=proxima', 'Inside Proxima Centauri']], 40),
   obj('sirius', 'Sirius A and B', 'star', 227.23, -8.89, starDist('sirius'), 'The brightest star in the night sky, and its white dwarf', [['star?star=sirius', 'Inside Sirius A'], ['star?star=siriusb', 'Sirius B'], ['binary?pair=sirius', 'The pair']], 40),
   obj('hyades', 'The Hyades', 'open', 179.63, -21.12, 153, 'The nearest open cluster, 625 million years old', [['cluster?c=hyades', 'The Hyades, on the clusters page']], 3000),

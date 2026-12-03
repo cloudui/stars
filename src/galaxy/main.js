@@ -29,7 +29,7 @@ const KLY = KPC / 1000;
 // What each part does to the picture: how bright each layer is, and the view that shows it best.
 const LOOK = {
   whole: { dim: {}, w: 115000, tilt: 38 },
-  bar: { dim: { bar: 1.35, thin: 0.3, thick: 0.3, arms: 0.22, halo: 0.3, glob: 0.3, glow: 0.5, dust: 0.4 }, w: 60000, tilt: 0 },
+  bar: { dim: { bar: 1.35, thin: 0.3, thick: 0.3, arms: 0.22, halo: 0.3, glob: 0.3, glow: 0.5, dust: 0.4 }, w: 50000, tilt: 0 },
   disk: { dim: { thin: 1.1, thick: 3, arms: 0.85, bar: 0.5, halo: 0.25, glob: 0.25 }, w: 100000, tilt: 86 },
   arms: { dim: { arms: 1.35, thin: 0.3, thick: 0.2, bar: 0.3, halo: 0.2, glob: 0.2, glow: 0.45 }, w: 120000, tilt: 0 },
   halo: { dim: { halo: 5, glob: 1, thin: 0.3, thick: 0.4, arms: 0.3, bar: 0.4, glow: 0.4 }, w: 300000, tilt: 72 },
@@ -38,9 +38,9 @@ const LOOK = {
 };
 // Seen from the side the dots are spread over fewer pixels than the eye expects; these layers are turned up to match.
 const EDGE = { thin: 1.6, thick: 2.2, arms: 1.2, bar: 1.4, glow: 2.5 };
-const LAYERS = ['bar', 'thin', 'thick', 'arms', 'dust', 'halo', 'glob', 'glow', 'dark', 'far', 'near'];
+const LAYERS = ['bar', 'thin', 'thick', 'arms', 'dust', 'halo', 'glob', 'glow', 'dark', 'far', 'near', 'core'];
 
-const SUN = [0, -R0, 0], CENTER = [0, 0, 0];
+const SUN = [0, -R0, 0], CENTER = [0, 0, 0], SUN_Z = 65;
 const now = { w: 115000, tilt: 38, az: 0, focus: [...SUN] }, want = { w: 115000, tilt: 38, az: 0, focus: SUN };
 let part = 'whole', sel = null, hover = null, t = 0, playing = false, ringKly = R0_KPC * KLY, dirty = true;
 const byId = (id) => OBJECTS.find((o) => o.id === id);
@@ -69,8 +69,9 @@ function pickText() {
   if (!o) return 'Choose one to fly to it, or click a marker in the picture. Each is drawn where it has been measured to be.';
   const links = o.links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(' · ');
   if (o.id === 'sun') return `<b>The Sun</b> · ${o.sub}. ${ly(R0)} from the center. ${links}.`;
-  const [x, y, z] = o.pos, rc = Math.hypot(x, y, z);
-  const height = Math.abs(z) < 30 ? 'in the middle of the disk' : `${ly(Math.abs(z))} ${z > 0 ? 'above' : 'below'} the middle of the disk`;
+  // Heights are from the middle plane of the disk; the Sun, where latitude is measured from, is 65 light-years above it.
+  const [x, y] = o.pos, z = o.pos[2] + SUN_Z, rc = Math.hypot(x, y, o.pos[2]);
+  const height = Math.abs(z) < 30 ? 'about level with the middle of the disk' : `${ly(Math.abs(z))} ${z > 0 ? 'above' : 'below'} the middle of the disk`;
   const where = o.id === 'sgra' ? `${ly(o.d)} from the Sun` : `${ly(o.d, o.d < 100 ? 3 : 2)} from the Sun, ${ly(rc)} from the center, ${height}`;
   return `<b>${o.name}</b> · ${KINDS[o.kind].name.toLowerCase()}. ${o.sub}. It is ${where}. ${links}.`;
 }
@@ -81,8 +82,9 @@ function thenText() {
   const frac = Math.abs(t) * 1e6 / SUN_PERIOD, far = Math.abs(t) * 1e6 * V0 / 299792.458;
   const earth = EARTH.find(([at]) => Math.abs(at - t) <= 9);
   const when = t < 0 ? `${sig(-t, 3)} million years ago` : `${sig(t, 3)} million years from now`;
-  const verb = t < 0 ? 'had still to cover' : 'has covered';
-  return `${when[0].toUpperCase()}${when.slice(1)} the Sun ${verb} ${sig(frac * 100, 2)}% of a circuit, ${ly(far)} along its orbit.${earth ? ` On Earth this is about ${earth[1]}.` : ''} Only the Sun is moved here: the arms, the bar and everything else turn too, each at its own rate.`;
+  const share = frac > 1 ? 'a little over one full circuit' : `${Math.round(frac * 100)}% of a circuit`;
+  const where = t < 0 ? `was ${ly(far)} back along its orbit` : `will be ${ly(far)} farther along its orbit`;
+  return `${when[0].toUpperCase()}${when.slice(1)} the Sun ${where}: ${share} from where it is now.${earth ? ` On Earth this is about ${earth[1]}.` : ''} Only the Sun is moved here: the arms, the bar and everything else turn too, each at its own rate.`;
 }
 
 function render() {
@@ -107,7 +109,7 @@ function render() {
 
   const R = ringKly / KLY, s = speeds(R), at = Math.abs(ringKly - R0_KPC * KLY) < 0.3 ? 'At the Sun’s distance' : `At ${sig(ringKly * 1000)} light-years`;
   const inner = R < 5 ? ' This close in, the bar pulls orbits out of round, so the figure is rough.' : R > 25 ? ' Nothing is firmly measured this far out: recent surveys disagree on how fast the curve falls.' : '';
-  $('rcText').innerHTML = `<b>${at}:</b> ${sig(s.total, 2)} km/s, one circuit in ${sig(period(R, s.total) / 1e6, 2)} million years. Stars and gas alone would give ${sig(s.visible, 2)} km/s, so ${sig((1 - (s.visible / s.total) ** 2) * 100, 2)}% of the pull at this distance is from matter we cannot see.${inner}`;
+  $('rcText').innerHTML = `<b>${at}:</b> ${sig(s.total, 2)} km/s, one circuit in ${sig(period(R, s.total) / 1e6, 2)} million years. Stars and gas alone would give ${sig(s.visible, 2)} km/s, so ${Math.round((1 - (s.visible / s.total) ** 2) * 100)}% of the pull at this distance is from matter we cannot see.${inner}`;
   $('pick').innerHTML = pickText();
   for (const b of $('rows').children) b.setAttribute('aria-pressed', String(b.dataset.id === sel));
   address();
@@ -125,7 +127,7 @@ function address() {
     if (want.tilt === 0) q.set('view', 'above'); else if (want.tilt === 90) q.set('view', 'side');
     const look = LOOK[part];
     if (!sel && Math.abs(Math.log(want.w / look.w)) > 0.05) q.set('w', String(Number(want.w.toPrecision(2))));
-    if (t) q.set('t', String(t));
+    if (t) q.set('t', String(Math.round(t)));
     const url = new URL(location.href); url.search = q.toString();
     history.replaceState(null, '', url);
   }, 250);
@@ -137,7 +139,7 @@ function setPart(next, fly = true) {
   if (fly) {
     const look = LOOK[part];
     want.w = look.w; want.tilt = look.tilt;
-    want.focus = part === 'center' ? CENTER : SUN;
+    want.focus = part === 'center' || part === 'bar' ? CENTER : SUN;
     sel = part === 'center' ? 'sgra' : null;
   }
   render();
@@ -214,6 +216,7 @@ function place() {
     y0 = 20; y1 = dock.top - 44;
   }
   box.cx = (x0 + x1) / 2; box.cy = (y0 + y1) / 2; box.bottom = y1 + 14;
+  box.x0 = phone.matches ? 0 : x0 + 30; box.x1 = x1; box.y0 = y0;
   box.U = Math.max(60, Math.min((x1 - x0) / 2 * (phone.matches ? 1.15 : 1.3), (y1 - y0) / 2));
   const r = rc.getBoundingClientRect();
   if (r.width && (Math.round(r.width) !== rw || Math.round(r.height) !== rh)) {

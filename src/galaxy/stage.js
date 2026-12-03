@@ -315,9 +315,19 @@ export function buildGalaxy() {
   }
   L.near = layer(near, { min: 1.2, max: 2.8, solo: 1 });
 
+  // The same for the middle: a crowd standing in for the star cluster packed around Sagittarius A*, thinning
+  // outward about as the real one does (density falling as distance to the power 1.8).
+  const core = [];
+  for (let i = 0; i < 4200; i++) {
+    const rad = 320 * Math.pow(r(), 1 / 1.2), ct = r() * 2 - 1, st = Math.sqrt(1 - ct * ct), a = r() * TAU;
+    if (rad < 0.4) { i--; continue; }
+    core.push([rad * st * Math.cos(a), rad * st * Math.sin(a), rad * ct * 0.7, tints[Math.floor(Math.pow(r(), 1.3) * 4)], 2.5 * (0.7 + 0.8 * r()), 0.9]);
+  }
+  L.core = layer(core, { min: 1.3, max: 4.6, solo: 1.5 });
+
   const flat = sheet();
   group.add(flat.mesh);
-  for (const k of ['glow', 'halo', 'thick', 'thin', 'bar', 'arms', 'dust', 'glob', 'far', 'near', 'dark']) group.add(L[k].mesh);
+  for (const k of ['glow', 'halo', 'thick', 'thin', 'bar', 'arms', 'dust', 'glob', 'far', 'near', 'core', 'dark']) group.add(L[k].mesh);
   return { group, layers: L, sheet: flat };
 }
 
@@ -349,11 +359,16 @@ function ruler(g, cx, y, pxPerLy, maxPx) {
 const ARM_LABEL = { perseus: 68, scutum: -125, sagittarius: 100, norma: -178, outer: -412, local: 12 };
 
 /** Write `text` along an arm, centered at azimuth `mid`, each letter turned to follow the curve. */
-function along(g, v, a, mid, text, color) {
+function along(g, v, a, mid, text, color, taken, clear = false) {
   g.font = `italic ${font(12)}`;
   const widths = [...text].map((ch) => g.measureText(ch).width + 0.9), total = widths.reduce((x, y) => x + y, 0);
   const at = (b) => { const R = armRadius(a, b); if (!R) return null; const [x, y] = onPlane(b, R); return v.project([x, y, 0]); };
   const degPerPx = 1 / (v.pxPerLy * armRadius(a, mid) * RAD);
+  if (clear) {
+    // The Local arm's name starts clear of the Sun's marker, and is left out where the arm is too short for that.
+    mid = Math.max(mid, (total / 2 + 20) * degPerPx);
+    if (mid + total / 2 * degPerPx > a.nodes[0][0]) return;
+  }
   // Read from left to right, whichever way the arm runs across the screen.
   const p0 = at(mid - 2), p1 = at(mid + 2);
   if (!p0 || !p1) return;
@@ -364,6 +379,7 @@ function along(g, v, a, mid, text, color) {
     const bc = b + dir * widths[i] / 2 * degPerPx, p = at(bc), q = at(bc + dir * 0.6);
     b += dir * widths[i] * degPerPx;
     if (!p || !q) continue;
+    taken.push([p[0] - 6, p[1] - 8, p[0] + 6, p[1] + 8]);
     g.save();
     g.translate(p[0], p[1]); g.rotate(Math.atan2(q[1] - p[1], q[0] - p[0]));
     g.lineWidth = 3.5; g.strokeStyle = 'rgba(3,4,10,.7)'; g.strokeText(text[i], 0, 4);
@@ -380,6 +396,14 @@ function along(g, v, a, mid, text, color) {
 export function drawOverlay(g, v) {
   const { project, w, part } = v;
   const fadeBetween = (lo, hi) => clamp(Math.log(w / lo) / Math.log(1.6)) * clamp(Math.log(hi / w) / Math.log(1.6));
+  // Rectangles already written on, so that names do not land on each other; and a name kept inside the free
+  // part of the window, clear of the panels.
+  const taken = [];
+  const hits = (r) => taken.some((o) => r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1]);
+  const width = (text, size, weight = 400, italic = false) => { g.font = `${italic ? 'italic ' : ''}${font(size, weight)}`; return g.measureText(text).width; };
+  const inside = (x, half) => clamp(x, Math.min(v.box.x0 + half + 8, v.box.cx), Math.max(v.box.x1 - half - 8, v.box.cx));
+  const sunAt = project(v.sun.pos);
+  if (sunAt) taken.push([sunAt[0] - 8, sunAt[1] - 20, sunAt[0] + 14 + width(v.sun.label, 12.5, 600), sunAt[1] + 8]);
   const circle = (R, n = 160) => Array.from({ length: n + 1 }, (_, i) => project([R * Math.cos(i / n * TAU), R * Math.sin(i / n * TAU), 0]));
 
   // The Sun's orbit, and the ring chosen on the rotation chart.
@@ -406,20 +430,25 @@ export function drawOverlay(g, v) {
         const pts = Array.from({ length: n + 1 }, (_, i) => { const b = b0 + (b1 - b0) * i / n, [x, y] = onPlane(b, armRadius(a, b)); return project([x, y, 0]); });
         g.strokeStyle = `rgba(239,232,216,${0.6 * armA})`; g.lineWidth = 1.1; path(g, pts); g.stroke();
       }
-      along(g, v, a, ARM_LABEL[a.id], a.name, `rgba(214,225,250,${0.95 * armA})`);
+      along(g, v, a, ARM_LABEL[a.id], a.name, `rgba(214,225,250,${0.95 * armA})`, taken, a.id === 'local');
     }
   }
   const barA = (part === 'whole' || part === 'bar' || part === 'center' ? 1 : 0) * fadeBetween(28000, 400000) * v.names;
   if (barA > 0.01) {
     const p = project([-Math.sin(BAR.angle * RAD) * -BAR.half * 0.92, -Math.cos(BAR.angle * RAD) * -BAR.half * 0.92, 0]);
-    if (p) tx(g, 'bar', p[0] + 9, p[1] - 7, `rgba(255,224,180,${0.95 * barA})`, 12, 'left', 400, true);
+    if (p) { tx(g, 'bar', p[0] + 9, p[1] - 7, `rgba(255,224,180,${0.95 * barA})`, 12, 'left', 400, true); taken.push([p[0] + 7, p[1] - 19, p[0] + 32, p[1] - 3]); }
   }
   // The neighbors, when the view is wide enough to hold them.
   for (const nb of NEIGHBORS) {
     // From far enough out the two Clouds share one name.
     const both = clamp(Math.log(w / 9e5) / Math.log(1.3));
     const a = clamp(Math.log(w / (nb.from * 0.55)) / Math.log(1.5)) * (nb.id === 'smc' ? 1 - both : 1), p = a > 0.01 && project(nb.pos);
-    if (p) tx(g, nb.id === 'lmc' && both > 0.5 ? 'Magellanic Clouds' : nb.name, p[0], p[1] + 20 + nb.size * v.pxPerLy * 1.5, `rgba(200,214,245,${0.95 * a})`, 12, 'center', 400, true);
+    if (p) {
+      const text = nb.id === 'lmc' && both > 0.5 ? 'Magellanic Clouds' : nb.name, half = width(text, 12, 400, true) / 2;
+      const x = inside(p[0], half), y = p[1] + 20 + nb.size * v.pxPerLy * 1.5;
+      tx(g, text, x, y, `rgba(200,214,245,${0.95 * a})`, 12, 'center', 400, true);
+      taken.push([x - half, y - 12, x + half, y + 4]);
+    }
   }
   if (part === 'dark' && w > 4e5) {
     const p = project([0, 280 * KPC * 0.72, 0]);
@@ -427,12 +456,15 @@ export function drawOverlay(g, v) {
   }
 
   // The site's own objects. Each shows once the view is close enough to tell it from its neighbors.
+  const shown = [];
   for (const o of v.objects) {
     const chosen = o.id === v.sel, near = clamp(Math.log(o.zoom * 9 / w) / Math.log(1.8)), far = o.kind === 'hole' ? 1 : clamp(Math.log(w / (o.d * 0.05)) / Math.log(1.5));
     const a = chosen ? 1 : near * far, p = a > 0.02 ? project(o.pos) : null;
     o.shown = !!p;
     if (!p) continue;
     o.sx = p[0]; o.sy = p[1];
+    shown.push([o, a, p, chosen]);
+    taken.push([p[0] - 6, p[1] - 6, p[0] + 6, p[1] + 6]);
     if (chosen && v.tilt > 0.12 && Math.abs(o.pos[2]) > 0.03 * w) {
       // How far above or below the disk it is: a fine line down to the plane.
       const foot = project([o.pos[0], o.pos[1], 0]);
@@ -447,14 +479,32 @@ export function drawOverlay(g, v) {
     g.fillStyle = 'rgba(3,4,10,.85)'; g.beginPath(); g.arc(p[0], p[1], 4.6, 0, TAU); g.fill();
     g.fillStyle = o.color; g.beginPath(); g.arc(p[0], p[1], 3, 0, TAU); g.fill();
     if (chosen || o.id === v.hover) { g.strokeStyle = chosen ? GOLD : 'rgba(239,232,216,.8)'; g.lineWidth = chosen ? 1.6 : 1; g.beginPath(); g.arc(p[0], p[1], 8.5, 0, TAU); g.stroke(); }
+    g.globalAlpha = 1;
+  }
+  // Their names, the chosen one first. A name goes on its usual side of the marker unless something is already
+  // written there; then the other side, then above or below; and it keeps the place it had last time while that
+  // is still free, so names do not hop about as the view turns.
+  shown.sort((p, q) => (q[3] || q[0].id === v.hover) - (p[3] || p[0].id === v.hover));
+  for (const [o, a, p, chosen] of shown) {
+    const lit = chosen || o.id === v.hover;
     // Seen from the side, everything in the disk lands on one line: only what stands clear of it keeps its name.
     const clear = Math.max(1 - clamp((v.tilt - 0.6) / 0.25), clamp(Math.abs(o.pos[2]) * v.pxPerLy / 26 - 0.6));
-    const named = chosen || o.id === v.hover ? 1 : clamp(Math.log(o.zoom * 2.6 / w) / Math.log(1.5)) * v.names * clear;
-    if (named > 0.02) {
-      g.globalAlpha = a * named;
-      const left = o.side === 'left';
-      tx(g, o.label || o.name, p[0] + (left ? -12 : 12), p[1] + 4 + (o.dy || 0), chosen ? GOLD : BONE, 12.5, left ? 'right' : 'left', chosen ? 600 : 400);
-    }
+    const named = lit ? 1 : clamp(Math.log(o.zoom * 2.6 / w) / Math.log(1.5)) * v.names * clear;
+    if (named <= 0.02) continue;
+    const text = o.label || o.name, tw = width(text, 12.5, chosen ? 600 : 400), usual = o.side === 'left' ? 'left' : 'right';
+    const spot = (where) => {
+      const x = where === 'right' ? p[0] + 12 : where === 'left' ? p[0] - 12 - tw : p[0] - tw / 2;
+      const y = where === 'above' ? p[1] - 13 : where === 'below' ? p[1] + 21 : p[1] + 4 + (o.dy || 0);
+      return { where, x, y, r: [x - 2, y - 12, x + tw + 2, y + 4] };
+    };
+    const free = (c) => !hits(c.r) && c.r[0] > v.box.x0 && c.r[2] < v.box.x1 && c.r[3] < v.box.bottom + 26;
+    const order = [o.spot, usual, usual === 'left' ? 'right' : 'left', 'above', 'below'].filter(Boolean).map(spot);
+    const c = order.find(free) || (lit ? order.find((k) => k.r[0] > v.box.x0 && k.r[2] < v.box.x1) || spot(usual) : null);
+    if (!c) continue;
+    o.spot = c.where;
+    taken.push(c.r);
+    g.globalAlpha = a * named;
+    tx(g, text, c.x, c.y, chosen ? GOLD : BONE, 12.5, 'left', chosen ? 600 : 400);
     g.globalAlpha = 1;
   }
 
@@ -464,7 +514,7 @@ export function drawOverlay(g, v) {
     g.strokeStyle = 'rgba(255,198,92,.75)'; g.lineWidth = 1.2; g.beginPath(); g.arc(today[0], today[1], 4.5, 0, TAU); g.stroke();
     tx(g, 'today', today[0] + 10, today[1] + 16, 'rgba(255,198,92,.8)', 11.5);
   }
-  const s = project(v.sun.pos);
+  const s = sunAt;
   v.sun.sx = s ? s[0] : -99; v.sun.sy = s ? s[1] : -99;
   if (s) {
     const gr = g.createRadialGradient(s[0], s[1], 0, s[0], s[1], 11);
@@ -514,7 +564,7 @@ export function drawCurve(g, w, h, ringKly, dark) {
   t('measured', px(52), py(MEASURED.at(52 / KLY)) - 12, 'rgba(255,198,92,.95)', 10.5, 'center', 500);
   t('all the mass (model)', x1 - 6, py(speeds(X_MAX / KLY).total) + 16, BONE, 10.5, 'right');
   t('stars and gas alone', x1 - 6, py(speeds(X_MAX / KLY).visible) + 16, 'rgba(141,180,255,.95)', 10.5, 'right');
-  t('dark matter alone', px(34), py(speeds(34 / KLY).dark) + 30, 'rgba(160,170,255,.9)', 10.5, 'left');
+  t('dark matter alone', px(66), py(speeds(66 / KLY).dark) + 15, 'rgba(160,170,255,.9)', 10.5, 'center');
 
   // The Sun, and the radius chosen.
   const sx = Math.round(px(R0_KPC * KLY)) + 0.5;
