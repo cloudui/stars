@@ -339,7 +339,7 @@ export const KINDS = {
     core: 10, edge: 38, slope: 2, frame: 27, dot: 1.2, glow: 1,
     text: 'Tens to a few thousand stars born together from one cloud, loosely held by their own gravity. Open clusters live in the disk of the galaxy, most are young, and their stars have about the Sun’s mix of elements. Because every star in one is the same age, the only thing that differs is mass, and mass sets how fast a star burns out.',
     drawn: 'Drawn: 1,500 stars, every one down to the smallest red dwarf. That is about the size of the Pleiades.',
-    links: [['birth', 'How a cloud breaks into a cluster of stars'], ['binary', 'Stars in pairs']],
+    links: [['birth', 'How a cloud breaks into a cluster of stars'], ['binary', 'Stars in pairs'], ['galaxy?part=arms', 'Where they sit in the galaxy']],
   },
   globular: {
     name: 'Globular cluster', short: 'Globular cluster',
@@ -347,7 +347,7 @@ export const KINDS = {
     core: 6, edge: 130, slope: 1.5, frame: 48, dot: 0.68, glow: 0.8,
     text: 'Hundreds of thousands of stars packed into a ball, tightly bound and far more crowded at the middle than anywhere near the Sun. Most globular clusters orbit in the halo around the galaxy, and they are among the oldest things in it: nearly all are 10 to 13 billion years old. Their stars formed when there was much less besides hydrogen and helium, so they hold from about a third to under a hundredth of the Sun’s share of heavier elements.',
     drawn: 'Drawn: 6,000 stars, the ones born heavier than half a Sun out of about 25,000. The red dwarfs are left out, as they are too faint to pick out in a real globular. Real ones hold ten to a hundred times more.',
-    links: [['death?m=0.9', 'How these stars end'], ['star?star=siriusb', 'A white dwarf up close']],
+    links: [['death?m=0.9', 'How these stars end'], ['star?star=siriusb', 'A white dwarf up close'], ['galaxy?part=halo', 'Where they sit around the galaxy']],
   },
 };
 
@@ -426,11 +426,11 @@ export const FACTS = [
   '<b>Same age, same distance, same ingredients.</b> A cluster’s stars formed together from one cloud, so the only thing that differs between them is mass. That makes a cluster the cleanest test there is of how stars change with age.',
   '<b>The turnoff is a clock.</b> The main sequence is the band where stars fuse hydrogen in their cores. The heaviest star still on it has a known lifetime, and that lifetime is the age of the whole cluster.',
   '<b>Open clusters:</b> tens to a few thousand stars, in the disk of the galaxy. More than 7,000 clusters are cataloged from the Gaia spacecraft’s measurements, about 5,600 of them firmly held together, probably a few percent of all there are.',
-  '<b>Globular clusters:</b> tens of thousands to millions of stars, most of them in the halo around the galaxy. About 160 are known around the Milky Way. The largest, Omega Centauri, holds about 4 million Suns of stars.',
+  '<b>Globular clusters:</b> tens of thousands to millions of stars, most of them in the halo around the galaxy. About 170 are known around the Milky Way. The largest, Omega Centauri, holds about 4 million Suns of stars.',
   '<b>Metals,</b> to an astronomer, are all elements heavier than helium. Globular stars have from about a third to less than a hundredth of the Sun’s share. With fewer metals a star’s gas is more transparent, so it is smaller, hotter and bluer for its mass, and its main sequence sits to the left of the Sun-like one.',
   '<b>The horizontal branch.</b> After the red giant stage a low-mass star burns helium in its core at roughly 50 times the Sun’s brightness, nearly whatever its color. In a globular these stars form a nearly level line across the diagram. In a cluster rich in metals they bunch at its red end: the red clump.',
   '<b>Most open clusters fall apart</b> within a few hundred million years, pulled at by the galaxy and by passing gas clouds. The Hyades is shedding stars in two long tails now. The Sun was probably born in a cluster that scattered long ago.',
   '<b>Blue stragglers</b> are stars found on the main sequence above the turnoff, where nothing should be left. They are thought to be two stars that merged, or one that took gas from a partner. Allan Sandage found the first, in the globular Messier 3, in 1953.',
-  '<b>Where the galaxy’s middle is.</b> In 1918 Harlow Shapley mapped the globular clusters and found them gathered around a point far off in Sagittarius, not around the Sun: the first sign that we are nowhere near the center of the Milky Way.',
+  '<b>Where the galaxy’s middle is.</b> In 1918 Harlow Shapley mapped the globular clusters and found them gathered around a point far off in Sagittarius, not around the Sun: the first sign that we are nowhere near the center of the Milky Way. <a href="galaxy?part=halo">See them where they are</a>.',
   '<b>White dwarfs are a second clock.</b> They only cool, so the faint end of a cluster’s white dwarf sequence shows how long its oldest ones have been cooling. That gives the cluster’s age without using the turnoff.',
 ];
