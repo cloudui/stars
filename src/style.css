@@ -165,7 +165,7 @@ dt { color: var(--faint); font-size: 12.5px; }
 .navToggle { display: none; }
 .sheetTabs, .factsSheet { display: none; }
 .seeAlso { margin-top: 8px; font-size: 13px; }
-.seeAlso a { color: var(--gold); text-underline-offset: 3px; }
+.seeAlso a, .vitals a { color: var(--gold); text-underline-offset: 3px; }
 
 /* Top: which star. */
 .stars {
