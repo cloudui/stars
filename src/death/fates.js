@@ -7,6 +7,11 @@
 // Remnant masses: Kalirai et al. (2008) initial–final mass relation for white
 // dwarfs. Neutron star and black hole masses are representative, not
 // predictions.
+//
+// Lifetimes come from ../data/lifetimes.js (Ekström et al. 2012 and, for red
+// dwarfs, Laughlin et al. 1997), shared with the life map and the clusters page.
+
+import { hydrogenLife } from '../data/lifetimes.js';
 
 export const M_LO = 0.08;
 export const M_HI = 120;
@@ -18,7 +23,7 @@ export const FATES = [
     mapName: 'Fades to a helium white dwarf',
     remnant: 'Helium white dwarf', zone: 'wd',
     acts: [
-      { name: 'Burning to the last drop', when: 'trillions of years',
+      { name: 'Burning to the last drop', when: 'tens of billions to trillions of years',
         text: 'A red dwarf is stirred all the way through, so it can burn nearly all of its hydrogen. As helium builds up it grows hotter and bluer instead of swelling up.' },
       { name: 'Fusion stops', when: 'a slow contraction over billions of years',
         text: 'When the hydrogen is gone there is nothing left to light. The core never gets near the 100 million K needed to fuse helium, so the star simply shrinks.' },
@@ -26,7 +31,7 @@ export const FATES = [
         text: 'What is left is a ball of helium not much bigger than Earth, held up by electron degeneracy pressure: electrons refusing to be packed any closer. No explosion, no nebula.' },
     ],
     facts: [
-      '<b>None has ever died.</b> These stars live for hundreds of billions to trillions of years, and the universe is 13.8 billion years old.',
+      '<b>None has ever died.</b> These stars burn hydrogen for about 70 billion years at half the Sun’s mass and about 10 trillion at the smallest, and the universe is 13.8 billion years old.',
       'About <b>three in four stars</b> in the Milky Way are red dwarfs, so this is the commonest fate, even though it has not happened yet.',
       'Stars between about 0.25 and 0.5 Suns do swell into small red giants first, but still cannot ignite helium.',
       'The helium white dwarfs seen today were made a different way: a companion star stripped them before they could finish.',
@@ -48,6 +53,7 @@ export const FATES = [
     ],
     facts: [
       'About <b>97% of all stars</b>, including the Sun, will end as white dwarfs.',
+      'The Sun’s core runs out of hydrogen when it is about <b>8.5 billion years</b> old. It then burns hydrogen in a shell around the core and changes little until about 10 billion, the figure usually given for its life.',
       '<b>Planetary nebulae</b> have nothing to do with planets. William Herschel named them in the 1780s because they looked like planets’ disks in his telescope.',
       'The colors are real: blue-green from oxygen, red from hydrogen and nitrogen.',
       'A teaspoon of white dwarf would weigh about 5 tons.',
@@ -157,8 +163,8 @@ export function outcome(m) {
   else { remMass = lerp(5, 20, t); widthKm = 5.9 * remMass; }
   return {
     fate, t, remMass, widthKm,
-    // Main-sequence lifetime in years: the usual M^-2.5 rule, with a floor for the heaviest stars.
-    life: 1e10 * Math.pow(m, -2.5) + 3e6,
+    // Years of hydrogen burning, in the core (in a red dwarf, the whole star): see ../data/lifetimes.js.
+    life: hydrogenLife(m),
     ejected: Math.max(0, m - remMass),
   };
 }

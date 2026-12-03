@@ -37,7 +37,7 @@ export const LANES = [
     fate: 'bh', mass: 'over 25 Suns', pick: 60,
     nodes: [
       { id: 'o', kind: 'star', T: 45000, r: 12, name: 'O-type star', sub: 'Eta Carinae when young',
-        text: 'The heaviest stars: spectral type O, hotter than 30,000 K and hundreds of thousands of times brighter than the Sun. Fewer than one star in a million is this heavy, and none lasts more than a few million years.',
+        text: 'The heaviest stars: spectral type O, hotter than 30,000 K and hundreds of thousands of times brighter than the Sun. Fewer than one star in a million is this heavy, and none lasts more than about 7 million years.',
         links: [star('eta', 'Eta Carinae, newly formed', 0.1), birth(60)] },
       { id: 'lbv', kind: 'star', T: 16000, r: 15, name: 'Luminous blue variable', sub: 'Eta Carinae today',
         text: 'A star so bright that its own light nearly blows it apart. It throws off whole shells of gas in outbursts. Eta Carinae, 7,500 light-years away, shed more than ten Suns of gas in its Great Eruption of the 1840s and briefly became the second-brightest star in the sky.',
@@ -88,7 +88,7 @@ export const LANES = [
     fate: 'pn', mass: '0.5 to 8 Suns', pick: 1,
     nodes: [
       { id: 'sunlike', kind: 'star', T: 5772, r: 8, name: 'Low or middle-mass star', sub: 'the Sun, Sirius A',
-        text: 'Stars from about 0.5 to 8 Suns spend most of their lives quietly fusing hydrogen into helium in the core: 10 billion years for the Sun, about a billion for Sirius A at twice the mass. Heavier means hotter, brighter and shorter-lived.',
+        text: 'Stars from about 0.5 to 8 Suns spend most of their lives quietly fusing hydrogen into helium in the core: about 10 billion years for the Sun, whose core runs out at 8.5 billion and which then changes little for another billion and a half; about a billion for Sirius A at twice the mass. Heavier means hotter, brighter and shorter-lived.',
         links: [star('sun', 'The Sun'), star('sirius', 'Sirius A'), birth(1)] },
       { id: 'rg', kind: 'star', T: 4200, r: 14, name: 'Red giant', sub: 'the Sun in 7 billion years',
         text: 'When the core runs out of hydrogen it shrinks and heats, fusion moves to a shell around it, and the outer layers swell and cool. The Sun will grow to more than 200 times its present width, about the size of Earth’s orbit.',

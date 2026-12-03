@@ -175,7 +175,7 @@ function renderMass() {
   $('mass').value = sliderOf(mass) * 1000;
   $('massOut').textContent = suns(mass);
   const m = sig(mass, 3).replace(/,/g, '');
-  $('sum').innerHTML = `Fuses hydrogen for about <b>${years(o.life)}</b>, then leaves a <b>${f.remnant.toLowerCase()}</b> of ${f.id === 'bh' ? 'about ' : ''}<b>${suns(o.remMass)}</b>. See <a href="birth?m=${m}">its birth</a> or <a href="death?m=${m}">its ending</a>.`;
+  $('sum').innerHTML = `${mass < 0.35 ? 'Burns nearly all of its hydrogen over' : 'Runs out of hydrogen in its core after'} about <b>${years(o.life)}</b>, then leaves a <b>${f.remnant.toLowerCase()}</b> of ${f.id === 'bh' ? 'about ' : ''}<b>${suns(o.remMass)}</b>. See <a href="birth?m=${m}">its birth</a> or <a href="death?m=${m}">its ending</a>.`;
   for (const el of map.querySelectorAll('[data-lane]')) el.classList.toggle('on', el.dataset.lane === f.id);
   for (const b of $('fateRow').children) b.setAttribute('aria-pressed', String(b.dataset.lane === f.id));
   map.style.setProperty('--lane', LANES.find((l) => l.fate === f.id).color);

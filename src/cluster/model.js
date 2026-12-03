@@ -6,12 +6,13 @@
 // WHAT WAS CHECKED AGAINST SOURCES (web search, December 2026)
 //
 // Lifetimes
-// - Hydrogen- and helium-burning lifetimes by mass are read from Ekström et al.
-//   (2012), "Grids of stellar models with rotation I", Table 2, non-rotating
-//   models at the Sun's composition (Z = 0.014), exactly as printed. They are
-//   used here instead of the M^-2.5 rule in ../death/fates.js, because that rule
-//   runs up to 1.8 times long between 1.5 and 5 Suns and would put the Hyades
-//   turnoff among B stars. Ekström's Sun exhausts its core hydrogen at 8.5
+// - Hydrogen- and helium-burning lifetimes by mass come from ../data/lifetimes.js,
+//   shared with the death page and the life map: Ekström et al. (2012), "Grids
+//   of stellar models with rotation I", Table 2, non-rotating models at the
+//   Sun's composition (Z = 0.014), exactly as printed, with published points
+//   below 0.8 Suns. They replaced an M^-2.5 rule that ran up to 1.8 times long
+//   between 1.5 and 5 Suns and would have put the Hyades turnoff among B
+//   stars. Ekström's Sun exhausts its core hydrogen at 8.5
 //   billion years; it goes on looking like a main-sequence star until about 10
 //   (Schröder & Smith 2008), which the subgiant stage here covers.
 // - Turnoff masses the table gives, against published ones: Hyades at 625
@@ -101,6 +102,7 @@
 //   simulation: nothing moves, and no star escapes.
 
 import { fateOf, outcome } from '../death/fates.js';
+import { logTable as table, hydrogenLife, heliumLife } from '../data/lifetimes.js';
 import { zamsT, spectralClass, outcome as birthOutcome } from '../birth/model.js';
 
 export const AGE_LO = 1e6, AGE_HI = 13.5e9;
@@ -111,19 +113,6 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (x, a, b) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const llerp = (a, b, t) => a * Math.pow(b / a, t);
 
-/** Interpolate a table of [x, y] pairs in log-log space, extending the end slopes. */
-function table(tab, x) {
-  let i = 0;
-  while (i < tab.length - 2 && x > tab[i + 1][0]) i++;
-  const [x0, y0] = tab[i], [x1, y1] = tab[i + 1];
-  return y0 * Math.pow(y1 / y0, Math.log(x / x0) / Math.log(x1 / x0));
-}
-
-// Ekström et al. (2012), Table 2, non-rotating: [mass in Suns, core hydrogen burning in million years].
-const T_H = [[0.8, 21552.7], [0.9, 13461.1], [1, 8540.3], [1.1, 5464.7], [1.25, 4352.9], [1.35, 3221.6], [1.5, 2241.8], [1.7, 1633.8], [2, 1008.8], [2.5, 537.9], [3, 320.6], [4, 152.1], [5, 88.19], [7, 41.72], [9, 26.26], [12, 15.33], [15, 11.02], [20, 7.74], [25, 6.31], [32, 5.207], [40, 4.439], [60, 3.53], [85, 3.024], [120, 2.672]];
-// The same table's core helium burning, in million years. Below 2 Suns helium ignites in a flash and then
-// burns for about 100 million years whatever the mass (the horizontal branch and red clump).
-const T_HE = [[0.5, 110], [2, 110], [2.5, 236.8], [3, 117.1], [4, 37.75], [5, 19.38], [7, 6.919], [9, 3.492], [12, 2.124], [15, 1.315], [20, 0.874], [25, 0.692], [32, 0.543], [40, 0.478], [60, 0.397], [85, 0.348], [120, 0.308]];
 // Share of the main-sequence lifetime spent crossing to the giant branch, and climbing it.
 const F_SUB = [[0.8, 0.3], [1, 0.3], [1.25, 0.15], [1.5, 0.1], [2, 0.04], [2.5, 0.02], [8, 0.015], [120, 0.01]];
 const F_RGB = [[0.8, 0.09], [1, 0.1], [1.5, 0.1], [2, 0.06], [2.5, 0.02], [5, 0.01], [8, 0.004], [120, 0.001]];
@@ -137,7 +126,7 @@ export const metalZ = (feh) => clamp(-feh / 1.5, 0, 1.1);
 const lifeFactor = (z, m) => 1 - 0.44 * z * (1 - smooth(Math.log(m), Math.log(1.2), Math.log(3)));
 
 /** Years of hydrogen burning in the core: the main-sequence lifetime. */
-export const msLife = (m, z = 0) => table(T_H, m) * 1e6 * lifeFactor(z, m);
+export const msLife = (m, z = 0) => hydrogenLife(m) * lifeFactor(z, m);
 
 /** The mass that is just leaving the main sequence at this age, or null if none has yet. */
 export function turnoffMass(age, z = 0) {
@@ -189,7 +178,7 @@ export function makeStar(m, z, u, j1, j2) {
   // Metal-poor low-mass stars cross to the giant branch in about half the share of their lives.
   const t1 = tMs * (1 + table(F_SUB, m) * (1 - 0.5 * Math.min(z, 1) * low));
   const t2 = t1 + tMs * table(F_RGB, m) * (1 - big);
-  const dHe = table(T_HE, m) * 1e6;
+  const dHe = heliumLife(m);
   const t3 = t2 + dHe;
   const t4 = t3 + dHe * 0.12 * (1 - big);
 

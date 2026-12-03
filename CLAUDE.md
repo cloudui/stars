@@ -79,6 +79,7 @@ Add a new star only if it shows something the existing ones do not.
 ### Layout
 
 - `src/data/model.js`: the star format. A star is a list of keyframes along a non-linear timeline slider `u` (0 to 1), interpolated in log space. Each keyframe gives age, phase, L, R, Teff, M, Tc and its layers.
+- `src/data/lifetimes.js`: how long a star of each mass burns hydrogen and helium (Ekström et al. 2012, with published points for red dwarfs), the one source for the death page, the life map and the clusters page. Use `hydrogenLife(m)` rather than a mass-power rule.
 - `src/data/<star>.js`: one file per star, with sources cited at the top. `src/data/index.js` lists them and the picker's groups. A star can also switch on effects over a stretch of its timeline: `pulseU` (Cepheid pulsation), `lobesU` (eruption lobes), `beamsU` (pulsar beams), `holeU` (black hole from here on), `shedU`/`shedEndU` (nebula or supernova debris), `supernova` (strength, 0 to 1).
 - `src/scene/star.js`: the cutaway star, shaders, picking, nebula and supernova effects. `src/scene/background.js`: the sky, reused by every page.
 - `src/scene/refs.js`: the reference objects for true-size mode.
