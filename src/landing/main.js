@@ -46,6 +46,40 @@ function clusterArt() {
   return out;
 }
 
+// The Milky Way for its card: a tilted spiral, painted from soft dabs of light. A warm bar in the middle, four
+// blue arms winding out of it (two of them stronger), a few pink knots where stars are forming, and a gold dot
+// a little over halfway out for the Sun. The same every time (a fixed seed).
+function galaxyArt() {
+  let s = 29;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const at = (rad, a) => { const x = rad * Math.cos(a), y = rad * Math.sin(a) * 0.46, c = Math.cos(-0.2), q = Math.sin(-0.2); return [(110 + x * c - y * q).toFixed(1), (48 + x * q + y * c).toFixed(1)]; };
+  let haze = '', arms = '', knots = '';
+  for (let k = 0; k < 4; k++) {
+    const strong = k % 2 === 0;
+    for (let i = 0; i < 64; i++) {
+      const t = i / 63, a = k * Math.PI / 2 + 0.5 + t * 4.3, rad = 13 * Math.exp(0.235 * t * 4.3) + (r() - 0.5) * 4;
+      if (rad > 78) continue;
+      const [x, y] = at(rad, a), fade = (1 - t * 0.75) * (strong ? 1 : 0.6);
+      haze += `<circle cx="${x}" cy="${y}" r="${(3 + r() * 3).toFixed(1)}" opacity="${(0.2 * fade).toFixed(2)}"/>`;
+      arms += `<circle cx="${x}" cy="${y}" r="${(0.5 + r() * 1.1).toFixed(1)}" opacity="${(0.35 + 0.6 * fade * r()).toFixed(2)}"/>`;
+      if (r() < 0.09) knots += `<circle cx="${x}" cy="${y}" r="${(0.9 + r() * 0.7).toFixed(1)}"/>`;
+    }
+  }
+  const [sx, sy] = at(40, 1.75);
+  return `<defs>
+        <radialGradient id="gCore"><stop offset="0" stop-color="#fff6e0"/><stop offset=".35" stop-color="#ffd9a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffb877" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gDisk"><stop offset="0" stop-color="#ffe2b8" stop-opacity=".4"/><stop offset=".5" stop-color="#9fb6ee" stop-opacity=".16"/><stop offset="1" stop-color="#8fa6e0" stop-opacity="0"/></radialGradient>
+        <filter id="gSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="2"/></filter>
+      </defs>
+      <ellipse cx="110" cy="48" rx="84" ry="38" fill="url(#gDisk)" transform="rotate(-11.5 110 48)"/>
+      <g fill="#8fb2ff" filter="url(#gSoft)">${haze}</g>
+      <g fill="#e4ecff">${arms}</g>
+      <g fill="#ff7f9c" opacity=".9">${knots}</g>
+      <ellipse cx="110" cy="48" rx="26" ry="8.5" fill="url(#gCore)" transform="rotate(14 110 48)"/>
+      <ellipse cx="110" cy="48" rx="11" ry="7" fill="url(#gCore)"/>
+      <circle cx="${sx}" cy="${sy}" r="3.2" fill="#03040a" opacity=".7"/><circle cx="${sx}" cy="${sy}" r="1.9" fill="#ffc65c"/>`;
+}
+
 // Other drawings that were tried for these cards are kept in scripts/cards.html.
 const CARDS = [
   {
@@ -184,6 +218,11 @@ const CARDS = [
     text: 'A thousand stars born together, on one slider for their age.',
     art: clusterArt(),
   },
+  {
+    href: 'galaxy', title: 'The Milky Way',
+    text: 'The galaxy all of this is in: turn it, light up its parts, and find the Sun.',
+    art: galaxyArt(),
+  },
 ];
 
 // The cards in groups, the same groups as the nav. A new kind of page gets a group here too.
@@ -193,6 +232,7 @@ const CARD_GROUPS = [
   ['Pairs of stars', ['binary', 'typeia']],
   ['Nebulae', ['nebula']],
   ['Clusters', ['cluster']],
+  ['Our galaxy', ['galaxy']],
 ];
 $('cards').innerHTML = CARD_GROUPS.map(([name, hrefs]) => `
   <section class="cardGroup" style="--n:${hrefs.length}">

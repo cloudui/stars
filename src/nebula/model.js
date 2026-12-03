@@ -160,7 +160,7 @@ export const KINDS = {
       { name: 'The Lagoon Nebula', sub: 'Sagittarius, 4,000 to 5,000 light-years', set: { T: 44000, d: 1 } },
       { name: 'The Carina Nebula', sub: 'About 7,500 light-years; home of Eta Carinae', set: { T: 48000, d: 0 }, link: 'star?star=eta' },
     ],
-    links: [['birth?m=20', 'The kind of star that lights one'], ['cluster?c=orion', 'The young cluster inside the Orion Nebula']],
+    links: [['birth?m=20', 'The kind of star that lights one'], ['cluster?c=orion', 'The young cluster inside the Orion Nebula'], ['galaxy?part=arms', 'Where they sit in the galaxy']],
   },
   planetary: {
     name: 'Planetary nebula', short: 'Planetary',

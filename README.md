@@ -1,6 +1,6 @@
 # Cosmodex
 
-A field guide to the universe: textbook diagrams you can poke. Cut a real star open in 3D, follow its life from cold cloud to remnant, set two stars in orbit, light up a nebula, and age a cluster of stars.
+A field guide to the universe: textbook diagrams you can poke. Cut a real star open in 3D, follow its life from cold cloud to remnant, set two stars in orbit, light up a nebula, age a cluster of stars, and turn the Milky Way in your hands.
 
 **Live:** https://stars.echen.io/
 
@@ -14,6 +14,7 @@ The pages:
 - **Pairs of stars** (`binary.html`) and **Type Ia supernovae** (`typeia.html`).
 - **Nebulae** (`nebula.html`): five kinds of cloud, three of them one scene with a star you heat and move.
 - **Star clusters** (`cluster.html`): open and globular clusters on one slider for their age, with the HR diagram that dates them.
+- **The Milky Way** (`galaxy.html`): the galaxy to turn, tilt and zoom, with its parts, its rotation curve and the site's own objects where they really are.
 - **How this was made** (`about.html`): what is computed, measured, rounded or only illustrated, that the site was built with AI, and its sources.
 
 On a phone the navigation folds into a menu and the side panels open as sheets, so the picture stays visible.
@@ -63,6 +64,10 @@ Every timeline starts at the star's birth, so the remnants can be scrubbed back 
 
 `cluster.html`. Thousands of stars born together, the same age and makeup, differing only in mass. Drag the age from a million to 13 billion years and the cluster's HR diagram burns down from the top: the heaviest stars leave the main sequence first, and the turnoff they leave behind gives the cluster's age. The picture and the diagram show the same stars, so clicking one in either marks it in both and draws its whole path. Switch between a loose open cluster and a crowded, metal-poor globular, or start from the Orion Nebula Cluster, the Pleiades, the Hyades, Messier 67, 47 Tucanae or Messier 13.
 
+## The Milky Way
+
+`galaxy.html`. The galaxy as the place where everything else on the site lives. Drag to turn it from face-on to edge-on, zoom from the whole Local Group down to the Sun's nearest neighbors, and light up one part at a time: the bar, the thin and thick disk, the named spiral arms, the halo with its globular clusters, the dark matter, and the black hole at the center. A chart of orbital speed against distance shows why dark matter is inferred, and a slider carries the Sun around its 220-million-year orbit. The site's own stars, clusters and nebulae are marked where they have been measured to be, each linking to its page. Nobody has seen the galaxy from outside, and the page says which parts are measured and which are drawn.
+
 ## Run it
 
 ```bash
@@ -94,6 +99,7 @@ Two things are deliberately not to scale in the normal view: the star's on-scree
 - `src/typeia/` – the Type Ia page, same layout as `src/death/`
 - `src/nebula/` – the nebulae page: the classification and its physics, the drawing, and the spectrum panel
 - `src/cluster/` – the clusters page: the stars and their approximate lives, the picture and HR diagram, and the panels
+- `src/galaxy/` – the Milky Way page: the structure, mass model, arms and marked objects (`model.js`), the 3D picture and its labels (`stage.js`), the panels (`main.js`), and the globular cluster catalog (`globulars.js`)
 - `src/about/` – the about page: accuracy, the AI disclosure and sources
 - `src/death/` – the star death page: the classification and remnant model, the animated endings, and the mass scale
 - `scripts/og.html` – draws the link-preview image
