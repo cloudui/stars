@@ -93,11 +93,12 @@ const CARDS = [
     // A giant filling its Roche lobe: it is pulled into a teardrop pointing at its partner, and gas leaves from the
     // tip, curves round and lands on a small disk around a white dwarf. The dashed figure-eight is the two lobes.
     art: `<defs>
-        <radialGradient id="pGiant" cx="84" cy="48" r="42" gradientUnits="userSpaceOnUse">
+        <radialGradient id="pGiant" cx="84" cy="48" r="47" gradientUnits="userSpaceOnUse">
           <stop offset="0" stop-color="#ffe0b0"/><stop offset=".45" stop-color="#ffa060"/><stop offset=".85" stop-color="#e0603c"/><stop offset="1" stop-color="#c04a36"/></radialGradient>
         <radialGradient id="pHalo"><stop offset="0" stop-color="#ff9a5c" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a5c" stop-opacity="0"/></radialGradient>
         <radialGradient id="pDisk"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#cfe0ff" stop-opacity=".9"/><stop offset=".65" stop-color="#ffc890" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a5c" stop-opacity="0"/></radialGradient>
-        <linearGradient id="pStream" x1="126" y1="48" x2="150" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb070" stop-opacity=".9"/><stop offset="1" stop-color="#ffe6c4" stop-opacity=".6"/></linearGradient>
+        <linearGradient id="pStream" x1="121" y1="48" x2="151" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#e0643e" stop-opacity=".95"/><stop offset=".35" stop-color="#ffa060" stop-opacity=".85"/><stop offset="1" stop-color="#ffe6c4" stop-opacity=".75"/></linearGradient>
         <filter id="pSoft" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation=".9"/></filter>
         <filter id="pGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
       </defs>
@@ -105,7 +106,7 @@ const CARDS = [
         <path d="M128,48C120,33 106,19 82,19A29,29 0 0 0 82,77C106,77 120,63 128,48Z"/><path d="M128,48C134,38 144,30 160,30A18,18 0 0 1 160,66C144,66 134,58 128,48Z"/></g>
       <ellipse cx="82" cy="48" rx="56" ry="40" fill="url(#pHalo)"/>
       <path d="M127,48C119,34 105,21 82,21A27,27 0 0 0 82,75C105,75 119,62 127,48Z" fill="url(#pGiant)" filter="url(#pSoft)"/>
-      <path d="M126,48C134,49 140,57 150,54" fill="none" stroke="url(#pStream)" stroke-width="1.8" stroke-linecap="round" filter="url(#pSoft)"/>
+      <path d="M120,45.8C130,46.4 139,52.4 150.5,52.8L150.6,54.4C139,56.6 130,50.6 120,50.2Z" fill="url(#pStream)" filter="url(#pSoft)"/>
       <ellipse cx="160" cy="48" rx="15" ry="5.5" fill="url(#pDisk)" transform="rotate(-10 160 48)" filter="url(#pSoft)"/>
       <circle cx="150.5" cy="53.5" r="2.2" fill="#fff2dc" filter="url(#pGlow)"/>
       <circle cx="160" cy="48" r="5" fill="#dbe8ff" opacity=".5" filter="url(#pGlow)"/><circle cx="160" cy="48" r="1.6" fill="#fff"/>`,
@@ -114,26 +115,21 @@ const CARDS = [
     href: 'typeia', title: 'Type Ia supernova',
     text: 'How a white dwarf pushed past 1.44 Suns blows itself apart.',
     // What is left of a Type Ia, like Tycho's remnant or SN 1006: a thin shell of debris with a sharp blue-white
-    // rim where it hits the gas around it, faint warm ejecta inside, and nothing at the center, because the white
+    // rim where it hits the gas around it (brightest on two sides, as in SN 1006), faint glowing ejecta inside, and nothing at the center, because the white
     // dwarf is destroyed outright.
     art: `<defs>
-        <radialGradient id="tShell" cx="110" cy="48" r="42" gradientUnits="userSpaceOnUse">
-          <stop offset=".72" stop-color="#ffb080" stop-opacity="0"/><stop offset=".84" stop-color="#ffc898" stop-opacity=".3"/>
-          <stop offset=".9" stop-color="#e6eeff" stop-opacity=".75"/><stop offset=".94" stop-color="#9fbcff" stop-opacity=".95"/>
-          <stop offset="1" stop-color="#7fa0ff" stop-opacity="0"/></radialGradient>
-        <radialGradient id="tEject" cx="110" cy="48" r="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset=".6" stop-color="#fff" stop-opacity=".3"/>
-          <stop offset=".88" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        <filter id="tRag" x="-30%" y="-30%" width="160%" height="160%">
-          <feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="4" seed="11"/>
-          <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".5"/></filter>
-        <filter id="tClump" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="3" seed="5" result="n"/>
-          <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 .6  0 0 0 0 .38  2.4 0 0 0 -1.05" result="c"/>
-          <feComposite in="c" in2="SourceGraphic" operator="in"/><feGaussianBlur stdDeviation="1"/></filter>
+        <radialGradient id="tShell" cx="110" cy="48" r="46" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#b8c8ff" stop-opacity=".05"/><stop offset=".6" stop-color="#c8d4ff" stop-opacity=".11"/>
+          <stop offset=".8" stop-color="#ffdcbc" stop-opacity=".3"/><stop offset=".9" stop-color="#e6eeff" stop-opacity=".62"/>
+          <stop offset=".95" stop-color="#a8c2ff" stop-opacity=".85"/><stop offset="1" stop-color="#7fa0ff" stop-opacity="0"/></radialGradient>
+        <filter id="tRag" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="11"/>
+          <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".7"/></filter>
+        <filter id="tGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
       </defs>
-      <circle cx="110" cy="48" r="38" fill="url(#tEject)" filter="url(#tClump)"/>
-      <circle cx="110" cy="48" r="42" fill="url(#tShell)" filter="url(#tRag)"/>`,
+      <circle cx="110" cy="48" r="46" fill="url(#tShell)" filter="url(#tRag)"/>
+      <g fill="none" stroke="#e6eeff" stroke-width="3" stroke-linecap="round" opacity=".6" filter="url(#tGlow)">
+        <path d="M68.7,33A44,44 0 0 1 95,6.6"/><path d="M151.3,63A44,44 0 0 1 125,89.4"/></g>`,
   },
   {
     href: 'nebula', title: 'Nebulae',
