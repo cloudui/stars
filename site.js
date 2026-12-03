@@ -81,7 +81,7 @@ export const PAGES = {
     path: 'galaxies', nav: 'Kinds of galaxy',
     title: 'Kinds of galaxy: Hubble’s tuning fork, from ellipticals to irregulars · Cosmodex',
     description: 'One slider along Hubble’s tuning fork: watch an elliptical flatten, grow a disk, wind up spiral arms and break into an irregular. Add a bar, turn it edge-on, and compare with Andromeda, Messier 87, the Whirlpool and the Magellanic Clouds.',
-    css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/galaxies/galaxies.css'],
+    css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/galaxies/galaxies.css', '/src/photo.css'],
   },
   'birth.html': {
     path: 'birth', nav: 'How stars are born',

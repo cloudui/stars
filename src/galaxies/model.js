@@ -50,7 +50,7 @@ export function recipe(s, bar) {
     q: s <= 7 ? 1 - s / 10 : along([[7, 0.3], [8, 0.62], [13, 0.7]], s),
     // The share of the light in the ball (the whole galaxy for an elliptical, the bulge after that).
     ball: along([[7, 1], [8, 0.55], [9, 0.4], [10, 0.22], [11, 0.08], [12, 0.02], [13, 0]], s),
-    ballSize: along([[0, 0.2], [7, 0.24], [8, 0.15], [9, 0.125], [10, 0.065], [11, 0.035], [13, 0.03]], s),
+    ballSize: along([[0, 0.2], [7, 0.24], [8, 0.17], [9, 0.155], [10, 0.07], [11, 0.035], [13, 0.03]], s),
     disk,
     diskSize: along([[7, 0.3], [8, 0.2], [12, 0.215], [13, 0.2]], s),
     thick: along([[8, 0.03], [9, 0.022], [11, 0.016], [13, 0.045]], s),
@@ -59,9 +59,9 @@ export function recipe(s, bar) {
     // Extra, weaker arms: late spirals are less tidy.
     more: clamp((s - 10.6) / 1.2),
     young: along([[8, 0], [9, 0.1], [10, 0.26], [11, 0.45], [12, 0.6], [13, 0.75]], s),
-    dust: along([[7, 0], [8, 0.12], [9, 0.6], [10, 1], [11, 0.9], [12, 0.55], [13, 0.3]], s),
+    dust: along([[7, 0], [8, 0.3], [9, 0.6], [10, 1], [11, 0.9], [12, 0.55], [13, 0.3]], s),
     // How far the tidy pattern has broken up into clumps.
-    lumpy: along([[11, 0], [12, 0.3], [13, 1]], s),
+    lumpy: along([[11, 0], [12, 0.25], [13, 1]], s),
     bar: bar * clamp((s - 7.5) * 2),
   };
 }
@@ -200,29 +200,29 @@ export const FACTS = [
 // bright part, rounded. The picture takes only the class and the tilt from these.
 
 export const REAL = [
-  { id: 'm87', name: 'Messier 87', s: 0.6, bar: 0, tilt: 90, type: 'E0 to E1, a giant', width: 130000, far: 'about 55 million light-years away',
+  { id: 'm87', photo: 'g-m87', name: 'Messier 87', s: 0.6, bar: 0, tilt: 90, type: 'E0 to E1, a giant', width: 130000, far: 'about 55 million light-years away',
     text: 'The giant at the middle of the Virgo cluster of galaxies, with about 12,000 globular clusters and the first black hole ever pictured, 6.5 billion times the Sun’s mass.', link: ['compare?view=sizes', 'Its black hole, to scale'] },
-  { id: 'm32', name: 'Messier 32', s: 2, bar: 0, tilt: 90, type: 'cE2, a compact dwarf', width: 6500, far: '2.5 million light-years away',
+  { id: 'm32', photo: 'g-m32', name: 'Messier 32', s: 2, bar: 0, tilt: 90, type: 'cE2, a compact dwarf', width: 6500, far: '2.5 million light-years away',
     text: 'A small, dense elliptical circling the Andromeda galaxy. It may be the core of a larger galaxy that Andromeda stripped.' },
-  { id: 'm59', name: 'Messier 59', s: 5, bar: 0, tilt: 90, type: 'E5', far: '50 to 60 million light-years away',
+  { id: 'm59', photo: 'g-m59', name: 'Messier 59', s: 5, bar: 0, tilt: 90, type: 'E5', far: '50 to 60 million light-years away',
     text: 'One of the more flattened ellipticals of the Virgo cluster, with about 2,000 globular clusters.' },
-  { id: 'n5866', name: 'NGC 5866', s: 8, bar: 0, tilt: 88, type: 'S0, seen edge-on', width: 60000, far: '44 to 50 million light-years away',
+  { id: 'n5866', photo: 'g-n5866', name: 'NGC 5866', s: 8, bar: 0, tilt: 88, type: 'S0, seen edge-on', width: 60000, far: '44 to 50 million light-years away',
     text: 'The Spindle galaxy: a lenticular seen almost exactly from the side, with a razor-thin lane of dust across a bright bulge.' },
-  { id: 'sombrero', name: 'The Sombrero', s: 9, bar: 0, tilt: 84, type: 'Sa', width: 90000, far: 'about 31 million light-years away',
+  { id: 'sombrero', photo: 'g-sombrero', name: 'The Sombrero', s: 9, bar: 0, tilt: 84, type: 'Sa', width: 90000, far: 'about 31 million light-years away',
     text: 'Messier 104: a huge bulge and a dark ring of dust seen nearly edge-on. Its bulge is so large that some class it nearer an elliptical.' },
-  { id: 'm31', name: 'Andromeda', s: 10, bar: 0, tilt: 77, type: 'Sb', width: 150000, far: '2.5 million light-years away',
+  { id: 'm31', photo: 'g-m31', name: 'Andromeda', s: 10, bar: 0, tilt: 77, type: 'Sb', width: 150000, far: '2.5 million light-years away',
     text: 'Messier 31, the nearest large galaxy and the farthest thing most people can see by eye. Wider than the Milky Way, with about as much mass.', link: ['galaxy?w=8000000', 'Where it is, from the Milky Way'] },
-  { id: 'm51', name: 'The Whirlpool', s: 10.5, bar: 0, tilt: 22, type: 'Sbc, grand design', width: 75000, far: '23 to 31 million light-years away',
+  { id: 'm51', photo: 'g-m51', name: 'The Whirlpool', s: 10.5, bar: 0, tilt: 22, type: 'Sbc, grand design', width: 75000, far: '23 to 31 million light-years away',
     text: 'Messier 51: two clean arms seen almost face-on, sharpened by a small companion galaxy passing behind it. The first galaxy in which spiral arms were seen, in 1845.' },
-  { id: 'mw', name: 'The Milky Way', s: 10.5, bar: 1, tilt: 35, type: 'SBbc', width: 100000, far: 'we are inside it',
+  { id: 'mw', photo: 'milkyway', name: 'The Milky Way', s: 10.5, bar: 1, tilt: 35, type: 'SBbc', width: 100000, far: 'we are inside it',
     text: 'Home: a barred spiral between b and c. We cannot see it from outside, so its class comes from mapping it from within.', link: ['galaxy', 'The Milky Way, in full'] },
-  { id: 'n1300', name: 'NGC 1300', s: 10.5, bar: 1, tilt: 35, type: 'SBbc', width: 110000, far: '61 to 69 million light-years away',
+  { id: 'n1300', photo: 'g-n1300', name: 'NGC 1300', s: 10.5, bar: 1, tilt: 35, type: 'SBbc', width: 110000, far: '61 to 69 million light-years away',
     text: 'The textbook barred spiral: a long straight bar with one arm springing from each end.' },
-  { id: 'm33', name: 'Triangulum', s: 11.5, bar: 0, tilt: 54, type: 'Scd', width: 61000, far: 'about 2.8 million light-years away',
+  { id: 'm33', photo: 'g-m33', name: 'Triangulum', s: 11.5, bar: 0, tilt: 54, type: 'Scd', width: 61000, far: 'about 2.8 million light-years away',
     text: 'Messier 33, the third spiral of our Local Group: almost no bulge, loose patchy arms, and star-forming clouds scattered across it.' },
-  { id: 'lmc', name: 'Large Magellanic Cloud', s: 12.6, bar: 1, tilt: 30, type: 'SBm, a Magellanic spiral', width: 32000, far: '160,000 light-years away',
+  { id: 'lmc', photo: 'g-lmc', name: 'Large Magellanic Cloud', s: 12.6, bar: 1, tilt: 30, type: 'SBm, a Magellanic spiral', width: 32000, far: '160,000 light-years away',
     text: 'A companion of the Milky Way with an off-center bar and one ragged arm. It holds the Tarantula Nebula, the most active star nursery near us.', link: ['galaxy?part=halo', 'Where it is, beside the Milky Way'] },
-  { id: 'smc', name: 'Small Magellanic Cloud', s: 13, bar: 1, tilt: 50, type: 'irregular, with a bar (cataloged as SB(s)m, peculiar)', far: '200,000 light-years away',
+  { id: 'smc', photo: 'g-smc', name: 'Small Magellanic Cloud', s: 13, bar: 1, tilt: 50, type: 'irregular, with a bar (cataloged as SB(s)m, peculiar)', far: '200,000 light-years away',
     text: 'The Large Cloud’s smaller companion, stretched and stirred by the pull of both its neighbors. Henrietta Leavitt found the Cepheid period–brightness law in its stars.', link: ['star?star=deltacep', 'A Cepheid: Delta Cephei'] },
 ];
 

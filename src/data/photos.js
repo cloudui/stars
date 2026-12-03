@@ -339,9 +339,98 @@ export const PHOTOS = {
     see: 'Not the black hole itself, which gives off nothing, but hot gas swirling around it, its light bent by the hole’s gravity into a ring around a dark middle, the shadow. The ring is about two and a half times as wide as the black hole itself (25 million kilometers), just what Einstein’s theory predicts for 4 million Suns. The gas changes within minutes, so this is an average of thousands of pictures made from the data; the bright knots are less certain than the ring.',
     credit: 'EHT Collaboration', license: CC, source: 'https://www.eso.org/public/images/eso2208-eht-mwa/',
   },
+  // The kinds-of-galaxy page. Widths use the distances that page gives (the middle of a range where it gives one).
+  'g-m87': {
+    name: 'Messier 87 and its jet',
+    taken: 'Hubble Space Telescope, published 2000',
+    light: 'Ultraviolet, blue, green and near-infrared light, shown from blue to red: close to natural color, with the ultraviolet making the jet bluer.',
+    width: 'about 8,000 light-years across: only the very middle of a galaxy over 100,000 light-years wide',
+    see: 'The smooth yellow glow is what an elliptical is: billions of old stars and nothing else, with no dust, no arms and no young blue stars. The points scattered through it are globular clusters. The blue streak is a jet of particles thrown out at nearly the speed of light from beside the black hole at the bright center, about 5,000 light-years long.',
+    credit: 'The Hubble Heritage Team (STScI/AURA) and NASA/ESA', license: CC, source: 'https://esahubble.org/images/opo0020a/', focus: '35% 35%',
+  },
+  'g-m32': {
+    name: 'Messier 32, beside Andromeda',
+    taken: '0.9-meter telescope, Kitt Peak, Arizona',
+    light: 'Seven filters from violet to red, including hydrogen’s red line and oxygen’s green one, combined into natural color.',
+    width: 'about 42,000 light-years across',
+    see: 'Messier 32 is the small bright ball at the bottom, just off the edge of Andromeda’s disk: a whole galaxy of old stars packed into a few thousand light-years. The fuzzier oval at upper right is Andromeda’s other close companion, Messier 110, also an elliptical.',
+    credit: 'T.A.Rector and B.A.Wolpa/NOIRLab/NSF/AURA/', license: CC, source: 'https://noirlab.edu/public/images/noao-m31/', focus: '50% 95%',
+  },
+  'g-m59': {
+    name: 'Messier 59',
+    taken: 'Hubble Space Telescope, published 2019',
+    light: 'Visible light from blue-green to deep red, shown in those colors: close to natural color.',
+    width: 'about 50,000 light-years across',
+    see: 'An oval of old yellow stars, brightest in the middle and fading smoothly with no edge: the shape the slider draws at E5. The specks around it are its globular clusters and far more distant galaxies. Hubble did find one surprise here: a small disk with some young stars near the core.',
+    credit: 'ESA/Hubble & NASA, P. Cote', license: CC, source: 'https://esahubble.org/images/potw1921a/',
+  },
+  'g-n5866': {
+    name: 'NGC 5866, the Spindle galaxy',
+    taken: 'Hubble Space Telescope, 2006',
+    light: 'Blue, green and red filters, shown in those colors: close to natural color.',
+    width: 'about 36,000 light-years across',
+    see: 'A lenticular almost exactly edge-on. A thin dark lane of dust cuts across a bright bulge, with a flat disk of stars along it and a wide faint halo around both, but no arms and no pink clouds of star birth. The lane shows it has a disk; the missing arms and gas make it S0.',
+    credit: 'NASA, ESA, and The Hubble Heritage Team (STScI/AURA)', license: CC, source: 'https://esahubble.org/images/opo0624a/',
+  },
+  'g-sombrero': {
+    name: 'The Sombrero galaxy',
+    taken: 'Hubble Space Telescope, 2003, published 2004',
+    light: 'Blue, green and near-infrared light, shown as blue, green and red: close to natural color.',
+    width: 'about 90,000 light-years across',
+    see: 'A spiral seen from just six degrees above its edge. The dark ring is the dust in its disk; the white glow swelling above and below is its bulge, one of the largest of any spiral, which is why it sits at the Sa end. The real bulge is larger still than the one drawn on this page.',
+    credit: 'NASA/ESA and The Hubble Heritage Team (STScI/AURA)', license: CC, source: 'https://esahubble.org/images/opo0328a/',
+  },
+  'g-m31': {
+    name: 'The Andromeda galaxy',
+    taken: '0.9-meter telescope, Kitt Peak, Arizona',
+    light: 'Seven filters from violet to red, including hydrogen’s red line and oxygen’s green one, combined into natural color.',
+    width: 'about 42,000 light-years across: the middle third of the galaxy',
+    see: 'The yellow bulge of old stars fills the middle; around it dark lanes of dust and bluer arms wind tightly, seen at a steep slant (77 degrees from face-on). The pink dots along the arms are clouds where stars are forming. The bright ball below the disk is the dwarf elliptical Messier 32, and the oval at upper right Messier 110.',
+    credit: 'T.A.Rector and B.A.Wolpa/NOIRLab/NSF/AURA/', license: CC, source: 'https://noirlab.edu/public/images/noao-m31/',
+  },
+  'g-m51': {
+    name: 'The Whirlpool galaxy',
+    taken: 'Hubble Space Telescope, January 2005',
+    light: 'Blue, green and near-infrared light, plus a narrow filter for hydrogen’s red glow: close to natural color, with the star-forming clouds made to stand out.',
+    width: 'roughly 75,000 light-years across; its distance is uncertain by a quarter',
+    see: 'Two arms, traced from the yellow middle all the way out: a “grand design” spiral. Along the inside edge of each arm runs a dark lane of dust; just outside it, pink clouds where stars are being born; then the blue of the young stars themselves. The yellow smudge at the end of one arm is the companion galaxy NGC 5195, passing behind.',
+    credit: 'NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)', license: CC, source: 'https://esahubble.org/images/heic0506a/',
+  },
+  'g-n1300': {
+    name: 'NGC 1300',
+    taken: 'Hubble Space Telescope, September 2004, published 2005',
+    light: 'Blue, green and near-infrared light, plus a narrow filter for hydrogen’s red glow: close to natural color.',
+    width: 'about 100,000 light-years across',
+    see: 'A straight bar of old yellow stars across the middle, with thin dust lanes running along it, and one arm springing from each end. The arms do not reach the center, as they do in a spiral without a bar. Blue young stars and pink clouds are strung along the arms, not the bar.',
+    credit: 'NASA, ESA, and The Hubble Heritage Team (STScI/AURA)', license: CC, source: 'https://esahubble.org/images/opo0501a/',
+  },
+  'g-m33': {
+    name: 'The Triangulum galaxy',
+    taken: 'VLT Survey Telescope (ESO), Chile, published 2014',
+    light: 'Green and red filters plus a narrow one for hydrogen’s red glow, which makes the star-forming clouds stand out.',
+    width: 'about 55,000 light-years across',
+    see: 'Almost no bulge, and arms that are loose, patchy and branching rather than two clean curves. The red patches everywhere are clouds of hydrogen lit by newborn stars; the largest, NGC 604, is one of the biggest star nurseries known in our group of galaxies.',
+    credit: 'ESO', license: CC, source: 'https://www.eso.org/public/images/eso1424a/',
+  },
+  'g-lmc': {
+    name: 'The Large Magellanic Cloud',
+    taken: 'Dark Energy Camera, Blanco 4-meter telescope, Cerro Tololo, Chile, published 2020',
+    light: 'Visible light from green to deep red and a little near-infrared, shown as natural-looking color.',
+    width: 'about 26,000 light-years across',
+    see: 'A bar of stars with no bulge at its middle, and around it a lopsided haze with one ragged arm: a Magellanic spiral, the last step before irregular. The pink patches are star-forming clouds; the brightest, at the upper left end of the bar, is the Tarantula Nebula.',
+    credit: 'CTIO/NOIRLab/NSF/AURA/SMASH/D. Nidever (Montana State University) Acknowledgment: Image processing: Travis Rector (University of Alaska Anchorage), Mahdi Zamani & Davide de Martin', license: CC, source: 'https://noirlab.edu/public/images/noirlab2030a/', focus: '40% 30%',
+  },
+  'g-smc': {
+    name: 'The Small Magellanic Cloud',
+    taken: 'Dark Energy Camera, Blanco 4-meter telescope, Cerro Tololo, Chile, published 2020',
+    light: 'Visible light from green to deep red and a little near-infrared, shown as natural-looking color.',
+    width: 'about 19,000 light-years across',
+    see: 'No middle, no arms, no symmetry: a blue haze of stars with pink star-forming clouds scattered across it. The bright ball at upper right is not part of it: that is 47 Tucanae, a globular cluster of the Milky Way, more than ten times nearer.',
+    credit: 'CTIO/NOIRLab/NSF/AURA/SMASH/D. Nidever (Montana State University) Acknowledgment: Image processing: Travis Rector (University of Alaska Anchorage), Mahdi Zamani & Davide de Martin', license: CC, source: 'https://noirlab.edu/public/images/noirlab2030b/',
+  },
 };
 // File names in public/photos/ for the keys that differ from them.
-const FILE = { orionNebula: 'orion-hst', orionCluster: 'orion-vst' };
+const FILE = { orionNebula: 'orion-hst', orionCluster: 'orion-vst', 'g-m32': 'g-m31' };
 
 export const photoSrc = (id) => `/photos/${FILE[id] ?? id}.jpg`;
 export const thumbSrc = (id) => `/photos/thumb/${FILE[id] ?? id}.jpg`;

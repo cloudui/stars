@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { createBackground } from '../scene/background.js';
 import { fadeWhenMore } from '../fade.js';
 import { S_MAX, FAMILIES, HONEST, FACTS, REAL, MILKY_WAY_WIDTH, clamp, recipe, classOf, seenAs, trends } from './model.js';
+import { thumbHtml } from '../photo.js';
 import { buildGalaxy, drawOverlay, drawFork, forkHit } from './stage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,7 +33,7 @@ function pickText() {
   const r = real(pick);
   if (!r) return 'Choose one to see where it sits on the fork, tilted the way we see it. Change the class and it is let go.';
   const size = r.width ? ` About ${ly(r.width)} across${r.id === 'mw' ? '' : r.width < MILKY_WAY_WIDTH / 1.3 ? `, ${r.width < MILKY_WAY_WIDTH / 2.5 ? `a ${ratio(MILKY_WAY_WIDTH / r.width)} of the Milky Way’s width` : 'smaller than the Milky Way'}` : r.width > MILKY_WAY_WIDTH * 1.2 ? ', wider than the Milky Way' : ', about the Milky Way’s width'}.` : '';
-  return `<b>${r.name}</b> · ${r.type}, ${r.far}.${size} ${r.text}${r.link ? ` <a href="${r.link[0]}">${r.link[1]}</a>.` : ''}`;
+  return `${r.photo ? thumbHtml(r.photo, 'pick') : ''}<b>${r.name}</b> · ${r.type}, ${r.far}.${size} ${r.text}${r.link ? ` <a href="${r.link[0]}">${r.link[1]}</a>.` : ''}`;
 }
 const ratio = (x) => (x > 12 ? 'fifteenth' : x > 7 ? 'tenth' : x > 4.5 ? 'fifth' : x > 3.5 ? 'quarter' : 'third');
 
@@ -239,10 +240,11 @@ function frame(ms) {
   if (dirty) angleText();
 
   // Seen from the side the dots pile up along the line of sight; the smooth light is turned down to match.
-  const side = Math.sin(now.tilt * Math.PI / 180) ** 2, flat = clamp(now.s - 7);
+  // A bulge is a ball and looks the same from the side, so a galaxy that is mostly bulge is turned down less.
+  const side = Math.sin(now.tilt * Math.PI / 180) ** 2, flat = clamp(now.s - 7) * (1 - 1.5 * recipe(now.s, 0).ball * clamp(now.s - 7));
   galaxy.layers.soft.uniforms.uDim.value = 1 - 0.6 * side * flat;
   galaxy.layers.sharp.uniforms.uDim.value = 1 - 0.55 * side * flat;
-  galaxy.layers.dust.uniforms.uDim.value = 1 + 5 * side;
+  galaxy.layers.dust.uniforms.uDim.value = 1 + 8 * side * side;
 
   skyCamera.rotation.y = 2.4 + (still ? 0 : sec * 0.003);
   background.update(sec, renderer.getPixelRatio(), still);

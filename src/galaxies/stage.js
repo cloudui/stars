@@ -77,6 +77,8 @@ function fill(L, rec, kind) {
         if (knot) R = Math.max(rin, KNOTS[Math.floor(e2 * KNOTS.length)] * h * 4.6);
         if (arm) {
           th = Math.log(Math.max(R, rin) / rin) / tanp + (r6 < 0.5 ? 0 : Math.PI) + (r7 < rec.more * 0.45 ? Math.PI / 2 : 0);
+          // Late spirals are patchy: each arm is cut into stretches, and each stretch is turned a little out of line.
+          if (rec.more > 0) th += (fract(Math.sin(Math.floor(R / (h * 0.8)) * 12.9898 + Math.floor(r6 * 2) * 78.233 + Math.floor(r7 * 4) * 37.719) * 43758.5453) - 0.5) * 0.75 * rec.more;
           // Spread across the arm, not along it. Dust lies along the arm's inside edge.
           const wide = dust ? 0.03 : knot ? 0 : young ? 0.022 + 0.04 * rec.more + 0.03 * R : 0.06 + 0.03 * R;
           R = Math.max(0.01, R + g1 * wide - (dust ? 0.035 : 0));
@@ -88,6 +90,8 @@ function fill(L, rec, kind) {
           c = pink ? PINK : e3 > 0.6 ? WHITE : BLUE;
           sz = soft ? (pink ? 0.03 : 0.06) : pink ? 0.016 : 0.011; al = soft ? (pink ? 0.07 : 0.03) : pink ? 0.55 : 0.34;
         }
+        // A late spiral has no yellow middle: its old stars thin out toward the center.
+        if (!young && !dust && R < h) al *= 1 - 0.6 * rec.more * (1 - R / h);
         if (dust) { sz = 0.045 + e3 * 0.04; al = (arm ? 0.11 : 0.05) * rec.dust * Math.exp(-R / (h * 3.2)); }
       }
       if (rec.lumpy > 0) {
