@@ -19,10 +19,11 @@ import { fadeWhenMore } from '../fade.js';
 import { thumbHtml } from '../photo.js';
 import {
   KINDS, FLAVORS, RANGE, EXAMPLES, FACTS, LINKS, M_LO, M_HI, UNIVERSE,
-  CHANDRASEKHAR, NS_MIN, NS_MAX, NS_MAX_RANGE, kindFor, remnant, describe,
+  CHANDRASEKHAR, NS_MIN, NS_MAX, NS_MAX_RANGE, LAYERS, kindFor, remnant, describe,
 } from './model.js';
 import { whiteDwarfRadiusKm, neutronStarRadiusKm, horizonKm, NS_SPREAD_KM } from '../data/remnants.js';
-import { drawRemnant, fit } from './stage.js';
+import { drawRemnant, fit, layout, holeScale } from './stage.js';
+import { createHole } from './hole.js';
 import { createBody, bodyState } from './body.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -94,6 +95,8 @@ let current = null, solid = null;
 let leaving = null, trans = 1;
 // The cutaway: how far it is opened, and the layer picked out.
 let cutDeg = 100, selected = null;
+// A black hole: how much its gravity bends the light in the picture, 0 (a model) to 1 (a view).
+let bend = 1;
 
 const logScale = (lo, hi) => ({ at: (v) => lo * (hi / lo) ** v, of: (x) => Math.log(x / lo) / Math.log(hi / lo) });
 const massScale = logScale(M_LO, M_HI);
@@ -184,6 +187,8 @@ function render() {
   $('mOut').textContent = mass(S.m);
   $('play').hidden = S.kind === 'bh';
   $('ctlCut').hidden = S.kind === 'bh';
+  $('ctlBend').hidden = S.kind !== 'bh';
+  $('bendOut').textContent = bend < 0.03 ? 'off' : bend > 0.97 ? 'in full' : `${Math.round(bend * 100)}%`;
   $('play').textContent = S.playing ? 'Pause' : 'Play';
   $('play').setAttribute('aria-pressed', String(S.playing));
   $('ctlB').classList.toggle('spinCtl', S.kind === 'bh');
@@ -274,8 +279,23 @@ function render() {
 
 let layersKey = '';
 function renderLayers(o) {
-  $('layerBox').hidden = !solid;
-  if (!solid) { selected = null; layersKey = ''; return; }
+  $('layerBox').hidden = false;
+  $('layerHint').textContent = solid ? 'Drag to turn it. Click a layer, on it or here, to read about it.' : 'Drag to turn it. Click a part to read about it. With “Bend the light” off it is a model, each part at its true size; in full it is how the hole would look.';
+  if (!solid) {
+    // A black hole's parts, from the outside in. The ergosphere exists only around one that spins.
+    const parts = Object.entries(LAYERS.bh).filter(([id]) => id !== 'ergo' || o.a > 0.02);
+    if (selected && !parts.some(([id]) => id === selected)) selected = null;
+    const key = `bh${parts.length}${selected}`;
+    if (key !== layersKey) {
+      layersKey = key;
+      $('layers').innerHTML = parts.map(([id, [name, sub, color, text]]) => `
+        <li><button type="button" data-slot="${id}" aria-pressed="${id === selected}">
+          <i style="background:${color}"></i>
+          <span>${name}<small>${id === selected ? text : sub}</small></span>
+        </button></li>`).join('');
+    }
+    return;
+  }
   if (selected && !solid.layers.some((l) => l.slot === selected)) selected = null;
   const list = solid.layers.slice().reverse(), top = list[0];
   const frozen = Math.round(o.crystal * 100);
@@ -294,11 +314,12 @@ function renderLayers(o) {
 }
 function select(slot) {
   selected = slot && slot !== selected ? slot : null;
-  if (selected && cutDeg < 20) { cutDeg = 100; $('cut').value = 100; }
+  if (selected && solid && cutDeg < 20) { cutDeg = 100; $('cut').value = 100; }
   renderLayers(current);
 }
 $('layers').addEventListener('click', (e) => { const b = e.target.closest('button[data-slot]'); if (b) select(b.dataset.slot); });
 $('cut').addEventListener('input', () => { cutDeg = Number($('cut').value); });
+$('bend').addEventListener('input', () => { bend = $('bend').value / 100; render(); });
 
 // ---------- controls ----------
 
@@ -379,11 +400,13 @@ controls.rotateSpeed = 0.7;
 // The same glow as the star page.
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.35, 0.6, 0.9));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.35, 0.6, 0.9);
+composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 const background = createBackground(scene);
 const body = createBody(scene);
+const hole = createHole(scene);
 
 // Clicking a layer on the body.
 const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -464,15 +487,23 @@ function frame(t) {
   const d = out ? leaving : { o: current, solid };
   const e = trans >= 1 ? 1 : out ? 1 - trans * 2 : trans * 2 - 1, grow = e * e * (3 - 2 * e);
   const listAlpha = String(out ? 0 : +grow.toFixed(2));
-  controls.enabled = !!d.solid;
   controls.update();
   background.update(time, renderer.getPixelRatio(), still);
   const ready = W > 0 && H > 0 && current && box.x1 > box.x0;
+  const pxPerUnit = H / (2 * Math.tan((camera.fov * Math.PI) / 360) * CAM_DIST);
+  if (!d.solid && ready) {
+    // A black hole: its disk fills the room, and the ruler under it is drawn to the same scale.
+    const L = layout(box, 270), U = holeScale(L);
+    camera.setViewOffset(W, H, W / 2 - L.cx, H / 2 - L.cy, W, H);
+    hole.draw(d.o, (U / pxPerUnit) * Math.max(grow, 0.002), grow, still ? 0 : time, bend, out ? null : selected, U * Math.max(grow, 0.002));
+    if (!out) placeLayers(L);
+  } else hole.hide();
+  // Less glow around a black hole, so the light of its disk does not gray the shadow.
+  bloom.strength = d.solid ? 0.35 : 0.16;
   if (d.solid && ready) {
     // The body sits in the middle of the free space, at the size the ruler and Earth's outline are drawn to.
     const f = fit(box, d.o);
     camera.setViewOffset(W, H, W / 2 - f.L.cx, H / 2 - f.L.cy, W, H);
-    const pxPerUnit = H / (2 * Math.tan((camera.fov * Math.PI) / 360) * CAM_DIST);
     // A ball this close looks a little wider than it is; the radius is shrunk so its outline comes out at f.R.
     const size = CAM_DIST * Math.sin(Math.atan(f.R / pxPerUnit / CAM_DIST)) * Math.max(grow, 0.002);
     body.draw(d.solid, d.o, size, cutDeg, time, out ? null : selected, still, renderer.getPixelRatio());
@@ -516,6 +547,7 @@ window.__remnants = {
   },
   get state() { return now(); },
   get S() { return { ...S, age: { ...age } }; },
-  select, body, camera,
+  select, body, hole, camera,
+  setBend(b) { bend = clamp(b); $('bend').value = bend * 100; render(); },
   get solid() { return solid; },
 };

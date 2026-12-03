@@ -4,10 +4,10 @@
     <!-- head -->
   </head>
   <body class="event remnants">
-    <canvas id="sky" aria-label="The remnant cut open to show its layers, or a black hole seen from above, for the mass chosen below"></canvas>
+    <canvas id="sky" aria-label="The remnant in 3D for the mass chosen below: a white dwarf or a neutron star cut open to show its layers, or a black hole with its disk"></canvas>
     <canvas id="stage" aria-hidden="true"></canvas>
     <div class="layers" id="layerBox" hidden>
-      <p class="hint">Drag to turn it. Click a layer, on it or here, to read about it.</p>
+      <p class="hint" id="layerHint"></p>
       <ol id="layers"></ol>
     </div>
 
@@ -47,6 +47,10 @@
       <label class="cut" id="ctlCut">
         <span>Cut open</span>
         <input id="cut" type="range" min="0" max="180" step="1" value="100" />
+      </label>
+      <label class="cut" id="ctlBend">
+        <span>Bend the light <output id="bendOut" for="bend"></output></span>
+        <input id="bend" type="range" min="0" max="100" step="1" value="100" />
       </label>
       <button id="play" type="button" aria-pressed="false">Play</button>
       <label class="mass" id="ctlB">

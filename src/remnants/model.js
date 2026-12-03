@@ -366,18 +366,23 @@ export function describe(o) {
     phase: spin[0].toUpperCase() + spin.slice(1),
     what: 'What is left when the core of a very massive star collapses and nothing stops it: a region of space that nothing, not even light, can leave.',
     why: 'Nothing can hold it up. Any pressure that pushes back is a form of energy, and in Einstein’s gravity energy weighs something: pushing harder only adds to the pull it is fighting. Past the neutron-star limit the collapse cannot stop, and the star falls inside its own event horizon, the surface from which not even light can get back out.',
-    honest: 'Seen from straight above the disk. The horizon, the photon orbit and the innermost stable orbit are drawn at the radii general relativity gives them for this spin (in the usual coordinates; in curved space, distances measured with a ruler would differ). A black hole’s shape depends only on its spin; mass only sets the scale, so the picture stays the same and the ruler changes. Light bending is not drawn, so this is a map, not a view: a real black hole looks larger and lopsided. The disk is drawn for every black hole, though many have none.',
+    honest: 'The horizon, the ergosphere, the photon orbit and the innermost stable orbit are drawn at the radii general relativity gives them for this spin (in the usual coordinates; in curved space, distances measured with a ruler would differ). A black hole’s shape depends only on its spin; mass only sets the scale, so the picture stays the same and the ruler changes. With the light unbent this is a model, not a view. The bending is worked out for a hole with no spin and from close by: a spinning hole’s shadow is nearly the same size, a little flattened on one side, and its disk would show closer in. The stars behind are not bent, and the ruler holds only with the light unbent. The disk’s colors and streaks are a drawing, slowed down a great deal, and it is drawn for every black hole, though many have none.',
   };
 }
 
-/** Text for each ring of the black hole's map: [name, sub]. The layers of white dwarfs and neutron stars are in ../data/remnantLayers.js. */
+/** Text for each part of the black hole, from the outside in: [name, sub, color in the list, text when picked]. The layers of white dwarfs and neutron stars are in ../data/remnantLayers.js. */
 export const LAYERS = {
   bh: {
-    horizon: ['Event horizon', 'nothing inside can get out'],
-    photon: ['Photon orbit', 'light can circle here, but not stay'],
-    isco: ['Innermost stable orbit', 'the disk’s inner edge: closer in, gas plunges'],
-    ergo: ['Ergosphere', 'here nothing can stand still: space itself is dragged around'],
-    disk: ['Accretion disk', 'gas heated to millions of degrees as it spirals in'],
+    disk: ['Accretion disk', 'gas heated to millions of degrees as it spirals in', '#ffa860',
+      'Gas spiraling in, heated by friction to millions of degrees and hottest at its inner edge. With the light bent, the far side of the disk shows over the top of the hole and under it: its light is pulled around on the way to you. The side turning toward you looks brighter.'],
+    isco: ['Innermost stable orbit', 'the disk’s inner edge: closer in, gas plunges', '#ffc65c',
+      'The closest anything can circle without falling in. Inside it no orbit is stable, so gas plunges from here: this is the disk’s inner edge. The faster the hole spins, the closer in it lies.'],
+    photon: ['Photon orbit', 'light can circle here, but not stay', '#efe8d8',
+      'Here gravity bends light into a circle. The orbit is unstable: the slightest nudge sends the light in or out. Light that skims it on the way to you makes the thin bright ring at the edge of the shadow.'],
+    ergo: ['Ergosphere', 'here nothing can stand still: space itself is dragged around', '#be9fff',
+      'Space itself is dragged around with the spin, faster than light could move against it, so nothing here can stand still. Unlike the horizon, things can still leave, and can carry off some of the hole’s spin energy. It is widest at the equator and meets the horizon at the poles.'],
+    horizon: ['Event horizon', 'nothing inside can get out', '#000',
+      'The surface of no return. With the light bent you never see it: light aimed anywhere near it is swallowed, so what shows is a dark shadow about two and a half times wider.'],
   },
 };
 
