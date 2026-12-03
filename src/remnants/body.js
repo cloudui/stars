@@ -78,6 +78,10 @@ export function createBody(scene) {
       star.group.visible = star.glow.visible = true;
       state.size = size;
       star.update(state, cutDeg, time, selected, still, pixelRatio);
+      // The body is drawn several times larger here than on the star page, where the glow is sized to reach well past
+      // a small star. At that size it would wash out the whole sky and the text over it, so it is kept close and fainter.
+      star.glow.scale.setScalar(size * 3.2);
+      star.glow.material.opacity *= 0.55;
       const ns = o.kind === 'ns';
       field.visible = ns;
       if (!ns) return;

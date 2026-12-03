@@ -90,6 +90,8 @@ const age = { wd: 1e9, ns: 1000 };
 const S = { kind: 'wd', m: 0.6, flavor: 'pulsar', a: 0, ex: null, playing: false };
 // The remnant as last worked out, which the stage draws every frame, and the same thing as a body to draw in 3D.
 let current = null, solid = null;
+// The change from one kind to another: what is on its way out, and how far along (0 to 1; 1 is done).
+let leaving = null, trans = 1;
 // The cutaway: how far it is opened, and the layer picked out.
 let cutDeg = 100, selected = null;
 
@@ -255,6 +257,13 @@ function render() {
     url.search = S.ex ? `?r=${S.ex}` : `?m=${+S.m.toPrecision(3)}${S.kind === 'ns' && S.m < CHANDRASEKHAR ? '&k=ns' : ''}${S.kind === 'ns' && S.flavor !== 'pulsar' ? `&f=${S.flavor}` : ''}${S.kind === 'bh' ? `&a=${+S.a.toFixed(3)}` : `&t=${+age[S.kind].toPrecision(2)}`}`;
     history.replaceState(null, '', url);
   }
+  // A change of kind is a change of view (another scale, and for a black hole another kind of drawing),
+  // so the old one shrinks to a point and the new one grows out of it, instead of one frame cutting to the next.
+  if (current && current.kind !== o.kind && !still) {
+    const showingOld = trans < 0.5 && leaving;
+    if (!showingOld) leaving = { o: current, solid };
+    trans = trans >= 1 ? 0 : trans < 0.5 ? trans : 1 - trans;
+  }
   current = o;
   solid = o.kind === 'bh' ? null : bodyState(o);
   renderLayers(o);
@@ -419,7 +428,7 @@ function placeLayers(L) {
   const css = L.below
     ? `left:${box.x0 + 4}px;width:${box.x1 - box.x0 - 8}px;top:${L.below.top - 20}px;max-height:${Math.max(60, box.y1 - L.below.top + 20)}px`
     : `left:${L.lx - 6}px;width:${Math.min(300, L.lw)}px;top:${L.cy}px;max-height:${box.y1 - box.y0 - 20}px;transform:translateY(-50%)`;
-  if (css !== placed) { el.style.cssText = placed = css; el.classList.toggle('below', !!L.below); }
+  if (css !== placed) { const o = el.style.opacity; el.style.cssText = placed = css; el.style.opacity = o; el.classList.toggle('below', !!L.below); }
 }
 function resize() {
   const dpr = Math.min(devicePixelRatio, 2);
@@ -449,23 +458,30 @@ function frame(t) {
     if (v >= 1) S.playing = false;
     render();
   }
-  controls.enabled = !!solid;
+  if (trans < 1) trans = Math.min(1, trans + dt / 0.7);
+  // What is drawn this frame, and at what share of its size: the one leaving for the first half of a change.
+  const out = trans < 0.5 && leaving;
+  const d = out ? leaving : { o: current, solid };
+  const e = trans >= 1 ? 1 : out ? 1 - trans * 2 : trans * 2 - 1, grow = e * e * (3 - 2 * e);
+  const listAlpha = String(out ? 0 : +grow.toFixed(2));
+  controls.enabled = !!d.solid;
   controls.update();
   background.update(time, renderer.getPixelRatio(), still);
   const ready = W > 0 && H > 0 && current && box.x1 > box.x0;
-  if (solid && ready) {
+  if (d.solid && ready) {
     // The body sits in the middle of the free space, at the size the ruler and Earth's outline are drawn to.
-    const f = fit(box, current);
+    const f = fit(box, d.o);
     camera.setViewOffset(W, H, W / 2 - f.L.cx, H / 2 - f.L.cy, W, H);
     const pxPerUnit = H / (2 * Math.tan((camera.fov * Math.PI) / 360) * CAM_DIST);
     // A ball this close looks a little wider than it is; the radius is shrunk so its outline comes out at f.R.
-    const size = CAM_DIST * Math.sin(Math.atan(f.R / pxPerUnit / CAM_DIST));
-    body.draw(solid, current, size, cutDeg, time, selected, still, renderer.getPixelRatio());
-    placeLayers(f.L);
+    const size = CAM_DIST * Math.sin(Math.atan(f.R / pxPerUnit / CAM_DIST)) * Math.max(grow, 0.002);
+    body.draw(d.solid, d.o, size, cutDeg, time, out ? null : selected, still, renderer.getPixelRatio());
+    if (!out) placeLayers(f.L);
   } else body.hide();
+  if ($('layerBox').style.opacity !== listAlpha) $('layerBox').style.opacity = listAlpha;
   composer.render();
   ctx.clearRect(0, 0, W, H);
-  if (ready) drawRemnant(ctx, box, current, still ? 0 : time);
+  if (ready) drawRemnant(ctx, box, d.o, still ? 0 : time, grow);
   requestAnimationFrame(frame);
 }
 

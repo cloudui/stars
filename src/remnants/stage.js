@@ -100,7 +100,7 @@ export function layout(box, labelW) {
  * and the scale. The 3D body is drawn to this, and so are the ruler and Earth's outline.
  */
 export function fit(box, o) {
-  const L = layout(box, o.kind === 'wd' ? 250 : 270);
+  const L = layout(box, 270);
   if (o.kind === 'wd') {
     // The scale is set so a white dwarf of 0.6 Suns or lighter fills most of the room; heavier ones are drawn smaller.
     const pxPerKm = (L.room * 0.9) / Math.max(o.radiusKm, 8700);
@@ -191,10 +191,16 @@ function blackHole(box, o, time) {
 }
 
 /** Draw the remnant `o` into the free part of the window, box = { x0, x1, y0, y1 }. */
-export function drawRemnant(ctx, box, o, time) {
+export function drawRemnant(ctx, box, o, time, s = 1) {
   g = ctx;
   g.save();
   g.beginPath(); g.rect(box.x0 - 12, box.y0 - 12, box.x1 - box.x0 + 24, box.y1 - box.y0 + 24); g.clip();
+  // While one kind gives way to another (s under 1): everything fades, and a black hole shrinks to its center.
+  g.globalAlpha = s;
+  if (s < 1 && o.kind === 'bh') {
+    const { cx, cy } = layout(box, 270);
+    g.translate(cx, cy); g.scale(s, s); g.translate(-cx, -cy);
+  }
   if (o.kind === 'wd') whiteDwarf(box, o);
   else if (o.kind === 'ns') neutronStar(box, o);
   else blackHole(box, o, time);

@@ -1,9 +1,12 @@
 /* The stellar remnants page. Reuses the panels, dock and type from style.css and event.css. */
-body.remnants .dock { padding: 12px 18px; gap: 16px; align-items: center; }
+body.remnants .dock { padding: 12px 18px; gap: 10px 16px; align-items: center; flex-wrap: wrap; }
 body.remnants .choice { flex: none; }
 body.remnants .choice button { padding: 6px 11px; }
 body.remnants .choice[hidden] { display: none; }
 body.remnants .mass { flex: 1 1 180px; margin-bottom: 0; min-width: 0; }
+/* The mass slider keeps one width and place whatever else the dock shows. The neutron star's chooser appears beside it
+   as the slider crosses into neutron stars; if that moved or resized the slider under the pointer, the mass would jump. */
+body.remnants #ctlM { flex: 0 0 clamp(170px, 21vw, 320px); }
 body.remnants .dock > button { margin-bottom: 0; }
 body.remnants .dock > button[hidden] { display: none; }
 /* The mass slider runs through the three kinds' colors: white dwarfs, neutron stars, black holes. */
@@ -64,9 +67,9 @@ body.remnants .rows button { padding: 4px 8px; }
 }
 
 /* The layers of the body, listed beside it (under it on a phone). */
-.layers { position: fixed; z-index: 2; overflow-y: auto; scrollbar-width: thin; }
+.layers { position: fixed; z-index: 2; overflow-y: auto; scrollbar-width: thin; text-shadow: 0 1px 10px rgba(3, 4, 10, 0.95), 0 0 3px rgba(3, 4, 10, 0.8); }
 .layers[hidden] { display: none; }
-.layers .hint { margin: 0 0 6px 8px; font-size: 12px; color: var(--faint); }
+.layers .hint { margin: 0 0 6px 8px; font-size: 12px; color: var(--dim); }
 .layers ol { list-style: none; margin: 0; padding: 0; }
 .layers button {
   display: grid; grid-template-columns: 14px 1fr; gap: 9px; width: 100%; text-align: left;
@@ -76,8 +79,8 @@ body.remnants .rows button { padding: 4px 8px; }
 .layers button:hover { background: rgba(190, 205, 240, 0.08); }
 .layers button[aria-pressed='true'] { background: rgba(3, 4, 10, 0.72); box-shadow: inset 2px 0 0 var(--gold); }
 .layers i { width: 12px; height: 12px; border-radius: 3px; margin-top: 3px; box-shadow: 0 0 0 1px rgba(239, 232, 216, 0.25); }
-.layers small { display: block; font-weight: 400; font-size: 12px; line-height: 1.4; color: var(--faint); }
-.layers button[aria-pressed='true'] small { color: var(--dim); }
+.layers small { display: block; font-weight: 400; font-size: 12px; line-height: 1.4; color: var(--dim); }
+.layers button[aria-pressed='true'] small { color: var(--bone); }
 body.remnants .cut { flex: none; margin-bottom: 0; }
 body.remnants .cut[hidden] { display: none; }
 body.remnants .cut input { width: 90px; }
