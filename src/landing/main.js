@@ -29,7 +29,7 @@ const CARDS = [
       <circle cx="104" cy="82" r="3.5" fill="#ff7a4a"/><circle cx="206" cy="82" r="2.5" fill="#ffe2c4"/>`,
   },
   {
-    href: 'star', title: 'Inside a star', tag: 'Eight real stars in 3D',
+    href: 'star', title: 'Inside a star',
     text: 'Cut open eight real stars and run their lives.',
     art: `<circle cx="110" cy="48" r="40" fill="#ffb060"/>
       <path d="M110,48L150,48A40,40 0 0 0 110,8Z" fill="#b8431c"/>
@@ -38,14 +38,14 @@ const CARDS = [
       <path d="M110,48L119,48A9,9 0 0 0 110,39Z" fill="#fff6dc"/>`,
   },
   {
-    href: 'compare', title: 'Compare stars', tag: 'Size, lifetime, brightness',
+    href: 'compare', title: 'Compare stars',
     text: 'Eight stars side by side at one scale.',
     art: `<path d="M0,74H220" stroke="rgba(190,205,240,.3)"/>
       <circle cx="26" cy="71" r="3" fill="#dbe8ff"/><circle cx="52" cy="65" r="9" fill="#ff9a5c"/>
       <circle cx="92" cy="54" r="20" fill="#fff1dc"/><circle cx="246" cy="-44" r="118" fill="#ff8a5a"/>`,
   },
   {
-    href: 'birth', title: 'How stars are born', tag: 'Five acts',
+    href: 'birth', title: 'How stars are born',
     text: 'A cold cloud collapses and lights up.',
     // A protostar seen edge-on, like L1527 in the James Webb image: the star is hidden behind a thin dark lane of
     // dust (its disk), and its light escapes up and down, lighting two hourglass lobes in the cloud. Faint jets run
@@ -71,7 +71,7 @@ const CARDS = [
       <ellipse cx="110" cy="48" rx="19" ry="2.1" fill="#0d0e18" opacity=".72" filter="url(#bLane)"/>`,
   },
   {
-    href: 'death', title: 'How stars die', tag: 'Five endings',
+    href: 'death', title: 'How stars die',
     text: 'Fade out, shed a nebula, or explode.',
     // A planetary nebula, like the Ring Nebula: the shell a dying star throws off, blue-green inside and red at
     // its ragged edge, with the white dwarf left in the middle.
@@ -89,7 +89,7 @@ const CARDS = [
       <circle cx="110" cy="48" r="7" fill="url(#dWd)"/><circle cx="110" cy="48" r="1.8" fill="#fff"/>`,
   },
   {
-    href: 'binary', title: 'Pairs of stars', tag: 'Seven real pairs',
+    href: 'binary', title: 'Pairs of stars',
     text: 'Two stars, one orbit. Swell one until it spills.',
     art: `<g fill="none" stroke="rgba(255,198,92,.5)" stroke-dasharray="2 4">
         <path d="M122,48C108,26 62,22 46,48C62,74 108,70 122,48Z"/><path d="M122,48C132,34 160,32 172,48C160,64 132,62 122,48Z"/></g>
@@ -99,7 +99,7 @@ const CARDS = [
       <circle cx="154" cy="48" r="4" fill="#dbe8ff"/>`,
   },
   {
-    href: 'typeia', title: 'Type Ia supernova', tag: 'One limit: 1.44 Suns',
+    href: 'typeia', title: 'Type Ia supernova',
     text: 'A white dwarf gains too much and is destroyed.',
     art: `<g transform="translate(126,48)">
         <circle r="38" fill="rgba(150,190,255,.08)" stroke="rgba(190,215,255,.7)" stroke-width="1.5"/>
@@ -108,7 +108,7 @@ const CARDS = [
       <circle cx="44" cy="56" r="20" fill="#ff8a5a"/>`,
   },
   {
-    href: 'nebula', title: 'Nebulae', tag: 'Five kinds of cloud',
+    href: 'nebula', title: 'Nebulae',
     text: 'Heat a star and watch a dark cloud turn blue, then red.',
     art: `<g class="blur"><ellipse cx="96" cy="50" rx="58" ry="30" fill="rgba(255,80,110,.5)"/><ellipse cx="140" cy="42" rx="40" ry="24" fill="rgba(110,150,255,.5)"/>
         <ellipse cx="84" cy="58" rx="16" ry="10" fill="rgba(3,4,10,.9)"/></g>
@@ -128,7 +128,7 @@ $('cards').innerHTML = CARD_GROUPS.map(([name, hrefs]) => `
     <h2>${name}</h2>${hrefs.map((href) => CARDS.find((c) => c.href === href)).map((c) => `
     <a class="card${c.href === 'life' ? ' lead' : ''}" href="${c.href}">
       <svg viewBox="0 0 220 96" aria-hidden="true">${c.art}</svg>
-      <small>${c.tag}</small>
+      ${c.tag ? `<small>${c.tag}</small>` : ''}
       <h3>${c.title}</h3>
       <p>${c.text}</p>
     </a>`).join('')}
