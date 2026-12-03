@@ -18,5 +18,11 @@ body.about #sky { cursor: default; pointer-events: none; }
 .tiers div { padding: 10px 0; border-top: 1px solid var(--line); }
 .tiers dt { font-size: 14.5px; margin-bottom: 2px; }
 .tiers dd { margin: 0; }
+/* The corrections log: one entry per round of fixes. */
+.log { margin: 14px 0 0; }
+.log div { padding: 12px 0; border-top: 1px solid var(--line); }
+.log dt { font-size: 14.5px; margin-bottom: 3px; }
+.log dt a { font-weight: 400; font-size: 12.5px; margin-left: 8px; white-space: nowrap; }
+.log dd { margin: 0; }
 .prose .back { margin: 28px 0 10px; }
 @media (max-width: 860px) { .prose section { padding: 16px 16px 18px; } }
