@@ -129,7 +129,7 @@ export const KINDS = {
   dark: {
     name: 'Dark nebula', short: 'Dark',
     lit: 'A cloud that blocks the light behind it',
-    text: 'A cold, dense cloud of gas and dust with no star close enough to light it. It shows only as a hole in the sky, a shape cut out of the stars or the glowing gas behind it. Inside it is 10 to 20 degrees above absolute zero, cold enough for gravity to pull it together. This is where stars are born.',
+    text: 'A cold, dense cloud of gas and dust with no star close enough to light it. It shows only as a hole in the sky, a shape cut out of the stars or the glowing gas behind it. Inside it is 10 to 20 degrees above absolute zero, cold enough for gravity to pull it together. This is where stars are born. Bring a star close and the same cloud becomes one of the next two kinds.',
     spectrum: { glow: 0, lines: {}, note: 'No light of its own in visible light. It glows faintly in the far infrared and in radio waves, which pass through the dust.' },
     examples: [
       { photo: 'horsehead', name: 'The Horsehead Nebula', sub: 'Orion, about 1,400 light-years; dark against glowing gas behind it', set: { T: 3200, d: 60 } },
@@ -141,7 +141,7 @@ export const KINDS = {
   reflection: {
     name: 'Reflection nebula', short: 'Reflection',
     lit: 'Dust scattering a star’s light',
-    text: 'A star is close enough to light the cloud, but not hot enough to make its gas glow. Dust grains scatter the starlight toward us. They scatter blue light more than red, much as air does to make the daytime sky blue, so the nebula looks bluer than the star that lights it.',
+    text: 'The same kind of cloud as a dark nebula, with a star close enough to light it but not hot enough to make its gas glow. Dust grains scatter the starlight toward us. They scatter blue light more than red, much as air does to make the daytime sky blue, so the nebula looks bluer than the star that lights it.',
     spectrum: { glow: 1, lines: {}, note: 'The star’s own spectrum, copied and tilted toward the blue: a smooth band of every color crossed by the star’s dark lines. No bright lines.' },
     examples: [
       { photo: 'pleiades', name: 'The Pleiades', sub: 'Taurus, 444 light-years; blue haze around B-type stars', set: { T: 13000, d: 2 } },
@@ -153,7 +153,7 @@ export const KINDS = {
   emission: {
     name: 'Emission nebula', short: 'Emission',
     lit: 'Gas glowing by its own light',
-    text: 'A star hotter than about 25,000 K gives off ultraviolet light strong enough to tear hydrogen atoms apart. When the electrons rejoin, the gas gives the energy back as light of a few exact colors, above all the red of hydrogen. The colors are exact because an atom can hold its electrons only at certain energies, and each step down gives off one color. Astronomers call it an H II region. Among ordinary stars only the hottest, heaviest can do it, and they are young, so an emission nebula marks a place where stars have just formed.',
+    text: 'The same kind of cloud again, with a star in or near it hot enough to make the gas itself glow. A star hotter than about 25,000 K gives off ultraviolet light strong enough to tear hydrogen atoms apart. When the electrons rejoin, the gas gives the energy back as light of a few exact colors, above all the red of hydrogen. The colors are exact because an atom can hold its electrons only at certain energies, and each step down gives off one color. Astronomers call it an H II region. Among ordinary stars only the hottest, heaviest can do it, and they are young, so an emission nebula marks a place where stars have just formed.',
     spectrum: { glow: 0.08, lines: { Ha: 1, N2: 0.3, Hb: 0.35, O3: 0.6, O3b: 0.2, S2: 0.12, He: 0.08 }, note: 'Bright lines on a dark background, the opposite of a star’s spectrum. Red hydrogen at 656 nm is strongest, which is why these nebulae photograph pink.' },
     examples: [
       { photo: 'orionNebula', name: 'The Orion Nebula', sub: '1,300 light-years; lit by Theta¹ Orionis C, 39,000 K', set: { T: 39000, d: 0 } },
@@ -165,7 +165,7 @@ export const KINDS = {
   planetary: {
     name: 'Planetary nebula', short: 'Planetary',
     lit: 'The shed layers of a dying Sun-like star',
-    text: 'A star of up to about 8 Suns ends by pushing its outer layers into space. The bare core left in the middle is so hot that its ultraviolet light makes the drifting shell glow, green-blue from oxygen and red from hydrogen. It lasts only about 20,000 years before the gas thins out and the core cools. Nothing to do with planets: they looked like planets’ disks in early telescopes.',
+    text: 'Not a cloud that was already there: gas thrown off by a dying star. A star of up to about 8 Suns ends by pushing its outer layers into space. The bare core left in the middle is so hot that its ultraviolet light makes the drifting shell glow, green-blue from oxygen and red from hydrogen. It lasts only about 20,000 years before the gas thins out and the core cools. Nothing to do with planets: they looked like planets’ disks in early telescopes.',
     spectrum: { glow: 0.05, lines: { O3: 1, O3b: 0.33, Ha: 0.75, N2: 0.35, Hb: 0.25, He: 0.04, S2: 0.06 }, note: 'Bright lines again, but here the green pair from oxygen at 496 and 501 nm is often strongest, because the central star is far hotter than any ordinary star.' },
     examples: [
       { photo: 'catseye', name: 'The Cat’s Eye Nebula', sub: 'Draco; its bright core is only about 1,000 years old', set: { age: 1000 } },
@@ -177,7 +177,7 @@ export const KINDS = {
   remnant: {
     name: 'Supernova remnant', short: 'Remnant',
     lit: 'The wreckage of an exploded star',
-    text: 'The debris of a supernova, flung out at thousands of kilometers a second. It plows into the thin gas between the stars and heats it to millions of degrees, so a young remnant shines mostly in X-rays and radio waves. As it sweeps up more gas it slows, cools and breaks into glowing threads. After about 100,000 years it has faded into the gas around it, carrying the star’s heavy elements with it.',
+    text: 'Not a cloud that was already there: the debris of a supernova, flung out at thousands of kilometers a second. It plows into the thin gas between the stars and heats it to millions of degrees, so a young remnant shines mostly in X-rays and radio waves. As it sweeps up more gas it slows, cools and breaks into glowing threads. After about 100,000 years it has faded into the gas around it, carrying the star’s heavy elements with it.',
     spectrum: { glow: 0.03, lines: { S2: 0.9, Ha: 0.8, N2: 0.5, O3: 0.7, O3b: 0.23, Hb: 0.2 }, note: 'Bright lines made by shock waves, not starlight, which shows as unusually strong sulfur at 672 nm. Electrons spiraling in magnetic fields add a smooth glow in radio waves and X-rays, and in visible light only where a pulsar powers it, as in the Crab.' },
     examples: [
       { photo: 'casa', name: 'Cassiopeia A', sub: 'About 11,000 light-years; its light arrived in the late 1600s', set: { age: 350 } },
@@ -189,7 +189,6 @@ export const KINDS = {
 };
 export { LINES };
 
-export const INTRO = 'A nebula is a cloud of gas and dust between the stars. Dark, reflection and emission nebulae are the same clouds, lit differently: by no star, by a cooler one whose light the dust scatters, or by one hot enough to make the gas glow. The other two kinds are made by dying stars.';
 
 export const FACTS = [
   '<b>Nebula is Latin for cloud.</b> Until the 1920s the word covered anything fuzzy in the sky, including what turned out to be other galaxies.',

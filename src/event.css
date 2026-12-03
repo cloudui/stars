@@ -77,6 +77,8 @@ body.event .blurb { font-size: 14px; }
   /* No star picker on these pages, so the page's name sits beside the menu button
      and the title starts on the line below it. */
   body.event .ident { top: var(--edge); }
+  /* Beside the menu button there is room for the page's name alone, not the line that explains it. */
+  .kicker .more { display: none; }
   body.event .kicker { margin: 0 0 12px 56px; height: 42px; display: flex; align-items: center; color: var(--bone); font-size: 15px; }
   body.event h1 { font-size: 24px; margin: 0 0 6px; }
   .mass { flex-basis: 100%; margin-bottom: 0; }

@@ -57,8 +57,6 @@ body.remnants .blurb.what { color: var(--bone); margin-bottom: 8px; }
 body.remnants .rows button { padding: 4px 8px; }
 
 @media (max-width: 860px) {
-  /* Beside the menu button there is room for the name alone. */
-  body.remnants .kicker .more { display: none; }
   body.remnants .dock { flex-wrap: wrap; gap: 8px 12px; padding: 10px 12px; }
   body.remnants #kinds { flex: 1 1 100%; order: 0; }
   body.remnants #flavors { flex: 1 1 100%; order: 2; }
