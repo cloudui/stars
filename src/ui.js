@@ -112,10 +112,8 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
   // The star picker: one button showing the current star, and a menu grouped by stage of life.
   const chip = (st) => `<i class="chip" style="background:${st.today.hole ? '#000' : blackbodyCss(st.today.Teff)}"></i>`;
   const nav = $('starNav'), menu = $('starMenu');
-  nav.innerHTML = `
-    <button type="button" id="starPrev" aria-label="Previous star">‹</button>
-    <button type="button" id="starBtn" aria-expanded="false" aria-controls="starMenu"><span id="starBtnName"></span><b>All ${stars.length} stars</b></button>
-    <button type="button" id="starNext" aria-label="Next star">›</button>`;
+  $('starBtn').title = `Choose one of the ${stars.length} stars`;
+  $('starAll').textContent = `All ${stars.length} stars`;
   menu.innerHTML = groups.map((g) => `
     <section><h4>${g}</h4>${stars.filter((st) => st.group === g).map((st) => `
       <button type="button" data-star="${st.id}">
@@ -126,10 +124,18 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
   const order = groups.flatMap((g) => stars.filter((st) => st.group === g));
   let current = stars[0];
   const openMenu = (open) => {
+    // The menu opens just under the name, wherever the name is.
+    if (open) {
+      const top = $('starBtn').getBoundingClientRect().bottom + 10;
+      menu.style.top = `${top}px`;
+      menu.style.maxHeight = `${innerHeight - top - 14}px`;
+    }
     menu.hidden = !open;
     $('starBtn').setAttribute('aria-expanded', String(open));
+    $('starAll').setAttribute('aria-expanded', String(open));
   };
   $('starBtn').addEventListener('click', () => openMenu(menu.hidden));
+  $('starAll').addEventListener('click', () => openMenu(menu.hidden));
   const step = (d) => onStar(order[(order.indexOf(current) + d + order.length) % order.length].id);
   $('starPrev').addEventListener('click', () => step(-1));
   $('starNext').addEventListener('click', () => step(1));
@@ -193,7 +199,6 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
     $('legend').innerHTML = st.fuels.map((f) => `<span>${dot(f)}${FUELS[f].label}</span>`).join('');
     current = st;
     $('origin').textContent = st.origin;
-    $('starBtnName').innerHTML = `${chip(st)}${st.name}`;
     for (const b of menu.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.star === st.id);
     for (const g of $('hr').querySelectorAll('g.star')) g.classList.toggle('current', g.dataset.star === st.id);
     $('hrFuture').setAttribute('d', pathOf(st.track));

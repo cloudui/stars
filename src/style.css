@@ -167,24 +167,39 @@ dt { color: var(--faint); font-size: 12.5px; }
 .seeAlso { margin-top: 8px; font-size: 13px; }
 .seeAlso a, .vitals a { color: var(--gold); text-underline-offset: 3px; }
 
-/* Top: which star. */
-.stars {
-  position: fixed; top: var(--edge); left: 50%; transform: translateX(-50%); z-index: 4;
-  display: flex; align-items: center; gap: 2px; padding: 4px;
+/* The star's name is the star picker: the name opens the menu, the arrows step through the stars. */
+/* The arrows stay beside the name, level with its last line, when a long name takes two lines. */
+.titleRow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; margin: 0 0 8px; }
+.titleRow h1 { flex: 0 1 auto; min-width: 0; margin: 0 0 0 -3px; }
+#starBtn {
+  font: inherit; letter-spacing: inherit; color: var(--bone); text-align: left; background: none; border: 0; cursor: pointer;
+  text-shadow: inherit; padding: 0 0.12em 0.04em 0.06em; margin: 0 -0.12em -0.04em -0.06em; border-radius: 10px; transition: background 0.15s;
+}
+#starBtn:hover, #starBtn[aria-expanded='true'] { background: rgba(190, 205, 240, 0.09); }
+/* A small gold chevron after the last word, so it wraps with the name. */
+#starBtn .caret {
+  display: inline-block; width: 0.3em; height: 0.3em; margin-left: 0.14em; vertical-align: 0.02em; color: var(--gold); opacity: 0.8; transition: opacity 0.15s, transform 0.15s;
+}
+#starBtn .caret svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#starBtn:hover .caret, #starBtn[aria-expanded='true'] .caret { opacity: 1; }
+#starBtn[aria-expanded='true'] .caret { transform: rotate(180deg); }
+#starBtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
+/* The same control the picker used to be, small: step back, the whole list, step on. */
+.steps {
+  flex: none; display: flex; align-items: center; gap: 2px; padding: 3px; margin-bottom: 0.35em;
   background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--line); border-radius: var(--r-bar);
 }
-.stars button { background: none; border: 0; border-radius: var(--r); padding: 6px 12px; white-space: nowrap; color: var(--dim); }
-.stars button:hover { background: rgba(190, 205, 240, 0.1); color: var(--bone); }
-#starBtn { display: flex; align-items: center; gap: 12px; color: var(--bone); padding: 6px 8px 6px 14px; }
-#starBtn b { font-weight: 500; font-size: 12.5px; color: var(--gold); background: rgba(255, 198, 92, 0.14); border-radius: 6px; padding: 3px 10px; }
-#starBtn[aria-expanded='true'] b { background: rgba(255, 198, 92, 0.3); }
-#starPrev, #starNext { font-size: 18px; line-height: 1; padding: 5px 11px 7px; }
+.steps button { background: none; border: 0; border-radius: var(--r); color: var(--dim); white-space: nowrap; }
+.steps button:hover { color: var(--bone); background: rgba(190, 205, 240, 0.12); }
+#starPrev, #starNext { font-size: 17px; line-height: 1; padding: 3px 9px 5px; }
+#starAll { font-weight: 500; font-size: 12.5px; color: var(--gold); background: rgba(255, 198, 92, 0.14); padding: 4px 10px; }
+#starAll:hover, #starAll[aria-expanded='true'] { background: rgba(255, 198, 92, 0.3); color: var(--gold); }
 
 /* The menu: every star, grouped by where it is in its life. */
 .starMenu {
-  position: fixed; z-index: 6; top: calc(var(--edge) + 50px); left: 50%; transform: translateX(-50%);
-  width: min(760px, calc(100vw - var(--edge) * 2)); max-height: calc(100vh - var(--edge) * 2 - 60px); overflow-y: auto;
+  position: fixed; z-index: 6; left: var(--edge); /* top: set under the name when it opens (src/ui.js) */
+  width: min(760px, calc(100vw - var(--edge) * 2)); overflow-y: auto; /* and max-height */
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; padding: 16px;
   background: rgba(7, 10, 22, 0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
@@ -308,26 +323,31 @@ input[type='range']::-moz-range-thumb {
 
 /* Phones. The nav folds into a menu button, and the two side panels become
    sheets opened from a pair of buttons under the title (see src/chrome.js). */
-@media (max-width: 860px) {
-  .pages {
-    position: fixed; top: var(--edge); left: var(--edge); z-index: 9;
-    flex-direction: column; align-items: stretch; gap: 2px; padding: 3px;
-  }
-  .navToggle { display: grid; place-items: center; width: 38px; height: 34px; background: none; border: 0; border-radius: var(--r); color: var(--bone); }
-  /* Folded into the menu button; opened, every group is listed in full under its label. */
-  .pages > a, .pages .group { display: none; }
-  .pages.open { background: rgba(7, 10, 22, 0.96); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); max-height: calc(100vh - 2 * var(--edge)); overflow-y: auto; }
-  .pages.open > a, .pages.open .group { display: block; }
-  .pages.open a { display: block; padding: 9px 18px 9px 12px; font-size: 15px; }
-  .pages.open .group { border-top: 1px solid var(--line); margin-top: 3px; padding-top: 3px; }
-  .pages.open .group > button { display: block; padding: 6px 12px 2px; font-size: 12px; color: var(--faint); background: none; pointer-events: none; }
-  .pages.open .group > button::after { display: none; }
-  .pages.open .menu { display: block; position: static; padding: 0; }
-  .pages.open .menu > div { background: none; border: 0; box-shadow: none; padding: 0; }
+/* The nav folded into a menu button: on phones, and on any window where the full nav would
+   run into the panel at the top right (src/chrome.js sets .fold by measuring). Opened, every
+   group is listed in full under its label. */
+.pages.fold {
+  position: fixed; top: var(--edge); left: var(--edge); z-index: 9;
+  flex-direction: column; align-items: stretch; gap: 2px; padding: 3px;
+}
+.pages.fold .navToggle { display: grid; place-items: center; width: 38px; height: 34px; background: none; border: 0; border-radius: var(--r); color: var(--bone); }
+.pages.fold > a, .pages.fold .group { display: none; }
+.pages.fold.open { background: rgba(7, 10, 22, 0.96); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); max-height: calc(100vh - 2 * var(--edge)); overflow-y: auto; }
+.pages.fold.open > a, .pages.fold.open .group { display: block; }
+.pages.fold.open a { display: block; padding: 9px 18px 9px 12px; font-size: 15px; }
+.pages.fold.open .group { border-top: 1px solid var(--line); margin-top: 3px; padding-top: 3px; }
+.pages.fold.open .group > button { display: block; padding: 6px 12px 2px; font-size: 12px; color: var(--faint); background: none; pointer-events: none; }
+.pages.fold.open .group > button::after { display: none; }
+.pages.fold.open .menu { display: block; position: static; padding: 0; }
+.pages.fold.open .menu > div { background: none; border: 0; box-shadow: none; padding: 0; }
+/* Folded on a wide window: the text starts under the menu button, as on phones. */
+body.navFold .ident { top: calc(var(--edge) + 52px); }
 
-  /* Above the star picker (4), so the menu inside it opens over the picker. */
+@media (max-width: 860px) {
+  /* Above the picture's labels; the star menu (6) still opens over it. */
   .ident { left: var(--edge); right: var(--edge); width: auto; top: calc(var(--edge) + 52px); bottom: auto; gap: 8px; z-index: 5; }
   h1 { font-size: 32px; margin: 0 0 4px; }
+  .titleRow { margin: 0 0 4px; }
   .phase { font-size: 17px; }
   .about { flex: none; overflow: visible; }
   .about.more { mask-image: none; }

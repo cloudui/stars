@@ -27,9 +27,9 @@ function initNav() {
   const show = (g, on) => { g.classList.toggle('open', on); g.firstElementChild.setAttribute('aria-expanded', String(on)); };
   for (const g of groups) {
     // With a mouse: open while the pointer is over the group, and close when it leaves.
-    g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !phone.matches) { shut(g); show(g, true); } });
+    g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !nav.classList.contains('fold')) { shut(g); show(g, true); } });
     g.addEventListener('pointerleave', (e) => {
-      if (e.pointerType !== 'mouse' || phone.matches) return;
+      if (e.pointerType !== 'mouse' || nav.classList.contains('fold')) return;
       show(g, false);
       if (g.contains(document.activeElement)) document.activeElement.blur();
     });
@@ -40,6 +40,29 @@ function initNav() {
     g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget)) show(g, false); });
   }
   addEventListener('pointerdown', (e) => { if (!nav.contains(e.target)) { open(false); shut(); } });
+
+  // Folded into the menu button on phones, and on any window where the full nav would run
+  // into the panel at the top right. Measured, not a fixed width, since the nav grows with the site.
+  const blockers = [...document.querySelectorAll('.panel')];
+  function fold() {
+    let on = phone.matches;
+    if (!on) {
+      nav.classList.remove('fold');
+      document.body.classList.remove('navFold');
+      const r = nav.getBoundingClientRect();
+      on = blockers.some((el) => {
+        const b = el.getBoundingClientRect();
+        return b.width > 0 && b.top < r.bottom + 8 && b.bottom > r.top && b.left - 12 < r.right;
+      });
+    }
+    if (!on) open(false);
+    nav.classList.toggle('fold', on);
+    document.body.classList.toggle('navFold', on && !phone.matches);
+  }
+  fold();
+  addEventListener('resize', fold);
+  phone.addEventListener('change', fold);
+  document.fonts?.ready.then(fold);
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { open(false); shut(); document.activeElement?.blur?.(); } });
 }
 
@@ -67,7 +90,7 @@ function initSheets() {
   document.body.append(sheet);
   const order = [...about.children];
   const extra = [...ident.querySelectorAll(':scope > .hr, :scope > .toSheet')];
-  const moved = [...order.filter((el) => !el.matches('h1, .phase, .kicker')), ...extra];
+  const moved = [...order.filter((el) => !el.matches('h1, .titleRow, .phase, .kicker')), ...extra];
   function fold() {
     if (phone.matches) sheet.append(...moved);
     else { about.append(...order); ident.append(...extra); }

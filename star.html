@@ -10,13 +10,16 @@
     <div id="scaleBar" hidden><i></i><b id="scaleLen"></b><span>Everything is at one scale, except the glow, nebulae, debris and beams.</span></div>
     <div id="tip" hidden></div>
 
-    <nav class="stars" id="starNav" aria-label="Choose a star"></nav>
     <div class="starMenu" id="starMenu" hidden></div>
 
     <section class="ident">
       <!-- nav -->
       <div class="about" data-tab="Facts">
-      <h1 id="starName"></h1>
+      <!-- The star's name is the star picker: click it for the menu, or step with the arrows. -->
+      <div class="titleRow" id="starNav" role="group" aria-label="Choose a star">
+        <h1><button type="button" id="starBtn" aria-expanded="false" aria-controls="starMenu"><span id="starName"></span><i class="caret" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M1.5,3.5 5,7 8.5,3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button></h1>
+        <span class="steps"><button type="button" id="starPrev" aria-label="Previous star">‹</button><button type="button" id="starAll" aria-expanded="false" aria-controls="starMenu"></button><button type="button" id="starNext" aria-label="Next star">›</button></span>
+      </div>
       <p class="tagline" id="tagline"></p>
       <p class="origin" id="origin"></p>
       <p class="phase" id="phase"></p>
