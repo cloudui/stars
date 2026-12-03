@@ -18,7 +18,7 @@ import { layerCss, blackbodyCss } from '../scene/star.js';
 import { fadeWhenMore } from '../fade.js';
 import { thumbHtml } from '../photo.js';
 import {
-  KINDS, FLAVORS, RANGE, EXAMPLES, FACTS, LINKS, INTRO, M_LO, M_HI, UNIVERSE,
+  KINDS, FLAVORS, RANGE, EXAMPLES, FACTS, LINKS, M_LO, M_HI, UNIVERSE,
   CHANDRASEKHAR, NS_MIN, NS_MAX, NS_MAX_RANGE, kindFor, remnant, describe,
 } from './model.js';
 import { whiteDwarfRadiusKm, neutronStarRadiusKm, horizonKm, NS_SPREAD_KM } from '../data/remnants.js';
@@ -164,7 +164,6 @@ function chartNote(o) {
 
 // ---------- the panels ----------
 
-$('intro').textContent = INTRO;
 $('kinds').innerHTML = Object.entries(KINDS).map(([id, k]) => `<button type="button" data-kind="${id}" aria-pressed="false">${k.short}</button>`).join('');
 $('flavors').innerHTML = Object.entries(FLAVORS).map(([id, f]) => `<button type="button" data-flavor="${id}" aria-pressed="false">${f.name}</button>`).join('');
 $('rows').innerHTML = EXAMPLES.map((e) => `
@@ -202,6 +201,7 @@ function render() {
   // The left column.
   $('name').textContent = KINDS[S.kind].name;
   $('lit').textContent = d.phase;
+  $('what').textContent = d.what;
   $('text').textContent = d.why;
   const vit = [['Mass', mass(o.m)]];
   if (o.kind === 'wd') {

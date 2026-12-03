@@ -319,9 +319,7 @@ export const EXAMPLES = [
 
 // ---------- the text ----------
 
-export const INTRO = 'When a star’s fusion stops, what is left is one of three kinds of object. Which one depends only on the mass left behind. Each is held up by something stranger than the last, until nothing can hold it up at all.';
-
-/** The heading line, the cause in a sentence or two, and the honesty note, for the current remnant. */
+/** The heading line, what the object is in a sentence, what holds it up, and the honesty note, for the current remnant. */
 export function describe(o) {
   if (o.kind === 'wd') {
     const typeName = { he: 'Helium white dwarf', co: 'Carbon–oxygen white dwarf', one: 'Oxygen–neon white dwarf' }[o.type];
@@ -331,12 +329,17 @@ export function describe(o) {
       : o.type === 'he'
         ? 'Held up by electrons. Packed this tightly, no two electrons can be in the same state, so most are forced to move fast whatever the temperature, and that motion pushes back: electron degeneracy pressure. Helium white dwarfs this light come only from stars stripped by a partner: no star on its own has lived long enough to leave one.'
         : 'Held up by electrons. Packed this tightly, no two electrons can be in the same state, so most are forced to move fast whatever the temperature, and that motion pushes back: electron degeneracy pressure. More mass squeezes harder, and the electrons push back only by being packed tighter, so a heavier white dwarf is smaller.';
+    const what = {
+      he: 'The helium core of a star whose outer layers were stripped away by a partner before it could fuse its helium, now cooling in space.',
+      co: 'The bare core of a star like the Sun, left behind when its fusion stops and its outer layers drift away: about a Sun’s worth of carbon and oxygen in a ball the size of Earth.',
+      one: 'The bare core of one of the heaviest stars that still end this way. It went one step further than the Sun will, fusing its carbon into oxygen and neon, and stopped there.',
+    }[o.type];
     let phase = typeName;
     if (o.crystal > 0.8) phase += ', mostly frozen solid';
     else if (o.crystal > 0) phase += ', freezing from the center';
     if (o.T < 4500 && o.crystal > 0.95) phase = `${typeName}, fading toward a black dwarf`;
     return {
-      phase, why,
+      phase, what, why,
       honest: 'The white dwarf and Earth are drawn to one scale. The helium and hydrogen layers are drawn far thicker than they are (about a hundredth and a ten-thousandth of the mass). The colors inside are a temperature scale tinted by layer, not what an eye would see; the glow around it is not to scale. Sizes are for cold white dwarfs; real ones are a few percent wider, and the lightest up to a quarter. Cooling follows published models; below 0.6 Suns it uses the 0.6-Sun track, and real helium white dwarfs probably cool more slowly. Below 4,000 K the temperatures are extrapolated.',
     };
   }
@@ -354,12 +357,14 @@ export function describe(o) {
     }[o.flavor];
     return {
       phase: flavorPhase, why,
+      what: 'The collapsed core of a massive star, left behind by a supernova: more mass than the Sun, crushed into a ball of neutrons about 24 km across.',
       honest: 'The neutron star is drawn to scale with its ruler; the glow, the beams and the field lines are not, and the spin is shown slowed down. The crust is drawn at its real depth, the pasta and the atmosphere thicker than they are, and the size of the unknown inner core is a guess. The colors inside are tints to tell the layers apart. Its width depends on what its matter is, which is not known: the curve is a representative one, within about a kilometer of the measured stars. The layers follow the standard picture. Spin-down uses the simplest rule (a spinning magnet in empty space); real pulsars stray from it by a factor of a few. Old neutron stars are often warmer than cooling alone allows, so temperatures past about a million years are uncertain.',
     };
   }
   const spin = o.a < 0.01 ? 'not spinning' : o.a > 0.99 ? 'spinning almost as fast as a black hole can' : `spinning at ${Math.round(o.a * 100)}% of the most it can`;
   return {
     phase: spin[0].toUpperCase() + spin.slice(1),
+    what: 'What is left when the core of a very massive star collapses and nothing stops it: a region of space that nothing, not even light, can leave.',
     why: 'Nothing can hold it up. Any pressure that pushes back is a form of energy, and in Einstein’s gravity energy weighs something: pushing harder only adds to the pull it is fighting. Past the neutron-star limit the collapse cannot stop, and the star falls inside its own event horizon, the surface from which not even light can get back out.',
     honest: 'Seen from straight above the disk. The horizon, the photon orbit and the innermost stable orbit are drawn at the radii general relativity gives them for this spin (in the usual coordinates; in curved space, distances measured with a ruler would differ). A black hole’s shape depends only on its spin; mass only sets the scale, so the picture stays the same and the ruler changes. Light bending is not drawn, so this is a map, not a view: a real black hole looks larger and lopsided. The disk is drawn for every black hole, though many have none.',
   };
