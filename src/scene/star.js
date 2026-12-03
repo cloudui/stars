@@ -132,15 +132,30 @@ function flareTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+// The noise on the supernova's shells is costly (three sums of four octaves for every
+// pixel, on spheres drawn front and back that fill the screen) and depends only on the
+// direction, so each shell's is drawn once into a cube texture and read from there
+// (until 2026-12-03 it was computed every frame and drifted very slowly; side by side the two
+// could not be told apart):
+// warp in red, filaments in green, the red-violet patches in blue.
+const SHELL_BAKE_FRAG = /* glsl */ `
+varying vec3 vPos; uniform float uSeed;
+${NOISE_GLSL}
+void main(){
+  vec3 d = normalize(vPos);
+  float warp = fbm(d*2.5 + uSeed);
+  gl_FragColor = vec4(warp, fbm(d*5. + warp*2. + uSeed), fbm(d*3.+7.+uSeed), 1.);
+}`;
+
 const SHELL_FRAG = /* glsl */ `
 varying vec3 vPos; varying vec3 vN; varying vec3 vView;
 uniform float uTime, uOpacity, uAge, uSeed, uShock;
-${NOISE_GLSL}
+uniform samplerCube uNoise;
 void main(){
   float mu = min(1., abs(dot(normalize(vN), normalize(vView))));
   vec3 d = normalize(vPos);
-  float warp = fbm(d*2.5 + uSeed);
-  float n = fbm(d*5. + warp*2. + uSeed + uTime*.015);
+  vec3 baked = textureCube(uNoise, d).rgb;
+  float warp = baked.r, n = baked.g, patches = baked.b;
   float ridge = pow(clamp(1. - abs(2.*n - 1.), 0., 1.), 7.);
   vec3 col; float a;
   if(uShock > .5){
@@ -152,12 +167,26 @@ void main(){
     // The star's own layers, torn into filaments. Colors follow what glows:
     // oxygen blue-green, hydrogen and sulfur red-orange.
     vec3 cool = mix(vec3(1.,.38,.1), vec3(.12,.75,.62), smoothstep(.4,.62,warp));
-    cool = mix(cool, vec3(.8,.12,.3), smoothstep(.55,.8,fbm(d*3.+7.+uSeed)));
+    cool = mix(cool, vec3(.8,.12,.3), smoothstep(.55,.8,patches));
     col = mix(vec3(1.,.92,.75), cool, smoothstep(0.,.3,uAge));
     a = ridge*(.5+.8*(1.-mu)) + pow(1.-mu,2.)*.12*n;
   }
   gl_FragColor = vec4(col*a*uOpacity, 1.);
 }`;
+
+/** Draws a shell's noise into a cube texture, once, the first time the shell is drawn. */
+function bakeShellNoise(renderer, seed) {
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(
+    new THREE.SphereGeometry(10, 64, 32),
+    new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { uSeed: { value: seed } }, vertexShader: VERT, fragmentShader: SHELL_BAKE_FRAG }),
+  ));
+  const half = renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float');
+  const target = new THREE.WebGLCubeRenderTarget(512, { type: half ? THREE.HalfFloatType : THREE.UnsignedByteType, generateMipmaps: false });
+  new THREE.CubeCamera(1, 100, target).update(renderer, scene);
+  scene.children[0].geometry.dispose(); scene.children[0].material.dispose();
+  return target.texture;
+}
 
 export class Star {
   constructor(scene) {
@@ -258,13 +287,14 @@ export class Star {
     this.shells = [[1, 0, 1], [0, 3.1, 0.8], [0, 11.7, 0.56]].map(([shock, seed, size]) => {
       const u = {
         uTime: this.shared.uTime, uOpacity: { value: 0 }, uAge: { value: 0 },
-        uSeed: { value: seed }, uShock: { value: shock },
+        uSeed: { value: seed }, uShock: { value: shock }, uNoise: { value: null },
       };
       const mesh = new THREE.Mesh(shellGeo, new THREE.ShaderMaterial({
         uniforms: u, transparent: true, depthWrite: false,
         blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
         vertexShader: VERT, fragmentShader: SHELL_FRAG,
       }));
+      mesh.onBeforeRender = (renderer) => { if (!u.uNoise.value) u.uNoise.value = bakeShellNoise(renderer, seed); };
       mesh.visible = false;
       scene.add(mesh);
       return { mesh, u, size, shock };
