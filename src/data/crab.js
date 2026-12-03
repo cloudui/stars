@@ -96,7 +96,7 @@ export default makeStar({
     sn: { name: 'Supernova of 1054', set: 'collapse',
       blurb: 'The iron core collapses into a ball of neutrons in under a second and the rest of the star is blown away.' },
     young: { name: 'Newborn neutron star', set: 'ns',
-      blurb: 'Born at tens of billions of degrees and spinning perhaps 50 times a second. It cools by pouring out neutrinos.' },
+      blurb: 'Born at tens of billions of degrees and spinning perhaps 50 times a second: the core kept its spin as it shrank from thousands of kilometers across to about 24, like a skater pulling in their arms. It cools by pouring out neutrinos.' },
     psr: { name: 'Pulsar', set: 'ns',
       blurb: 'It is not shining by heat. Its power comes from its spin, which is slowing by about 36 billionths of a second every day. That lost energy, about 100,000 times the Sun’s output, is what keeps the whole Crab Nebula glowing.' },
     old: { name: 'Old neutron star', set: 'ns',
