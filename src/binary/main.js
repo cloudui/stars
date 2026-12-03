@@ -165,7 +165,7 @@ function update() {
   $('vitals').innerHTML = vitals.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
   const tiny = Math.min(o.R1, o.R2) / o.aR < 0.012;
-  $('honest').textContent = `Seen from above the orbit. Masses compare with the Sun. The gap and the stars are drawn at one scale${tiny ? ', except that anything too small to see is drawn as a dot a few pixels wide' : ''}. Orbits are drawn as circles and sped up, wide pairs far more than close ones; many real orbits are stretched ellipses. Star sizes and colors away from the real pairs come from rough rules for ordinary stars.`;
+  $('honest').textContent = `Seen from above the orbit. Masses compare with the Sun. The gap and the stars are drawn at one scale${tiny ? ', except that anything too small to see is drawn as a dot a few pixels wide' : ''}. Orbits are drawn as circles and sped up, wide pairs far more than close ones; many real orbits are stretched ellipses. Star sizes and colors away from the real pairs come from rough rules for ordinary stars.${o.cls === 'envelope' ? ' A common envelope does not last: the orbit shrinks within years to centuries. This is one moment of it, held still at the gap you set, so the trip time shown would not stay true for long.' : ''}`;
 
   const links = (pair?.links || []).map(([href, text]) => `<a href="${href}">${text}</a>`);
   const wd = s.k1 === 'wd' ? s.m1 : s.k2 === 'wd' ? s.m2 : 0;

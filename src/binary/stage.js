@@ -96,8 +96,13 @@ export function drawPair(g, R, s, o, phase, time, names) {
     gr.addColorStop(0, rgba(c.map((v) => v + (255 - v) * 0.4), 0.95)); gr.addColorStop(0.12, rgba(c, 0.7)); gr.addColorStop(0.8, rgba(c, 0.42)); gr.addColorStop(1, rgba(c, 0));
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
     // The wake the companion drags through the gas.
-    g.strokeStyle = 'rgba(255,240,220,.5)'; g.lineWidth = 2; g.lineCap = 'round';
-    g.beginPath(); g.arc(mu2 * S, 0, mu1 * S, -1.5, -0.08); g.stroke();
+    // Drawn as a soft streak of stirred gas that widens and fades behind it, not a hard line.
+    g.lineCap = 'butt';
+    for (let i = 0, n = 28; i < n; i++) {
+      const f = i / n, a0 = -0.05 - 1.25 * f, a1 = a0 - 1.25 / n - 0.004;
+      g.strokeStyle = `rgba(255,226,190,${(0.3 * (1 - f) ** 1.6).toFixed(3)})`; g.lineWidth = 2.5 + 9 * f;
+      g.beginPath(); g.arc(mu2 * S, 0, mu1 * S, a1, a0); g.stroke();
+    }
   } else {
     // The Roche lobes.
     g.lineWidth = 1; g.strokeStyle = 'rgba(255,198,92,.42)'; g.setLineDash([2, 4]);
@@ -194,7 +199,9 @@ export function drawPair(g, R, s, o, phase, time, names) {
     const lx = clamp(X + dx * d, R.x + half + 4, R.x + R.w - half - 4), ly = clamp(Y + dy * d + 4, R.y + 14, R.y + R.h - 52 - (lines.length - 1) * 15);
     lines.forEach(([text, color, f], i) => label(g, text, lx, ly + i * 15, color, f));
   };
-  if (o.cls !== 'envelope') below(0, Math.max(o.over1 ? o.sh.out1[36] * S : r1, 4), [[names[0], BONE, font(13, 500)]]);
+  // In a common envelope the first star is the haze around everything; what can be pointed at is its core.
+  if (o.cls === 'envelope') below(0, 6, [[`${names[0]}’s core`, BONE, font(13, 500)]]);
+  else below(0, Math.max(o.over1 ? o.sh.out1[36] * S : r1, 4), [[names[0], BONE, font(13, 500)]]);
   below(S, Math.max(o.over2 ? o.sh.out2[36] * S : r2, 4), [[names[1], BONE, font(13, 500)]]);
 
   // The balance point.
@@ -210,5 +217,6 @@ export function drawPair(g, R, s, o, phase, time, names) {
   g.strokeStyle = BONE; g.lineWidth = 1; g.beginPath();
   g.moveTo(x0, ry); g.lineTo(x0, ry + 6); g.lineTo(x1, ry + 6); g.lineTo(x1, ry); g.stroke();
   label(g, `the gap between them: ${names[2]}`, cx, ry + 22, BONE, font(12.5, 500));
-  label(g, 'dashed gold: each one’s Roche lobe · cross: the balance point', cx, ry + 37, FAINT, font(11.5));
+  label(g, o.cls === 'envelope' ? `haze: the first star’s outer gas · dashed: the two orbits${narrow ? '' : ' · streak: the companion’s wake'}`
+    : 'dashed gold: each one’s Roche lobe · cross: the balance point', cx, ry + 37, FAINT, font(11.5));
 }
