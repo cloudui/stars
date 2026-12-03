@@ -139,41 +139,27 @@ const CARDS = [
   {
     href: 'nebula', title: 'Nebulae',
     text: 'Clouds of gas and dust, where stars are born and what\u2019s left when they die.',
-    // Pillars of cold gas and dust standing in a glowing cloud, in the colors of Hubble's picture of the Eagle
-    // Nebula: the glow is teal, the pillars brown, and their tops are lit gold by hot stars off the top of the frame.
+    // The scene on the page, in the page's colors: a cloud with a star in it. Near the star the gas glows red
+    // (emission), farther off the dust scatters its blue light (reflection), and a lane of dust in front is dark.
     art: `<defs>
-        <filter id="n2Cloud" x="-20%" y="-40%" width="140%" height="180%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>
-          <feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="4" seed="5"/>
-          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3 0 0 0 -.8" result="m"/>
+        <filter id="n1Cloud" x="-20%" y="-40%" width="140%" height="180%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/>
+          <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="4" seed="8"/>
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.8 0 0 0 -.8" result="m"/>
           <feComposite in="b" in2="m" operator="in"/></filter>
-        <filter id="n2Rag" x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="3" seed="14"/>
-          <feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".35"/></filter>
-        <filter id="n2Mottle" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="31"/>
-          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3 0 0 0 -1.25"/>
-          <feComposite in="SourceGraphic" operator="in"/><feGaussianBlur stdDeviation=".8"/></filter>
-        <filter id="n2Halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2"/></filter>
-        <linearGradient id="n2Body" x1="0" y1="10" x2="0" y2="96" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="#c08a48"/><stop offset=".22" stop-color="#8a5a32"/><stop offset=".6" stop-color="#4a2a1e"/><stop offset="1" stop-color="#170c0d"/></linearGradient>
-        <linearGradient id="n2Rim" x1="0" y1="8" x2="0" y2="80" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="#fff0a8"/><stop offset=".35" stop-color="#e8c060" stop-opacity=".7"/><stop offset="1" stop-color="#c08a48" stop-opacity="0"/></linearGradient>
-        <linearGradient id="n2Fade" x1="0" y1="74" x2="0" y2="97" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
-        <mask id="n2Foot"><rect x="-20" y="-20" width="260" height="140" fill="url(#n2Fade)"/></mask>
-        <radialGradient id="n2Glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#ffc4ec" stop-opacity=".35"/><stop offset="1" stop-color="#ff9ae0" stop-opacity="0"/></radialGradient>
-        <radialGradient id="n2Spike" cx="0" cy="0" r="9" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffc4ec" stop-opacity="0"/></radialGradient>
+        <filter id="n1Dust" x="-30%" y="-60%" width="160%" height="220%">
+          <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="21"/>
+          <feDisplacementMap in="SourceGraphic" scale="16" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="2"/></filter>
+        <radialGradient id="n1Glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#dfe9ff" stop-opacity=".4"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="n1Spike" cx="0" cy="0" r="9" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe9ff" stop-opacity="0"/></radialGradient>
       </defs>
-      <g mask="url(#n2Foot)">
-        <g filter="url(#n2Cloud)">
-          <ellipse cx="96" cy="40" rx="62" ry="34" fill="#1f6f78"/><ellipse cx="160" cy="34" rx="52" ry="24" fill="#2c8a9a"/><ellipse cx="176" cy="66" rx="34" ry="16" fill="#1f6f78"/>
-          <ellipse cx="86" cy="22" rx="36" ry="20" fill="#6fc0a0"/><ellipse cx="44" cy="58" rx="30" ry="20" fill="#256a6a"/><ellipse cx="122" cy="44" rx="20" ry="14" fill="#4fa596"/></g>
-        <path d="M60,112C62,88 58,70 64,54C60,46 62,36 70,30C70,22 76,14 84,13C90,8 98,12 100,18C106,22 106,30 100,34C96,40 98,46 96,52C100,62 96,72 100,84C102,94 102,102 104,112ZM106,112C108,96 106,84 110,70C108,60 110,48 116,42C118,36 126,35 129,41C134,46 133,54 130,60C134,72 132,86 136,96L138,112ZM140,112C142,98 141,88 144,78C143,70 146,62 151,60C156,58 160,62 160,68C163,76 161,86 164,96L166,112Z" fill="none" stroke="url(#n2Rim)" stroke-width="8" opacity=".8" filter="url(#n2Halo)"/>
-        <g filter="url(#n2Rag)">
-          <path d="M60,112C62,88 58,70 64,54C60,46 62,36 70,30C70,22 76,14 84,13C90,8 98,12 100,18C106,22 106,30 100,34C96,40 98,46 96,52C100,62 96,72 100,84C102,94 102,102 104,112ZM106,112C108,96 106,84 110,70C108,60 110,48 116,42C118,36 126,35 129,41C134,46 133,54 130,60C134,72 132,86 136,96L138,112ZM140,112C142,98 141,88 144,78C143,70 146,62 151,60C156,58 160,62 160,68C163,76 161,86 164,96L166,112Z" fill="url(#n2Body)" stroke="url(#n2Rim)" stroke-width="1.5"/>
-          <path d="M60,112C62,88 58,70 64,54C60,46 62,36 70,30C70,22 76,14 84,13C90,8 98,12 100,18C106,22 106,30 100,34C96,40 98,46 96,52C100,62 96,72 100,84C102,94 102,102 104,112ZM106,112C108,96 106,84 110,70C108,60 110,48 116,42C118,36 126,35 129,41C134,46 133,54 130,60C134,72 132,86 136,96L138,112ZM140,112C142,98 141,88 144,78C143,70 146,62 151,60C156,58 160,62 160,68C163,76 161,86 164,96L166,112Z" fill="#160b0c" opacity=".7" filter="url(#n2Mottle)"/></g>
-        <g fill="#ffd6f0"><circle cx="40" cy="30" r=".7"/><circle cx="178" cy="22" r=".8"/><circle cx="190" cy="58" r=".6" opacity=".8"/><circle cx="122" cy="16" r=".6" opacity=".8"/><circle cx="34" cy="60" r=".5" opacity=".7"/></g>
-        ${glint(180, 40, .8, 'n2')}${glint(30, 14, .55, 'n2')}</g>`,
+      <g filter="url(#n1Cloud)">
+        <ellipse cx="66" cy="60" rx="42" ry="22" fill="#e8506e"/><ellipse cx="108" cy="48" rx="46" ry="30" fill="#e8506e"/><ellipse cx="92" cy="26" rx="30" ry="14" fill="#e8506e"/>
+        <ellipse cx="158" cy="36" rx="44" ry="24" fill="#6f95ff"/><ellipse cx="182" cy="60" rx="22" ry="13" fill="#6f95ff"/>
+        <ellipse cx="118" cy="46" rx="28" ry="18" fill="#ffb4a4"/></g>
+      <path d="M44,74C66,54 84,68 102,58C111,53 118,59 110,66C92,77 70,72 54,84Z" fill="#05060e" opacity=".88" filter="url(#n1Dust)"/>
+      <g fill="#fff"><circle cx="40" cy="26" r=".8" opacity=".7"/><circle cx="186" cy="70" r=".9" opacity=".8"/><circle cx="164" cy="16" r=".7" opacity=".6"/><circle cx="72" cy="20" r=".6" opacity=".5"/></g>
+      ${glint(126, 42, 1.6, 'n1')}`,
   },
 ];
 
