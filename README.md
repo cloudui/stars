@@ -4,7 +4,7 @@ A field guide to the universe: textbook diagrams you can poke. Cut a real star o
 
 **Live:** https://stars.echen.io/
 
-Six pages:
+The pages:
 
 - **Home** (`index.html`): what the site is, a card for each way in, and the eight stars as direct links.
 - **The life of a star** (`life.html`): a map of every path a star can take.

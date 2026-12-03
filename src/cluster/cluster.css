@@ -23,19 +23,37 @@ body.cluster .dock > button { margin-bottom: 0; }
 body.cluster .mass input::-webkit-slider-runnable-track { background: linear-gradient(90deg, #8db4ff, #cfe0ff 30%, #fff1dc 55%, #ffc98a 80%, #ff9a5c); }
 body.cluster .mass input::-moz-range-track { background: linear-gradient(90deg, #8db4ff, #cfe0ff 30%, #fff1dc 55%, #ffc98a 80%, #ff9a5c); }
 body.cluster .vitals small { display: block; font-size: 12px; color: var(--faint); }
-body.cluster .rows a em, body.cluster .rows button em { color: var(--gold); }
+/* Real clusters: six buttons in a row with the chosen one's details under them, so all six are in sight without scrolling. */
+.reals { display: flex; flex-wrap: wrap; gap: 4px; }
+.reals button {
+  flex: 1 1 auto; background: rgba(190, 205, 240, 0.05); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 5px 7px; color: var(--dim); font-size: 12.5px; white-space: nowrap;
+}
+/* Where six do not fit on one line (a narrow panel, a phone's sheet), two even rows of three. */
+@media (max-width: 1250px) { .reals { display: grid; grid-template-columns: repeat(3, 1fr); } }
+.reals button:hover { background: rgba(190, 205, 240, 0.1); color: var(--bone); }
+.reals button[aria-pressed='true'] { background: rgba(255, 198, 92, 0.16); border-color: rgba(255, 198, 92, 0.45); color: var(--bone); }
+/* What the dashed line and the arrowheads on the diagram are. */
+.key { color: var(--faint); font-size: 12.5px; margin-top: 8px; }
+.key span { display: block; }
+.key span.off { visibility: hidden; }
+.real { font-size: 12.5px; color: var(--faint); margin-top: 8px; min-height: 4.5em; }
+.real b { color: var(--bone); font-weight: 600; }
 .odd { color: var(--dim); font-size: 13px; margin: 8px 0 2px; padding-left: 10px; border-left: 2px solid rgba(255, 198, 92, 0.45); }
 
 /* The diagram is the point of the panel, so the panel is a little wider here. */
 @media (min-width: 861px) {
   body.cluster .panel { width: min(400px, 31vw); }
-  /* The six rows stay short so all of them can be seen under the diagram: only the chosen one shows its details. */
-  body.cluster .rows button { padding-top: 5px; padding-bottom: 5px; }
-  body.cluster .rows button:not([aria-pressed='true']) small { display: none; }
+  /* On a short window the diagram gives up some height, so the real clusters under it stay in sight. */
+  #hr { max-height: clamp(210px, calc(100vh - 537px), 340px); }
+}
+@media (min-width: 861px) and (max-height: 880px) {
+  body.cluster .hint .more { display: none; }
 }
 #hrBox { margin: 10px -6px 0; }
 #hr { display: block; width: 100%; aspect-ratio: 1 / 0.86; cursor: crosshair; touch-action: manipulation; }
-#pick { font-size: 12.5px; color: var(--dim); margin: 4px 6px 0; min-height: 4.5em; }
+/* Room for the longest caption, four lines, so picking a star moves nothing under it. */
+#pick { font-size: 12.5px; color: var(--dim); margin: 4px 6px 0; min-height: 6em; }
 #pick b { color: var(--bone); font-weight: 600; }
 #pick a { color: var(--gold); text-underline-offset: 3px; }
 
@@ -45,7 +63,11 @@ body.cluster .rows a em, body.cluster .rows button em { color: var(--gold); }
   body.cluster .ageCtl { flex: 1 1 100%; order: 3; padding-right: 0; }
   body.cluster .mass { font-size: 12px; }
   .marks button { font-size: 11px; }
-  .marks button.before { display: none; }
+  .key span.off { display: none; }
+  /* 47 Tucanae and Messier 13 are a pixel apart at this width: one tick, and the two names stacked under it. */
+  .marks { height: 38px; }
+  .marks button.before { top: 19px; padding: 1px 0 4px 8px; }
+  .marks button.before::before { display: none; }
   .marks button.after { transform: translateX(-100%); padding: 6px 0 0; }
   .marks button.after::before { left: 100%; }
   /* Moved out of the panel by main.js, to sit above the dock with the picture above it. */

@@ -23,14 +23,16 @@
 
     <aside class="panel" id="panel" data-tab="Real ones, facts">
       <h2>Its stars, sorted</h2>
-      <p class="hint">One dot per star: hotter to the left, brighter toward the top (a Hertzsprung–Russell diagram). The letters O to M are spectral types, the classes of surface temperature. An aging cluster burns down from the top.</p>
+      <p class="hint">One dot per star: hotter to the left, brighter toward the top (a Hertzsprung–Russell diagram). The letters O to M are spectral types, the classes of surface temperature.<span class="more"> An aging cluster burns down from the top.</span></p>
       <figure id="hrBox">
         <canvas id="hr" aria-label="The cluster's stars by surface temperature and brightness"></canvas>
         <figcaption id="pick"></figcaption>
       </figure>
-      <p class="note" id="counts"></p>
+      <p class="key" id="key"><span id="keyDash"></span><span id="keyHot">Arrowheads: hotter than 50,000 K, off the chart.</span></p>
       <h4>Real ones</h4>
-      <ul class="rows" id="rows"></ul>
+      <div class="reals" id="rows"></div>
+      <p class="real" id="real"></p>
+      <p class="note" id="counts"></p>
       <h4>Worth knowing</h4>
       <ul class="know" id="know"></ul>
     </aside>

@@ -89,11 +89,8 @@ function update() {
 
 $('kinds').innerHTML = Object.entries(KINDS).map(([id, k]) => `<button type="button" data-kind="${id}" aria-pressed="false">${k.short}</button>`).join('');
 $('know').innerHTML = FACTS.map((t) => `<li>${t}</li>`).join('');
-$('rows').innerHTML = REAL.map((r) => `
-  <li><button type="button" data-id="${r.id}" aria-pressed="false">
-    <i style="background:${r.kind === 'open' ? '#a9c4ff' : '#ffd9a0'}"></i>
-    <span>${r.name}<small>${r.sub}</small></span><em>${r.when}</em>
-  </button></li>`).join('');
+// Six buttons, so all of them are in sight under the diagram; the chosen one's details go under the row.
+$('rows').innerHTML = REAL.map((r) => `<button type="button" data-id="${r.id}" aria-pressed="false" title="${r.name}, ${r.when} old">${r.short}</button>`).join('');
 
 // The same clusters as marks along the slider, each at its age.
 $('marks').innerHTML = REAL.map((r) => `<button type="button" data-id="${r.id}" class="${r.id === 'm13' ? 'after' : r.id === '47tuc' ? 'before' : ''}" style="--at:${age$.of(r.age).toFixed(4)}" aria-pressed="false" title="${r.name}, ${r.when} old">${r.short}</button>`).join('');
@@ -169,7 +166,13 @@ function render() {
 
   // The right panel.
   $('pick').innerHTML = pickText();
-  $('counts').innerHTML = `Heaviest star still shining: ${masses(view.cl.stars[stats.top].m)}. Born heavier than the turnoff: ${to ? `${sig(shareAbove(to.m) * 100, 2)}% of all stars` : 'none yet'}.${view.cl.z > 0.05 ? ' Dashed line: the main sequence of stars with the Sun’s metals.' : ''}${stats.offHot ? ' Arrowheads: hotter than 50,000 K, off the chart.' : ''}`;
+  $('counts').innerHTML = `Heaviest star still shining: ${masses(view.cl.stars[stats.top].m)}. Born heavier than the turnoff: ${to ? `${sig(shareAbove(to.m) * 100, 2)}% of all stars` : 'none yet'}.`;
+  // The key is always two lines tall, so nothing under the diagram moves.
+  $('keyDash').textContent = view.cl.z > 0.05 ? 'Dashed line: the main sequence of stars with the Sun’s metals.' : 'Pale band: the main sequence, where cores fuse hydrogen.';
+  $('keyHot').classList.toggle('off', !stats.offHot);
+  $('real').innerHTML = real
+    ? `<b>${real.name}</b> · ${real.sub}`
+    : 'None of these right now. Choose one to set the age, the kind and the metals to match it.';
   for (const b of document.querySelectorAll('#rows button, #marks button')) b.setAttribute('aria-pressed', String(b.dataset.id === real?.id));
   if (shownKind !== kind) { shownKind = kind; $('stage').setAttribute('aria-label', `A ${k.name.toLowerCase()}, drawn at the age chosen below`); }
 
@@ -253,7 +256,7 @@ const box = { cx: 0, cy: 0, U: 100, dot: 1 };
 /** On a phone the diagram leaves the panel and sits above the dock, so it and the picture are seen together. */
 function fold() {
   const fig = $('hrBox');
-  if (phone.matches) document.body.append(fig); else $('panel').insertBefore(fig, $('counts'));
+  if (phone.matches) document.body.append(fig); else $('panel').insertBefore(fig, $('key'));
   view.wide = !phone.matches;
 }
 /** Work out the free part of the window, where the picture goes. */
