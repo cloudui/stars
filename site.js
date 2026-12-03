@@ -39,7 +39,7 @@ export const PAGES = {
     path: 'star', nav: 'Inside a star',
     title: 'Inside a star, through its life · Cosmodex',
     description: 'Rotate a 3D star, cut it open layer by layer and scrub through its life from birth to remnant. Nine stars from Proxima Centauri to the Crab Pulsar, with real numbers, fusion shells and an HR diagram.',
-    css: [],
+    css: ['/src/photo.css'],
   },
   'compare.html': {
     path: 'compare', nav: 'Compare stars',
@@ -51,13 +51,13 @@ export const PAGES = {
     path: 'binary', nav: 'Pairs of stars',
     title: 'Pairs of stars: orbits, Roche lobes and mass transfer · Cosmodex',
     description: 'Two stars in orbit, seen from above. Set their masses and the gap between them, swell one until it spills gas onto the other, and see what kind of pair that makes, from Sirius and Algol to Cygnus X-1.',
-    css: ['/src/event.css', '/src/binary/binary.css'],
+    css: ['/src/event.css', '/src/binary/binary.css', '/src/photo.css'],
   },
   'typeia.html': {
     path: 'typeia', nav: 'Type Ia supernovae',
     title: 'Type Ia supernovae: a white dwarf pushed past its limit · Cosmodex',
     description: 'Feed a white dwarf from a companion star, or merge two, and watch it reach the Chandrasekhar limit and destroy itself. With the light curve, what is left behind and the supernovae of 1006, 1572 and 1604.',
-    css: ['/src/event.css', '/src/typeia/typeia.css'],
+    css: ['/src/event.css', '/src/typeia/typeia.css', '/src/photo.css'],
   },
   'nebula.html': {
     path: 'nebula', nav: 'Nebulae',
@@ -75,13 +75,13 @@ export const PAGES = {
     path: 'birth', nav: 'How stars are born',
     title: 'How stars are born: from cold cloud to first light · Cosmodex',
     description: 'Watch a cold gas cloud collapse into a star. Drag the mass of the clump to see whether it becomes a brown dwarf, red dwarf, Sun-like or massive star, how long it takes, and its path on the HR diagram.',
-    css: ['/src/event.css'],
+    css: ['/src/event.css', '/src/photo.css'],
   },
   'death.html': {
     path: 'death', nav: 'How stars die',
     title: 'How stars die: mass decides everything · Cosmodex',
     description: 'One slider for a star’s birth mass decides its ending: white dwarf, planetary nebula, supernova, neutron star or black hole, with remnant masses against the Chandrasekhar and neutron-star limits.',
-    css: ['/src/event.css'],
+    css: ['/src/event.css', '/src/photo.css'],
   },
 };
 

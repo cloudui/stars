@@ -8,6 +8,15 @@
 .photoThumb:hover img, .photoThumb:focus-visible img { opacity: 1; transform: scale(1.06); }
 .photoThumb:hover, .photoThumb:focus-visible { border-color: rgba(255, 198, 92, 0.6); }
 
+/* A strip of labeled photographs in a panel. */
+.photoStrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 10px 6px; margin-top: 8px; }
+.photoStrip figure { margin: 0; min-width: 0; }
+.photoStrip .photoThumb { width: 100%; height: auto; aspect-ratio: 1; }
+.photoStrip figcaption { font-size: 11.5px; line-height: 1.3; color: var(--faint); margin-top: 4px; text-align: center; }
+.photoStrip .none { grid-column: 1 / -1; font-size: 12.5px; color: var(--faint); }
+/* In a note on the star page. */
+.notes .photoThumb.note { float: right; width: 52px; height: 52px; margin: 2px 0 4px 10px; }
+
 .photoView {
   position: fixed; inset: 0; z-index: 50;
   display: grid; grid-template-columns: minmax(0, 1fr) min(360px, 32vw); gap: var(--edge); padding: var(--edge);

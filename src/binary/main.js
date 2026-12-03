@@ -9,6 +9,7 @@ import '../chrome.js';
 import * as THREE from 'three';
 import { createBackground } from '../scene/background.js';
 import { fadeWhenMore } from '../fade.js';
+import { thumbHtml } from '../photo.js';
 import { fmtKm, fmtYears, fmtRatio, starRgb, rgba } from '../compare/common.js';
 import { KINDS, PAIRS, CLASSES, A_LO, A_HI, W_HI, AU_KM, R_SUN_KM, baseRadius, minSeparation, solve, compact } from './model.js';
 import { drawPair } from './stage.js';
@@ -83,11 +84,13 @@ function setKind(i, kind) {
 $('rows').innerHTML = PAIRS.map((p) => {
   const made = solve({ ...p, w: 1 });
   const dot = (kind, T) => (kind === 'bh' ? 'background:#000;box-shadow:inset 0 0 0 1px #ffab5c' : `background:${rgba(starRgb(T))}`);
-  return `<li><button type="button" data-pair="${p.id}" aria-pressed="false">
+  // Two of the pairs are close enough to photograph as two stars.
+  const photo = { sirius: 'sirius', alphacen: 'alphacen' }[p.id];
+  return `<li${photo ? ' class="withPhoto"' : ''}><button type="button" data-pair="${p.id}" aria-pressed="false">
       <i style="${dot(p.k1, made.T1)}"></i>
       <span>${p.name}<small>${p.tag}</small></span>
       <em>${period(made.periodYr)}</em>
-    </button></li>`;
+    </button>${photo ? thumbHtml(photo) : ''}</li>`;
 }).join('');
 $('rows').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-pair]');

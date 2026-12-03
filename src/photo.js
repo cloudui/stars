@@ -16,6 +16,11 @@ export function thumbHtml(id, cls = '') {
   return `<button type="button" class="photoThumb ${cls}" data-photo="${id}" aria-label="Photograph of ${esc(p.name)}" title="Photograph of ${esc(p.name)}"><img src="${thumbSrc(id)}" alt=""${focus} loading="lazy" decoding="async"></button>`;
 }
 
+/** A row of labeled thumbnails: items are [id, label]. */
+export function stripHtml(items) {
+  return items.map(([id, label]) => `<figure>${thumbHtml(id)}<figcaption>${label}</figcaption></figure>`).join('');
+}
+
 let view, opener = null;
 
 function build() {
@@ -69,7 +74,7 @@ export function openPhoto(id) {
   img.alt = `${p.name}: ${p.light}`;
   view.querySelector('#pvName').textContent = p.name;
   view.querySelector('.pvSee').textContent = p.see;
-  view.querySelector('.pvFacts').innerHTML = [['Width of the picture', p.width], ['Light', p.light], ['Taken with', p.taken]]
+  view.querySelector('.pvFacts').innerHTML = [[p.widthLabel || 'Width of the picture', p.width], ['Light', p.light], ['Taken with', p.taken]]
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   view.querySelector('.pvCredit').innerHTML = `Credit: ${esc(p.credit)}. ${p.license.before}<a href="${p.license.url}" target="_blank" rel="noopener">${p.license.name}</a>; resized here. <a href="${p.source}" target="_blank" rel="noopener">The original</a>.`;
   view.hidden = false;

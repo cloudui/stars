@@ -1,4 +1,5 @@
 import { R_SUN_KM, FUELS } from './data/model.js';
+import { thumbHtml } from './photo.js';
 import { rampCss, blackbodyCss } from './scene/star.js';
 
 const $ = (id) => document.getElementById(id);
@@ -180,7 +181,7 @@ export function createUI({ stars, groups, onStar, onScrub, onCut, onSelect, onPl
   function setStar(st) {
     notes = st.notable || [];
     $('notable').hidden = !notes.length;
-    $('notes').innerHTML = notes.map(([title, text]) => `<div><h3>${title}</h3><p>${text}</p></div>`).join('');
+    $('notes').innerHTML = notes.map(([title, text, photo]) => `<div>${photo ? thumbHtml(photo, 'note') : ''}<h3>${title}</h3><p>${text}</p></div>`).join('');
     if (notes.length) showNote(0);
     $('starName').textContent = st.name;
     $('tagline').textContent = st.tagline;

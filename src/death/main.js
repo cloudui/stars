@@ -7,6 +7,15 @@ import { createBackground } from '../scene/background.js';
 import { FATES, M_LO, M_HI, fateOf, outcome } from './fates.js';
 import { drawEnding, ACT_ENDS } from './stage.js';
 import { fadeWhenMore } from '../fade.js';
+import { stripHtml } from '../photo.js';
+
+// Real photographs for each ending. A helium white dwarf has none: no star that light has lived long enough to make one.
+const PHOTOS_OF = {
+  pn: [['ring', 'The Ring Nebula'], ['helix', 'The Helix Nebula'], ['catseye', 'The Cat’s Eye Nebula']],
+  edge: [['crab', 'The Crab Nebula, perhaps one']],
+  sn: [['casa', 'Cassiopeia A'], ['sn1987a', 'Supernova 1987A'], ['veil', 'The Veil Nebula']],
+  bh: [['n6946', 'A star that vanished'], ['etacar', 'Eta Carinae, a candidate']],
+};
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (id) => document.getElementById(id);
@@ -103,6 +112,7 @@ function render() {
     fateKey = f.id;
     $('fate').textContent = f.title;
     $('know').innerHTML = f.facts.map((t) => `<li>${t}</li>`).join('');
+    $('photos').innerHTML = PHOTOS_OF[f.id] ? stripHtml(PHOTOS_OF[f.id]) : '<p class="none">None to show: no star this light has lived long enough to end this way.</p>';
     $('track').innerHTML = f.acts.map((a, i) => `<div class="seg" style="flex:${ACT_ENDS[i] - (ACT_ENDS[i - 1] || 0)} 0 0"><span>${a.name}</span></div>`).join('');
     $('examples').innerHTML = f.examples.length
       ? `Watch it happen from the inside: ${f.examples.map((x) => `<a href="star?star=${x.star}&u=${x.u}">${x.name}</a>`).join(' or ')}.`

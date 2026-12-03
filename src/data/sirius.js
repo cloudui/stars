@@ -118,7 +118,7 @@ export default makeStar({
   distLy: 8.6, vmag: -1.46,
   // “Worth knowing”, shown beside the star. Checked 2026-12-03: V −1.46 against Canopus −0.74; the heliacal rising and the Nile; Sirius A is a metallic-line (Am) star, surface iron about three times the Sun's.
   notable: [
-    ['Brightest in the night sky', 'At magnitude −1.46 it is twice as bright as the next star, Canopus. Not because it is especially powerful, but because it is close: 8.6 light-years.'],
+    ['Brightest in the night sky', 'At magnitude −1.46 it is twice as bright as the next star, Canopus. Not because it is especially powerful, but because it is close: 8.6 light-years.', 'sirius'],
     ['The Nile star', 'In ancient Egypt its first appearance before dawn each summer came around the yearly flood of the Nile, and marked the start of the year.'],
     ['Dog days', 'It is the brightest star of Canis Major, the Great Dog. The Greeks and Romans blamed it for the summer heat, which is where “dog days” comes from.'],
     ['A metal-rich skin', 'Its surface shows about three times the Sun’s iron, but probably only on the surface: in its calm outer layers, light pushes some elements up while others sink.'],
