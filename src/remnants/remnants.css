@@ -86,7 +86,7 @@ body.remnants .cut { flex: none; margin-bottom: 0; }
 body.remnants .cut[hidden] { display: none; }
 body.remnants .cut input { width: 90px; }
 /* The body is turned by dragging the sky's canvas, which the other event pages leave inert. */
-body.remnants #sky { pointer-events: auto; cursor: grab; touch-action: none; }
+body.event.remnants #sky { pointer-events: auto; cursor: grab; touch-action: none; }
 @media (max-width: 860px) {
   .layers .hint { display: none; }
   .layers button { padding: 3px 6px; font-size: 12px; }
