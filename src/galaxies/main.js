@@ -34,7 +34,7 @@ function pickText() {
   const size = r.width ? ` About ${ly(r.width)} across${r.id === 'mw' ? '' : r.width < MILKY_WAY_WIDTH / 1.3 ? `, ${r.width < MILKY_WAY_WIDTH / 2.5 ? `a ${ratio(MILKY_WAY_WIDTH / r.width)} of the Milky Way’s width` : 'smaller than the Milky Way'}` : r.width > MILKY_WAY_WIDTH * 1.2 ? ', wider than the Milky Way' : ', about the Milky Way’s width'}.` : '';
   return `<b>${r.name}</b> · ${r.type}, ${r.far}.${size} ${r.text}${r.link ? ` <a href="${r.link[0]}">${r.link[1]}</a>.` : ''}`;
 }
-const ratio = (x) => (x > 12 ? 'fifteenth' : x > 4.5 ? 'fifth' : x > 3.5 ? 'quarter' : 'third');
+const ratio = (x) => (x > 12 ? 'fifteenth' : x > 7 ? 'tenth' : x > 4.5 ? 'fifth' : x > 3.5 ? 'quarter' : 'third');
 
 function render() {
   const c = classOf(want.s, want.bar), fam = FAMILIES[c.family];
@@ -72,6 +72,8 @@ function angleText() {
     text = seen === truly ? `From this side it shows its full flattening: E${truly}. Turn it toward face-on and it looks rounder.`
       : `From this angle it would be classed E${seen}. Seen from the side, its true shape is E${truly}.`;
     if (truly === 0) text = 'A true ball looks the same from every side: E0.';
+    // A real one: the catalog's number is the outline, and nobody knows the true shape behind it.
+    else if (pick && seen === truly) text = `E${truly} is the outline we see. Its true shape is not known: a flatter galaxy tipped toward us would look the same. Here it is drawn from the side.`;
   }
   if (text !== angleShown) { angleShown = text; $('then').textContent = text; $('then').hidden = !text; }
 }
@@ -135,7 +137,7 @@ scene.add(galaxy.group);
 const NAMES = ['soft', 'dust', 'sharp'];
 
 let W = 0, H = 0, dpr = 1;
-const box = { cx: 0, cy: 0, U: 100, bottom: 0 };
+const box = { cx: 0, cy: 0, U: 100, bottom: 0, fit: 100, top: 0 };
 function place() {
   const dock = document.querySelector('.dock').getBoundingClientRect();
   let x0, x1, y0, y1;
@@ -143,12 +145,13 @@ function place() {
     const top = document.querySelector('.sheetTabs')?.getBoundingClientRect().bottom ?? 150;
     x0 = 0; x1 = W; y0 = top + 6; y1 = dock.top - 40;
   } else {
-    x0 = document.querySelector('.ident').getBoundingClientRect().right - 30;
+    x0 = document.querySelector('.ident').getBoundingClientRect().right - 10;
     x1 = $('panel').getBoundingClientRect().left - 10;
     y0 = 20; y1 = dock.top - 44;
   }
   box.cx = (x0 + x1) / 2; box.cy = (y0 + y1) / 2; box.bottom = y1 + 14;
-  box.U = Math.max(60, Math.min((x1 - x0) / 2 * (phone.matches ? 1.1 : 1.15), (y1 - y0) / 2));
+  box.U = Math.max(60, Math.min((x1 - x0) / 2 * (phone.matches ? 1.1 : 1.04), (y1 - y0) / 2));
+  box.fit = Math.min((x1 - x0) / 2 - (phone.matches ? 6 : -8), (y1 - y0) / 2 - 16); box.top = y0;
   const r = fork.getBoundingClientRect();
   if (r.width && (Math.round(r.width) !== fw || Math.round(r.height) !== fh)) {
     fw = Math.round(r.width); fh = Math.round(r.height);
@@ -181,9 +184,16 @@ new ResizeObserver(place).observe(fork);
 const REACH = 1.15;
 // How far out the drawing still looks bright, which is what a real galaxy's quoted width is matched to.
 const reach = (s) => (s < 7 ? 0.72 : s < 8 ? 0.72 + 0.28 * (s - 7) : s < 12 ? 1 : 1 - 0.3 * (s - 12));
-let pxPerUnit = 100;
+// A real galaxy smaller than the Milky Way is drawn smaller, as far as it takes for the Milky Way's ring to fit
+// beside it (down to 0.3 of full size; smaller than that, the ring is left out and the words carry it).
+function zoomFor(r) {
+  if (!r || !r.width || r.id === 'mw') return 1;
+  const ring = MILKY_WAY_WIDTH / r.width * reach(r.s) * box.U * 0.82 / REACH, z = box.fit / ring;
+  return z >= 1 ? 1 : z >= 0.3 ? z : 1;
+}
+let pxPerUnit = 100, zoom = 1;
 function aim() {
-  pxPerUnit = box.U * 0.82 / REACH;
+  pxPerUnit = box.U * 0.82 / REACH * zoom;
   const dist = H / 2 / HALF / pxPerUnit;
   const T = now.tilt * Math.PI / 180, A = now.az * Math.PI / 180, c = Math.cos(A), s = Math.sin(A);
   const dy = -Math.sin(T), dz = Math.cos(T), uy = Math.cos(T), uz = Math.sin(T);
@@ -222,15 +232,17 @@ function frame(ms) {
     render();
   }
   for (const k of ['s', 'bar', 'tilt']) { if (Math.abs(now[k] - want[k]) > 0.003) { now[k] += (want[k] - now[k]) * ease; dirty = true; } else now[k] = want[k]; }
+  const z = zoomFor(real(pick));
+  if (zoom !== z) { zoom = Math.abs(zoom - z) > 0.002 ? zoom + (z - zoom) * ease : z; dirty = true; }
   const key = `${now.s.toFixed(3)} ${now.bar.toFixed(3)}`;
   if (key !== drawn) { drawn = key; galaxy.set(recipe(now.s, now.bar)); }
   if (dirty) angleText();
 
   // Seen from the side the dots pile up along the line of sight; the smooth light is turned down to match.
   const side = Math.sin(now.tilt * Math.PI / 180) ** 2, flat = clamp(now.s - 7);
-  galaxy.layers.soft.uniforms.uDim.value = 1 - 0.45 * side * flat;
-  galaxy.layers.sharp.uniforms.uDim.value = 1 - 0.3 * side * flat;
-  galaxy.layers.dust.uniforms.uDim.value = 1 + 3 * side;
+  galaxy.layers.soft.uniforms.uDim.value = 1 - 0.6 * side * flat;
+  galaxy.layers.sharp.uniforms.uDim.value = 1 - 0.55 * side * flat;
+  galaxy.layers.dust.uniforms.uDim.value = 1 + 5 * side;
 
   skyCamera.rotation.y = 2.4 + (still ? 0 : sec * 0.003);
   background.update(sec, renderer.getPixelRatio(), still);
@@ -243,7 +255,7 @@ function frame(ms) {
     dirty = false;
     const r = real(pick);
     ctx.clearRect(0, 0, W, H);
-    drawOverlay(ctx, { box, pxPerLy: r && r.width ? 2 * reach(now.s) * pxPerUnit / r.width : 0, ring: r && r.id !== 'mw' ? MILKY_WAY_WIDTH : 0 });
+    drawOverlay(ctx, { box, pxPerLy: r && r.width ? 2 * reach(now.s) * pxPerUnit / r.width : 0, ring: r && r.id !== 'mw' ? MILKY_WAY_WIDTH : 0, fit: box.fit, top: box.top });
     if (fw > 0) drawFork(fctx, fw, fh, now.s, now.bar);
   }
   requestAnimationFrame(frame);
@@ -259,6 +271,7 @@ if (real(q.get('g'))) { const r = real(q.get('g')); pick = r.id; Object.assign(w
 }
 Object.assign(now, want);
 resize();
+zoom = zoomFor(real(pick));
 render();
 fadeWhenMore(document.querySelector('.about'));
 requestAnimationFrame(frame);
@@ -267,6 +280,6 @@ window.__galaxies = {
   set(o) { if (o.s !== undefined || o.bar !== undefined) { want.s = clamp(o.s ?? want.s, 0, S_MAX); want.bar = o.bar ?? want.bar; pick = null; } if (o.tilt !== undefined) want.tilt = clamp(o.tilt, 0, 90); if (o.az !== undefined) want.az = now.az = o.az; render(); },
   load,
   get state() { return { ...want, pick, symbol: classOf(want.s, want.bar).symbol }; },
-  get view() { return { ...now }; },
+  get view() { return { ...now, zoom }; },
   layers: galaxy.layers,
 };

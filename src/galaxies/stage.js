@@ -23,7 +23,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 const seedR = rng(41);
 const KNOTS = Array.from({ length: 26 }, () => 0.16 + seedR() * 0.85);
 const CLUMPS = Array.from({ length: 16 }, (_, i) => {
-  const a = seedR() * TAU, d = i < 4 ? 0.06 + i * 0.13 : 0.1 + seedR() * 0.5;
+  const a = seedR() * TAU, d = i < 4 ? 0.14 + i * 0.1 : 0.1 + seedR() * 0.5;
   return [Math.cos(a) * d * 1.3 + 0.05, Math.sin(a) * d * 0.75, 0.035 + seedR() * seedR() * 0.14];
 });
 
@@ -60,13 +60,15 @@ function fill(L, rec, kind) {
     } else {
       const young = !dust && r1 < rec.young, inBar = !dust && !young && r1 > 1 - 0.3 * rec.bar;
       let R = h * (-Math.log(1 - 0.985 * r2) - Math.log(1 - 0.985 * r3));
-      if (R > 5.2 * h) R = h * (4.2 + r4);
+      // The disk has no rim: its outermost points fade out.
+      const edge = Math.min(1, Math.max(0, (6.4 - R / h) / 2.4));
       let th = r4 * TAU, zz = g2 * rec.thick;
       c = OLD_DISK; sz = soft ? 0.1 : 0.01; al = soft ? 0.018 : 0.22;
       if (inBar) {
         const t = e2 * 2 - 1;
-        x = Math.sign(t) * Math.pow(Math.abs(t), 0.75) * barLen; y = g1 * 0.045 * (1.3 - Math.abs(t) * 0.6); z = g2 * 0.035;
-        c = OLD; al *= 1.15;
+        // Crowded toward the middle and fading toward its ends, so the bar has no hard outline.
+        x = Math.sign(t) * Math.pow(Math.abs(t), 1.15) * barLen * 1.1; y = g1 * 0.05 * (1.3 - Math.abs(t) * 0.6); z = g2 * 0.035;
+        c = OLD; al *= 1.15 * (1 - 0.75 * Math.abs(t) ** 3);
       } else {
         const arm = dust ? e1 < rec.arms : young ? e1 < 0.3 + 0.7 * rec.arms : e1 < rec.arms * 0.35;
         if (young || dust) R = rin * 0.9 + R * 0.92;
@@ -76,13 +78,13 @@ function fill(L, rec, kind) {
         if (arm) {
           th = Math.log(Math.max(R, rin) / rin) / tanp + (r6 < 0.5 ? 0 : Math.PI) + (r7 < rec.more * 0.45 ? Math.PI / 2 : 0);
           // Spread across the arm, not along it. Dust lies along the arm's inside edge.
-          const wide = dust ? 0.03 : knot ? 0 : young ? 0.022 + 0.02 * rec.more + 0.03 * R : 0.06 + 0.03 * R;
+          const wide = dust ? 0.03 : knot ? 0 : young ? 0.022 + 0.04 * rec.more + 0.03 * R : 0.06 + 0.03 * R;
           R = Math.max(0.01, R + g1 * wide - (dust ? 0.035 : 0));
         }
         x = R * Math.cos(th); y = R * Math.sin(th); z = young || dust ? zz * 0.35 : zz;
         if (knot) { const kr = 0.02 + 0.035 * fract(e2 * 13.7); x += g1 * kr; y += (r5 + r4 + e1 - 1.5) * 2 * kr; }
         if (young) {
-          const pink = e3 > 0.93;
+          const pink = e3 > 0.93 - 0.07 * rec.lumpy;
           c = pink ? PINK : e3 > 0.6 ? WHITE : BLUE;
           sz = soft ? (pink ? 0.03 : 0.06) : pink ? 0.016 : 0.011; al = soft ? (pink ? 0.07 : 0.03) : pink ? 0.55 : 0.34;
         }
@@ -92,11 +94,11 @@ function fill(L, rec, kind) {
         // Toward the irregulars the pattern breaks up: each point drifts to one of a few clumps.
         // Old stars keep to a few wide patches; young ones gather in many small ones, and some stay loose.
         const k = CLUMPS[Math.floor(e2 * (young || dust ? CLUMPS.length : 4))], loose = fract(e1 * 7.7) < 0.3;
-        const t = rec.lumpy * (young || dust ? (loose ? 0.45 : 0.95) : 0.75), wide = young ? (loose ? 2.2 : 0.9) : 2.6, g3 = (r5 + r4 + e3 - 1.5) * 2;
+        const t = rec.lumpy * (young || dust ? (loose ? 0.45 : 0.95) : 0.7), wide = young ? (loose ? 2.2 : 0.9) : 3.8, g3 = (r5 + r4 + e3 - 1.5) * 2;
         x = mix(x, k[0] + (g1 * 1.3 + g3 * 0.5) * k[2] * wide, t); y = mix(y, k[1] + g3 * k[2] * wide * 0.8, t);
-        al *= 1 - (young && !soft && !loose ? 0.45 : 0.6) * rec.lumpy;
+        al *= 1 - (young ? (!soft && !loose ? 0.45 : 0.6) : 0.78) * rec.lumpy;
       }
-      al *= rec.disk;
+      al *= rec.disk * edge;
     }
     pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
     col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
@@ -124,16 +126,17 @@ const tx = (g, text, x, y, color, size = 12, align = 'center', weight = 400, ita
   g.fillStyle = color; g.fillText(text, x, y);
 };
 
-/** `v`: box {cx, cy, U, bottom}, pxPerLy (0 when no real galaxy is chosen), ring (light-years, or 0). */
+/** `v`: box {cx, cy, U, bottom}, pxPerLy (0 when no real galaxy is chosen), ring (light-years, or 0), fit (the
+ * widest ring that stays in the free space, pixels), top (the free space's top). */
 export function drawOverlay(g, v) {
   if (!v.pxPerLy) return;
   const { cx, cy, U, bottom } = v.box;
   if (v.ring) {
     const r = v.ring / 2 * v.pxPerLy;
-    if (r < U * 1.45 && r > 12) {
+    if (r <= v.fit + 1 && r > 12) {
       g.strokeStyle = 'rgba(255,198,92,.5)'; g.lineWidth = 1; g.setLineDash([3, 5]);
       g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke(); g.setLineDash([]);
-      tx(g, 'the Milky Way’s disk, at this scale', cx, cy - r - 8, 'rgba(255,198,92,.9)', 11.5, 'center', 400, true);
+      tx(g, 'the Milky Way’s disk, at this scale', cx, Math.max(cy - r - 8, v.top + 12), 'rgba(255,198,92,.9)', 11.5, 'center', 400, true);
     }
   }
   const want = Math.min(220, U * 0.9) / v.pxPerLy, e = 10 ** Math.floor(Math.log10(want)), m = want / e;
@@ -195,7 +198,8 @@ export function drawFork(g, w, h, s, bar) {
   g.clearRect(0, 0, w, h);
   const P = (ss, b) => { const [x, y] = forkAt(ss, b); return [x * w, y * h]; };
   g.strokeStyle = 'rgba(190,205,240,.2)'; g.lineWidth = 1; g.setLineDash([]);
-  for (const b of [0, 1]) { g.beginPath(); for (let ss = 0; ss <= S_MAX + 0.001; ss += 0.1) { const [x, y] = P(ss, b); if (!ss) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke(); }
+  // The faint middle line is the weak bar, between the two prongs.
+  for (const b of [0, 1, 0.5]) { g.strokeStyle = b === 0.5 ? 'rgba(190,205,240,.1)' : 'rgba(190,205,240,.2)'; g.beginPath(); for (let ss = 0; ss <= S_MAX + 0.001; ss += 0.1) { const [x, y] = P(ss, b); if (!ss) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke(); }
   for (const [ss, b, name] of MARKS) {
     const [x, y] = P(ss, b), up = b === 0 && ss >= 9;
     glyph(g, x, y, ss, b === 1, 'rgba(214,222,240,.9)');
