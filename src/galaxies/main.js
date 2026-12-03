@@ -41,7 +41,11 @@ function render() {
   const c = classOf(want.s, want.bar), fam = FAMILIES[c.family];
   $('s').value = want.s;
   $('sOut').textContent = `${c.symbol}, ${c.words}`;
-  for (const b of $('bars').children) { b.setAttribute('aria-pressed', String(Number(b.dataset.bar) === want.bar)); b.disabled = want.s < 7.5; }
+  // An elliptical has no bar: the chooser is switched off, and looks it, until the slider reaches S0.
+  const noBars = want.s < 7.5;
+  $('bars').classList.toggle('off', noBars);
+  $('bars').title = noBars ? 'Ellipticals have no bar. The fork divides into barred and unbarred after S0.' : '';
+  for (const b of $('bars').children) { b.setAttribute('aria-pressed', String(!noBars && Number(b.dataset.bar) === want.bar)); b.disabled = noBars; }
   for (const b of $('views').children) b.setAttribute('aria-pressed', String(want.tilt === (b.dataset.view === 'above' ? 0 : 90)));
   $('play').textContent = playing ? 'Pause' : 'Play';
   $('play').setAttribute('aria-pressed', String(playing));
@@ -75,6 +79,7 @@ function angleText() {
     if (truly === 0) text = 'A true ball looks the same from every side: E0.';
     // A real one: the catalog's number is the outline, and nobody knows the true shape behind it.
     else if (pick && seen === truly) text = `E${truly} is the outline we see. Its true shape is not known: a flatter galaxy tipped toward us would look the same. Here it is drawn from the side.`;
+    if (!pick) text += ' Ellipticals have no bar, so that choice is off until S0.';
   }
   if (text !== angleShown) { angleShown = text; $('then').textContent = text; $('then').hidden = !text; }
 }
