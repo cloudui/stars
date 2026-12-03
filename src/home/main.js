@@ -177,6 +177,7 @@ function renderMass() {
   const m = sig(mass, 3).replace(/,/g, '');
   $('sum').innerHTML = `Fuses hydrogen for about <b>${years(o.life)}</b>, then leaves a <b>${f.remnant.toLowerCase()}</b> of ${f.id === 'bh' ? 'about ' : ''}<b>${suns(o.remMass)}</b>. See <a href="birth?m=${m}">its birth</a> or <a href="death?m=${m}">its ending</a>.`;
   for (const el of map.querySelectorAll('[data-lane]')) el.classList.toggle('on', el.dataset.lane === f.id);
+  for (const b of $('fateRow').children) b.setAttribute('aria-pressed', String(b.dataset.lane === f.id));
   map.style.setProperty('--lane', LANES.find((l) => l.fate === f.id).color);
 }
 
@@ -202,6 +203,16 @@ function show(id, force) {
 }
 
 $('mass').addEventListener('input', () => setMass(massOf($('mass').value / 1000)));
+
+// Phones draw one path at a time, so a row of the five endings says the others
+// are there and jumps to one. Lightest first, as on the slider.
+const ENDS = { fade: 'Helium dwarf', pn: 'White dwarf', edge: 'Oxygen–neon dwarf', sn: 'Neutron star', bh: 'Black hole' };
+$('fateRow').innerHTML = [...LANES].reverse().map((l) =>
+  `<button type="button" data-lane="${l.fate}" style="--c:${l.color}" aria-label="${FATES.find((f) => f.id === l.fate).remnant}, ${l.mass}"><i></i>${ENDS[l.fate]}</button>`).join('');
+$('fateRow').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) setMass(LANES.find((l) => l.fate === b.dataset.lane).pick);
+});
 
 // Hovering or focusing a stage describes it below; it stays until another one is chosen,
 // so the links in the description can be reached. On touch, the first tap describes
