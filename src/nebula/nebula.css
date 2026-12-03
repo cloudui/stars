@@ -11,6 +11,7 @@ body.nebula .mass.heat input::-webkit-slider-runnable-track { background: linear
 body.nebula .mass.heat input::-moz-range-track { background: linear-gradient(90deg, #ff7a4a, #ffd9a0 22%, #fff 40%, #bcd0ff 62%, #8db4ff); }
 body.nebula .vitals small { display: block; font-size: 12px; color: var(--faint); }
 body.nebula .rows a em { color: var(--gold); }
+body.nebula .intro { color: var(--dim); font-size: 13px; line-height: 1.5; margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 
 #spectrum { width: 100%; display: block; margin-top: 10px; }
 #spectrum text { font: 400 10.5px var(--sans); fill: var(--faint); }

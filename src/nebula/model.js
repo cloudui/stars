@@ -153,7 +153,7 @@ export const KINDS = {
   emission: {
     name: 'Emission nebula', short: 'Emission',
     lit: 'Gas glowing by its own light',
-    text: 'A star hotter than about 25,000 K gives off ultraviolet light strong enough to tear hydrogen atoms apart. When the electrons rejoin, the gas gives the energy back as light of a few exact colors, above all the red of hydrogen. Astronomers call it an H II region. Among ordinary stars only the hottest, heaviest can do it, and they are young, so an emission nebula marks a place where stars have just formed.',
+    text: 'A star hotter than about 25,000 K gives off ultraviolet light strong enough to tear hydrogen atoms apart. When the electrons rejoin, the gas gives the energy back as light of a few exact colors, above all the red of hydrogen. The colors are exact because an atom can hold its electrons only at certain energies, and each step down gives off one color. Astronomers call it an H II region. Among ordinary stars only the hottest, heaviest can do it, and they are young, so an emission nebula marks a place where stars have just formed.',
     spectrum: { glow: 0.08, lines: { Ha: 1, N2: 0.3, Hb: 0.35, O3: 0.6, O3b: 0.2, S2: 0.12, He: 0.08 }, note: 'Bright lines on a dark background, the opposite of a star’s spectrum. Red hydrogen at 656 nm is strongest, which is why these nebulae photograph pink.' },
     examples: [
       { photo: 'orionNebula', name: 'The Orion Nebula', sub: '1,300 light-years; lit by Theta¹ Orionis C, 39,000 K', set: { T: 39000, d: 0 } },
@@ -189,10 +189,12 @@ export const KINDS = {
 };
 export { LINES };
 
+export const INTRO = 'A nebula is a cloud of gas and dust between the stars. Dark, reflection and emission nebulae are the same clouds, lit differently: by no star, by a cooler one whose light the dust scatters, or by one hot enough to make the gas glow. The other two kinds are made by dying stars.';
+
 export const FACTS = [
   '<b>Nebula is Latin for cloud.</b> Until the 1920s the word covered anything fuzzy in the sky, including what turned out to be other galaxies.',
-  '<b>Three kinds are one thing.</b> Dark, reflection and emission nebulae are all the same clouds of gas and dust. What differs is the star nearby: none, a cooler one, or one hot enough to ionize hydrogen.',
   '<b>The spectrum tells them apart.</b> Reflected starlight is a smooth band with dark lines. Glowing gas is a few bright lines. William Huggins used this in 1864 to show that some nebulae are gas and not unresolved stars.',
+  '<b>Nebulium.</b> The green oxygen lines were long put down to an unknown element, “nebulium”. In 1927 Ira Bowen showed they come from oxygen that has lost two electrons. An atom set up to give off that light waits about 40 seconds first. In gas as dense as air it would be hit billions of times a second and loses the energy to a collision; in a nebula’s thin gas nothing hits it, so the light comes out.',
   '<b>Why emission nebulae are red and reflection nebulae blue:</b> red is the color hydrogen gives off at 656 nm (called H-alpha); blue is what dust scatters best.',
   '<b>The gas between the stars is about 90% hydrogen atoms</b> and most of the rest helium. Dust is only about 1% of the mass, but it does nearly all the blocking of light.',
   '<b>The Orion Nebula is the nearest large stellar nursery,</b> visible to the naked eye as the middle “star” of Orion’s sword.',

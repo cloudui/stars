@@ -9,7 +9,7 @@ import '../chrome.js';
 import * as THREE from 'three';
 import { createBackground } from '../scene/background.js';
 import { fadeWhenMore } from '../fade.js';
-import { KINDS, LINES, FACTS, AGE, T_LO, T_HI, D_HI, CLOUD_R, IONIZE_T, cloud, planetary, remnant, spectralType, oxygen } from './model.js';
+import { KINDS, LINES, FACTS, INTRO, AGE, T_LO, T_HI, D_HI, CLOUD_R, IONIZE_T, cloud, planetary, remnant, spectralType, oxygen } from './model.js';
 import { drawNebula } from './stage.js';
 import { thumbHtml } from '../photo.js';
 
@@ -105,6 +105,7 @@ function drawSpectrum(shownKind, o) {
 // ---------- the panels ----------
 
 $('kinds').innerHTML = Object.entries(KINDS).map(([id, k]) => `<button type="button" data-kind="${id}" aria-pressed="false">${k.short}</button>`).join('');
+$('intro').textContent = INTRO;
 $('know').innerHTML = FACTS.map((t) => `<li>${t}</li>`).join('');
 
 let shown = '';

@@ -167,7 +167,7 @@ export const PARTS = {
   },
   bar: {
     short: 'Bar', title: 'The bulge and the bar',
-    text: 'The middle of the galaxy is a bar of mostly old, yellow and red stars roughly 25,000 to 30,000 light-years long, thickest at the center, where it swells into the bulge. Seen from the side the bulge is shaped like a box or a peanut. We look at the bar nearly end-on: its near end points about 30 degrees away from the line between us and the center. The bar turns as one piece, and its pull stirs gas inward and may drive the two main spiral arms.',
+    text: 'The middle of the galaxy is a bar of mostly old, yellow and red stars roughly 25,000 to 30,000 light-years long, thickest at the center, where it swells into the bulge. Seen from the side the bulge is shaped like a box or a peanut. We look at the bar nearly end-on: its near end points about 30 degrees away from the line between us and the center. The bar turns as one piece, and its pull stirs gas inward and may drive the two main spiral arms. Bars are not rare: a disk of stars heavy enough for its own pull to matter tends to grow one by itself within a few turns, in computer models since the 1970s, and about two in three nearby spirals have one when seen in infrared light.',
     vitals: [
       ['Length', '23,000 to 33,000 light-years <small>where the bar ends and the arms begin is disputed; the longer figure is drawn</small>'],
       ['Angle to our line of sight', '27 to 33 degrees'],
@@ -180,7 +180,7 @@ export const PARTS = {
   },
   disk: {
     short: 'Disk', title: 'The disk, thin and thick',
-    text: 'Most of the galaxy’s stars, and nearly all of its gas and dust, lie in a disk far wider than it is deep. It has two layers. The thin disk holds the Sun, the spiral arms and every young star; most of its stars stay within about 1,000 light-years of the middle plane. The thick disk is three times deeper, fainter, and made of old stars, most of them over 8 billion years old: the remains of the galaxy’s turbulent youth. Turn the view side-on to see both.',
+    text: 'Most of the galaxy’s stars, and nearly all of its gas and dust, lie in a disk far wider than it is deep. It has two layers. The thin disk holds the Sun, the spiral arms and every young star; most of its stars stay within about 1,000 light-years of the middle plane. The thick disk is three times deeper, fainter, and made of old stars, most of them over 8 billion years old: the remains of the galaxy’s turbulent youth. Turn the view side-on to see both. Why it is flat: the gas the galaxy gathered was turning. Clouds of gas that collide lose energy but not their spin, so the gas settled into a thin, spinning sheet, as the gas around a newborn star does, and new stars form in that sheet. Why the thick disk is thicker is argued over: it may have been born in a stormier, gas-rich disk, or been stirred up later by a galaxy falling in.',
     vitals: [
       ['Thin disk', 'about 1,000 light-years deep <small>the height in which its stars thin out by a factor e</small>'],
       ['Thick disk', 'about 3,000 light-years, by the same measure'],
@@ -207,7 +207,7 @@ export const PARTS = {
   },
   halo: {
     short: 'Halo', title: 'The halo of old stars',
-    text: 'Around the disk is a sparse, roughly round cloud of very old stars, reaching several times farther out than the disk. It holds only one or two stars in a hundred, but it includes the globular clusters, each a tight ball of hundreds of thousands of stars, nearly all over 10 billion years old. Much of the halo is wreckage: small galaxies the Milky Way pulled apart and absorbed. The largest, called Gaia-Sausage-Enceladus, fell in about 10 billion years ago, and the Sagittarius dwarf galaxy is being torn up now.',
+    text: 'Around the disk is a sparse, roughly round cloud of very old stars, reaching several times farther out than the disk. It holds only one or two stars in a hundred, but it includes the globular clusters, each a tight ball of hundreds of thousands of stars, nearly all over 10 billion years old. Much of the halo is wreckage: small galaxies the Milky Way pulled apart and absorbed. The largest, called Gaia-Sausage-Enceladus, fell in about 10 billion years ago, and the Sagittarius dwarf galaxy is being torn up now. Why it is round and not flat: unlike gas, stars almost never collide, so nothing drains their energy and they never settle into a disk. Halo stars keep the tilted, looping orbits they were born on or arrived with.',
     vitals: [
       ['Globular clusters', 'about 170 known <small>165 are drawn, each where it has been measured</small>'],
       ['Mass of halo stars', 'one to one and a half billion Suns'],
@@ -233,7 +233,7 @@ export const PARTS = {
   },
   center: {
     short: 'Center', title: 'Sagittarius A*',
-    text: 'At the exact center sits a black hole of 4.3 million Suns, named Sagittarius A* (said “A-star”) after the radio source that marks it. It is found by the stars that whip around it: one, called S2, completes an orbit every 16 years and passes within 120 times the distance from Earth to the Sun, at 7,700 kilometers a second. Around it is the densest crowd of stars in the galaxy. Heavy as it is, it holds less than a ten-thousandth of the galaxy’s stars’ mass and steers only its immediate surroundings.',
+    text: 'At the exact center sits a black hole of 4.3 million Suns, named Sagittarius A* (said “A-star”) after the radio source that marks it. It is found by the stars that whip around it: one, called S2, completes an orbit every 16 years and passes within 120 times the distance from Earth to the Sun, at 7,700 kilometers a second. Around it is the densest crowd of stars in the galaxy. Heavy as it is, it holds less than a ten-thousandth of the galaxy’s stars’ mass and steers only its immediate surroundings. Stars and gas collect here because it is the bottom of the galaxy’s gravity. How the black hole formed in the first place is not known.',
     vitals: [
       ['Mass', '4.3 million Suns'],
       ['Width of the black hole', '25 million kilometers <small>18 times the Sun’s</small>'],

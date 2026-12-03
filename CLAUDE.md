@@ -25,6 +25,7 @@ The direction the owner has described, still being worked out:
 - **Something to manipulate.** Rotate it, cut it open, scrub time, drag a slider and watch the answer change. If nothing on the page responds to the reader, it is not finished.
 - **Information dense.** Put the real numbers, names, dates and details right next to the interactive, because they make it interesting: the specifics a curious reader would want, and the exceptions that make a rule interesting. Don't simplify away detail the reader could handle. Dense does not mean cluttered: the visual leads and the facts support it.
 - **Full screen and atmospheric.** Glass panels floating over a starfield, never a diagram laid out on a white page. It should look good enough that someone would explore it for its own sake.
+- **Explains why.** Say what a thing is before going into detail, and give each structure, color or stage its physical cause in a sentence or two: why the disk is flat, why the gas glows red, why the star swells. Best of all, put the why in the caption that changes as the reader moves a slider, so they learn the cause by doing it. Anything that needs more than a couple of sentences belongs on a terms page (kind 3), linked from where it is used. "How do we know" (methods) still belongs in `../how-things-work`. Where the cause is not settled, say so rather than giving a tidy story.
 - **Honest.** Say where something is not to scale, rounded, simplified or uncertain, on the page, in plain words. Relative things must look right (a hotter star must look brighter than a cooler one) even when absolute scale is compressed.
 - **American spelling.** Center, color, kilometers, disk, crystallize, tons.
 - **Plain language.** Written for a curious adult, not a specialist. Define each term the first time it appears. Sentence case, no all-caps labels, no jargon for its own sake.
@@ -126,6 +127,12 @@ The aim is to get the pattern and the size of things right, and to claim exactly
 - **Record it.** Every correction of a published fact goes in the fact-check log below (old → new, with the source, and what was confirmed, left as it is, or could not be verified) and in "What has been corrected" on `about.html`, newest first, linking its commit.
 
 ## Fact-check log
+
+- **2026-12-03, why-sentences on the Milky Way and nebulae pages** (`src/galaxy/model.js` `PARTS`, `src/nebula/model.js`). New text, not corrections, checked by web search before release:
+  - Bar: about two in three nearby spirals are barred in infrared (Eskridge et al. 2000: 72% including weak bars; Menéndez-Delmestre et al. 2007: 59 to 67%); bars grow on their own in simulated disks (Hohl 1971; Ostriker & Peebles 1973, from memory).
+  - Thick disk: its origin (born thick vs heated by a merger) is described as open, which matches recent papers on both sides (e.g. arXiv 2504.10869, 2103.03888).
+  - Nebulae: "nebulium" and Bowen 1927 (doubly ionized oxygen, forbidden lines that need thin gas); the upper level's transition rates (about 0.018 + 0.006 a second) give about 40 seconds. A first draft said the gas is thinner than any vacuum made on Earth; that is the kind of claim corrected on the compare page before, and was not used.
+  - From memory, not searched: disks flatten because colliding gas loses energy but keeps its spin, stars do not collide so the halo stays round, and how Sagittarius A* formed is unknown. All are standard.
 
 - **2026-12-03, the Milky Way page** (`src/galaxy/`; built in 438ad72, review fixes in a435cf3): figures checked by web search while building (sources at the top of `model.js`), then reviewed by a second model (Opus) in the browser and against the literature before release. The review found no plainly wrong headline figure. Corrected:
   - Sagittarius A* was placed by its coordinates, about 30 light-years from the origin that the camera flies to (the Sun sits above the plane latitude is measured from). It is now the origin by definition.
