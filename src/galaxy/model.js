@@ -22,6 +22,8 @@
 //   continued, which is a guess (see ARMS).
 // - Bar: half-length 5.0 ± 0.2 kpc, 28 to 33 degrees from the line between the Sun and the center (Wegg, Gerhard &
 //   Portail 2015); the box-shaped bulge 27 ± 2 degrees; pattern speed 43 ± 9 km/s per kpc (all as given in BG16).
+//   Later work disagrees on both: orbits trapped by the bar reach only about 3.5 kpc (Lucey et al. 2023), and
+//   the pattern speed is 33 ± 2 (Clarke & Gerhard 2022) to 41 ± 3 (Sanders et al. 2019). The page gives ranges.
 // - Disk: thin disk scale length 2.6 ± 0.5 kpc and scale height 300 ± 50 pc; thick disk 2.0 ± 0.2 kpc and
 //   900 ± 180 pc; stars 5 ± 1 × 10^10 Suns in all, 1.4 to 1.7 × 10^10 of them in the bulge and bar (BG16).
 // - Halo: stars 1.5 ± 0.4 × 10^9 Suns (Deason, Belokurov & Sanders 2019; Mackereth & Bovy 2020 find 1.3; BG16
