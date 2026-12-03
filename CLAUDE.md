@@ -106,6 +106,21 @@ Add a new star only if it shows something the existing ones do not.
 - In shaders, clamp anything passed to `pow`. A single NaN pixel turns the whole frame black once bloom spreads it.
 - `window.__stars` exposes `setU`, `setStar`, `select`, `setTrueSize`, `state`, `body` and `camera` for poking at the scene from the console.
 
+## Fact-checking
+
+The aim is to get the pattern and the size of things right, and to claim exactly as much certainty as the science has: no more, no less.
+
+**The bar is close to right, never plainly wrong.** The site is a set of models, not a stellar evolution code, and many of its figures have no single agreed value: published models of the same star differ by 10 to 30 percent, and some questions are still open. A figure inside that spread is fine, and so is a simplified picture that gets the pattern right. What must not get through is a claim that is plainly wrong (off by a large factor, in the wrong order, the wrong kind of object or ending, an outdated value given as current) or one stated with more certainty than the science has. Fix those. Don't chase a few percent between sources, and don't count a flag that falls inside the normal spread, from a review or another AI, as a correction.
+
+- **Follow the consensus, not one paper.** Most figures have a generally accepted value or range (the Sun's life on the main sequence, the mass that separates white dwarfs from supernovae, how long a red dwarf lasts). Use that, and the pattern behind it. Any one paper is a source that supports the pattern, not the last word. Use a single paper's exact value only when the page needs that precision: a measured property of a named object, or a table a model is built on. When one source disagrees with the rest, go with the rest unless there is a good reason not to (newer and better data that others have taken up). Where the consensus itself is a range, show the range. Consensus means current research, not what is repeated most often: textbook rules of thumb and popular sources copy each other and can be wrong (the "ten billion years times mass to the −2.5" lifetime rule ran twice too long at 3 Suns).
+- **Precision matches certainty.** Give exact figures only where they are well measured and the reader is helped by them (Sirius B's mass, the Crab Pulsar's period). Where a value is modeled, interpolated, disputed or varies between sources, round it: one significant figure, a range, or words ("a few million years", "about 4 trillion"). Don't sharpen a loose claim past what the sources support, and don't blur a well-measured one.
+- **Know what a number means.** Check the definition behind a figure before using it. Ekström et al.'s 8.5 billion years for the Sun is the time until its core runs out of hydrogen; the usual 10 billion is its whole time looking like a main-sequence star. When the definition differs from what a reader expects, say so on the page.
+- **One number, one place.** A figure shown on several pages comes from one shared place in the code, so pages cannot disagree (lifetimes come from `src/data/lifetimes.js`). Before adding a figure, search the site for what it already says.
+- **Check against sources, not memory.** First drafts are written from memory, which blends old and new values. Check each figure by web search before a page ships, reading the paper or a reliable summary itself rather than a search snippet. The first drafts of the pairs and Type Ia pages had several wrong or outdated values (T Coronae Borealis's giant, W Ursae Majoris's masses) that a web check caught.
+- **Then review the model.** A second model, told to look for faults, pushes the page to unusual settings and compares its answers with real objects. The larger errors so far were correct formulas joined in the wrong way, which only show up like this.
+- **Say what is uncertain.** On the page, in plain words, say where something is rounded, simplified, representative or disputed. In the data file, cite the source and say whether a value is measured, read from a model, or interpolated.
+- **Record it.** Every correction of a published fact goes in the fact-check log below (old → new, with the source, and what was confirmed, left as it is, or could not be verified) and in "What has been corrected" on `about.html`, newest first, linking its commit.
+
 ## Fact-check log
 
 - **2026-12-03, lifetimes on the death page and life map** (`src/data/lifetimes.js`, `src/death/fates.js`, `src/home/`; commit 2f6177b): the two pages used `1e10 * M^-2.5 + 3e6` years, the clusters page Ekström et al. (2012). Now one shared table. Corrected (old → new, years of hydrogen burning):
@@ -156,6 +171,5 @@ Add a new star only if it shows something the existing ones do not.
 ## Working here
 
 - Check changes in the browser, not only with a build. Look at several stars across the three groups, several points on each timeline, and a phone-sized window.
-- Check figures against published sources before a page ships, not from memory: the first drafts of the pairs and Type Ia pages had several wrong or outdated values (T Coronae Borealis's giant, W Ursae Majoris's masses) that a web check caught.
-- Use real, sourced values. If a number is rounded or representative, say so in the data file and, where it matters, on the page.
+- Check facts as described under "Fact-checking" before a page ships.
 - Commit and push to `main` when a piece of work is done and verified.
