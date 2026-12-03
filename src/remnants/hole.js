@@ -13,8 +13,11 @@
 // says so.
 //
 // The disk's brightness is a drawing (a color ramp with streaks that orbit at
-// the Kepler rate, slowed down). The brightening of the side that turns toward
-// you is the real Doppler factor cubed, for gas on circular orbits.
+// the Kepler rate, slowed down), multiplied by the cube of the real shift of
+// its light for a hole with no spin: Doppler brightening on the side turning
+// toward you, and dimming by gravity toward the inner edge. Inside r = 3,
+// where only a spinning hole has a disk, that dimming is held at a floor.
+// Values of `bend` between 0 and 1 are a blend, not anything physical.
 
 import * as THREE from 'three';
 
@@ -105,10 +108,14 @@ const fragment = /* glsl */ `
           k = mix(k, vec3(0.7, 0.18, 0.1), smoothstep(0.45, 1.0, x));
           float s = rr * 5.0, i0 = floor(s);
           float st = mix(ring(i0, phi, uTime), ring(i0 + 1.0, phi, uTime), smoothstep(0.0, 1.0, s - i0));
-          // Gas on the side turning toward the eye is brighter, by the Doppler factor cubed.
-          float beta = min(0.6, 1.0 / sqrt(max(rr, 1.0)));
-          float D = sqrt(1.0 - beta * beta) / (1.0 - beta * dot(vec3(-sin(phi), 0.0, cos(phi)), -normalize(v)));
-          float boost = mix(1.0, clamp(D * D * D, 0.15, 2.2), uBend);
+          // How much the light is shifted on its way out: g = sqrt(1 − 3/r) / (1 − Ω·l), exact for gas on a circular
+          // orbit around a hole with no spin. The top is gravity's reddening and the slowing of the gas's clock; the
+          // bottom is the Doppler shift, with l the light's angular momentum (kept all along the ray) and Ω = r^−1.5.
+          // Brightness goes as g cubed: the side turning toward the eye is brighter, the inner edge dimmer.
+          float g = sqrt(max(1.0 - 3.0 / rr, 0.03)) / max(1.0 - pow(rr, -1.5) * hv.y, 0.25);
+          // The whole disk is turned up by 1.7 to make up for the dimming, since its brightness is a drawing anyway:
+          // what is kept is how one part compares with another.
+          float boost = mix(1.0, clamp(1.7 * g * g * g, 0.04, 2.4), uBend);
           a = clamp(pow(max(1.0 - x, 0.0), 0.9) * smoothstep(0.0, 0.02, x) * (0.6 + 0.6 * st), 0.0, 1.0);
           col += T * k * (0.28 + 0.75 * st * st) * boost * (uSel == 5 ? 1.4 : 1.0) * a; T *= 1.0 - a;
         }

@@ -188,7 +188,7 @@ function render() {
   $('play').hidden = S.kind === 'bh';
   $('ctlCut').hidden = S.kind === 'bh';
   $('ctlBend').hidden = S.kind !== 'bh';
-  $('bendOut').textContent = bend < 0.03 ? 'off' : bend > 0.97 ? 'in full' : `${Math.round(bend * 100)}%`;
+  $('bendOut').textContent = bend < 0.03 ? 'off' : bend > 0.97 ? 'in full' : `${Math.round(bend * 100)}%: a blend`;
   $('play').textContent = S.playing ? 'Pause' : 'Play';
   $('play').setAttribute('aria-pressed', String(S.playing));
   $('ctlB').classList.toggle('spinCtl', S.kind === 'bh');
