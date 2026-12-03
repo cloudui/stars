@@ -4,10 +4,12 @@
 // To add a page: create its HTML file with those two markers and list it here.
 
 import { basename } from 'node:path';
+import { cardsHtml, starRowHtml } from './src/landing/content.js';
 
 const ORIGIN = 'https://stars.echen.io';
 
-/** file -> { path (its URL, without .html), nav (its name in the nav), title, description, css, preload (extra fonts) } */
+/** file -> { path (its URL, without .html), nav (its name in the nav), title, description, css, preload (extra fonts),
+ *  fill (marker -> function giving the HTML written in its place, so content is there on the first paint) } */
 export const PAGES = {
   'index.html': {
     path: '', nav: 'Home',
@@ -16,6 +18,9 @@ export const PAGES = {
     css: ['/src/landing/landing.css'],
     // The wordmark's font.
     preload: ['/node_modules/@fontsource/righteous/files/righteous-latin-400-normal.woff2'],
+    // Written in at build time rather than by the page's script: the page is centered, so content added
+    // after the first paint made everything jump up.
+    fill: { '<!-- cards -->': cardsHtml, '<!-- stars -->': starRowHtml },
   },
   // Not in the nav: linked from the foot of the landing page.
   'about.html': {
@@ -143,7 +148,9 @@ export function sitePlugin() {
         const file = basename(ctx.filename);
         const page = PAGES[file];
         if (!page) return html;
-        return html.replace('<!-- head -->', head(page)).replace('<!-- nav -->', nav(file));
+        html = html.replace('<!-- head -->', head(page)).replace('<!-- nav -->', nav(file));
+        for (const [marker, fill] of Object.entries(page.fill || {})) html = html.replace(marker, fill());
+        return html;
       },
     },
   };
