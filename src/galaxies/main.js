@@ -199,11 +199,12 @@ function zoomFor(r) {
   return z >= 1 ? 1 : z >= 0.3 ? z : 1;
 }
 // `zoom` is the page's own (a small real galaxy is drawn smaller); `userZoom` is the reader's, by scroll or pinch.
-// No closer than 1.6 times: the soft light filling the window is slow to draw. At 2560x1600 device pixels an
-// elliptical took 6 ms a frame unzoomed and 21 at 2.5 times (a spiral 4 and 12). Holding the soft dabs to their
-// unzoomed size on screen (uMax over the zoom) brought the elliptical back to 6 ms at 2.5 times, but how that looks
-// has not been checked, so it is not used yet.
-const ZOOM_LO = 0.4, ZOOM_HI = 1.6;
+// No closer than 2.5 times, and past 1 the soft dabs grow more slowly than the zoom (uMax over zoom^0.7, in `frame`):
+// soft light filling the window is slow to draw. At 2560x1600 device pixels an elliptical took 6 ms a frame unzoomed
+// and 21 at 2.5 times with the dabs growing in step. Holding them back keeps the glow from blowing out to white as
+// well. Held fully (the power 1) the glow stops growing at all and the galaxy turns to loose grains; at 4 times no
+// setting looked right.
+const ZOOM_LO = 0.4, ZOOM_HI = 2.5;
 let pxPerUnit = 100, zoom = 1, userZoom = 1;
 function zoomBy(f) { userZoom = clamp(userZoom * f, ZOOM_LO, ZOOM_HI); dirty = true; }
 function aim() {
@@ -243,7 +244,7 @@ for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, 
 // A trackpad pinch arrives as a wheel event with ctrlKey set and much smaller numbers than a scroll.
 stage.addEventListener('wheel', (e) => {
   e.preventDefault();
-  zoomBy(Math.exp(-clamp(e.deltaY, -120, 120) * (e.ctrlKey ? 0.016 : 0.0022)));
+  zoomBy(Math.exp(-clamp(e.deltaY, -120, 120) * (e.ctrlKey ? 0.01 : 0.0022)));
 }, { passive: false });
 
 // ---------- the loop ----------
@@ -271,6 +272,7 @@ function frame(ms) {
   galaxy.layers.soft.uniforms.uDim.value = 1 - 0.6 * side * flat;
   galaxy.layers.sharp.uniforms.uDim.value = 1 - 0.55 * side * flat;
   galaxy.layers.dust.uniforms.uDim.value = 1 + 8 * side * side;
+  { const l = galaxy.layers.soft; l.uniforms.uMax.value = l.max * renderer.getPixelRatio() / Math.max(1, userZoom) ** 0.7; }
 
   skyCamera.rotation.y = 2.4 + (still ? 0 : sec * 0.003);
   background.update(sec, renderer.getPixelRatio(), still);
