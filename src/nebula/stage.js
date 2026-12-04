@@ -403,7 +403,7 @@ function cloudScene(g, cx, cy, U, o, time, narrow, roomRight) {
   else label(g, 'the star', sx, sy + 30, FAINT, font(11.5));
   if (ring && !narrow) {
     if (fits) label(g, 'dashed: how far its ultraviolet light reaches', sx, sy - rb - 8, FAINT, font(11.5));
-    else label(g, 'its ultraviolet light reaches past the edge of the picture', sx, 84, FAINT, font(11.5));
+    else label(g, 'its ultraviolet light reaches past the edge of the picture', sx, 106, FAINT, font(11.5));
   }
   return { px, bottom: cy + R * 1.18 };
 }
