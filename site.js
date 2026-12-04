@@ -84,6 +84,12 @@ export const PAGES = {
     description: 'One slider along Hubble’s tuning fork: watch an elliptical flatten, grow a disk, wind up spiral arms and break into an irregular. Add a bar, turn it edge-on, and compare with Andromeda, Messier 87, the Whirlpool and the Magellanic Clouds.',
     css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/galaxies/galaxies.css', '/src/photo.css'],
   },
+  'active.html': {
+    path: 'active', nav: 'Active galaxies',
+    title: 'Active galaxies: quasars, Seyferts, blazars and the black hole behind them · Cosmodex',
+    description: 'Feed a giant black hole and zoom from its horizon out to jets a million light-years long. Set its mass, how hard it is fed and the side you see it from, and watch one engine become a Seyfert galaxy, a quasar, a radio galaxy or a blazar.',
+    css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/active/active.css', '/src/photo.css'],
+  },
   'remnants.html': {
     path: 'remnants', nav: 'Remnants',
     title: 'Stellar remnants: white dwarfs, neutron stars and black holes · Cosmodex',
@@ -115,7 +121,7 @@ const NAV = [
   { label: 'Binaries', pages: ['binary.html', 'typeia.html'] },
   { pages: ['nebula.html'] },
   { pages: ['cluster.html'] },
-  { label: 'Galaxies', pages: ['galaxy.html', 'galaxies.html'] },
+  { label: 'Galaxies', pages: ['galaxy.html', 'galaxies.html', 'active.html'] },
 ];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');

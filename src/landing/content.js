@@ -72,6 +72,41 @@ function galaxyArt() {
       <circle cx="${sx}" cy="${sy}" r="3.2" fill="#03040a" opacity=".7"/><circle cx="${sx}" cy="${sy}" r="1.9" fill="#ffc65c"/>`;
 }
 
+// Active galaxies for its card: a galaxy seen nearly edge-on with its middle blazing, and two thin jets leaving along
+// its axis to end in faint clouds, painted like the other galaxy cards. Not to scale: real jets that reach this far
+// are hair-thin beside the galaxy.
+function activeArt() {
+  let s = 71;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  let lobes = '', stars = '';
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 16; i++) {
+      const a = r() * 6.283, d = Math.sqrt(r());
+      const x = (110 + side * (74 + d * 17 * Math.cos(a))).toFixed(1), y = (48 - side * 17 + d * 11 * Math.sin(a)).toFixed(1);
+      lobes += `<circle cx="${x}" cy="${y}" r="${(3 + r() * 4).toFixed(1)}" opacity="${(0.1 + 0.14 * r()).toFixed(2)}"/>`;
+    }
+  }
+  for (let i = 0; i < 9; i++) stars += `<circle cx="${(8 + r() * 204).toFixed(1)}" cy="${(6 + r() * 84).toFixed(1)}" r="${(0.4 + r() * 0.5).toFixed(1)}" opacity="${(0.3 + r() * 0.4).toFixed(2)}"/>`;
+  return `<defs>
+        <radialGradient id="aOld"><stop offset="0" stop-color="#fff3d6" stop-opacity=".8"/><stop offset=".3" stop-color="#ffd596" stop-opacity=".5"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient>
+        <radialGradient id="aCore"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#eaf2ff" stop-opacity=".95"/><stop offset=".5" stop-color="#9cc0ff" stop-opacity=".35"/><stop offset="1" stop-color="#7fa8ff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="aJet" x1="0" x2="1"><stop offset="0" stop-color="#b9d3ff" stop-opacity=".25"/><stop offset=".42" stop-color="#e6f0ff" stop-opacity=".95"/><stop offset=".58" stop-color="#e6f0ff" stop-opacity=".95"/><stop offset="1" stop-color="#b9d3ff" stop-opacity=".25"/></linearGradient>
+        <filter id="aSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.4"/></filter>
+      </defs>
+      <g fill="#fff">${stars}</g>
+      <g fill="#8fb2ff" filter="url(#aSoft)">${lobes}</g>
+      <g transform="rotate(-13 110 48)">
+        <rect x="36" y="47.1" width="148" height="1.8" rx=".9" fill="url(#aJet)" filter="url(#aSoft)" opacity=".8"/>
+        <rect x="36" y="47.6" width="148" height=".8" rx=".4" fill="url(#aJet)"/>
+      </g>
+      <g transform="rotate(64 110 48)">
+        <ellipse cx="110" cy="48" rx="30" ry="9" fill="url(#aOld)"/>
+        <rect x="88" y="47.4" width="44" height="1.2" rx=".6" fill="#1a0f0a" opacity=".6"/>
+      </g>
+      <circle cx="110" cy="48" r="13" fill="url(#aCore)"/>
+      <circle cx="110" cy="48" r="1.7" fill="#fff"/>`;
+}
+
 // Kinds of galaxy for its card: three of them side by side, painted the same way as the Milky Way's card. A smooth
 // yellow elliptical, a blue spiral seen face-on, and a disk seen edge-on with its lane of dust.
 function galaxiesArt() {
@@ -277,6 +312,11 @@ export const CARDS = [
     text: 'Hubble’s tuning fork on one slider, from smooth ellipticals to ragged irregulars.',
     art: galaxiesArt(),
   },
+  {
+    href: 'active', title: 'Active galaxies',
+    text: 'A giant black hole being fed: zoom from its horizon to the ends of its jets.',
+    art: activeArt(),
+  },
 ];
 
 // The cards in groups, the same groups as the nav. A new kind of page gets a group here too.
@@ -287,7 +327,7 @@ const CARD_GROUPS = [
   ['Binary stars', ['binary', 'typeia']],
   ['Nebulae', ['nebula']],
   ['Clusters', ['cluster']],
-  ['Galaxies', ['galaxy', 'galaxies']],
+  ['Galaxies', ['galaxy', 'galaxies', 'active']],
 ];
 export const cardsHtml = () => CARD_GROUPS.map(([name, hrefs]) => `
   <section class="cardGroup" style="--n:${hrefs.length}">

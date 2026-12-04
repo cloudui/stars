@@ -204,7 +204,7 @@ export const FACTS = [
 
 export const REAL = [
   { id: 'm87', photo: 'g-m87', name: 'Messier 87', s: 0.6, bar: 0, tilt: 90, type: 'E0 to E1, a giant', width: 130000, far: 'about 55 million light-years away',
-    text: 'The giant at the middle of the Virgo cluster of galaxies, with about 12,000 globular clusters and the first black hole ever pictured, 6.5 billion times the Sun’s mass.', link: ['compare?view=sizes', 'Its black hole, to scale'] },
+    text: 'The giant at the middle of the Virgo cluster of galaxies, with about 12,000 globular clusters and the first black hole ever pictured, 6.5 billion times the Sun’s mass.', link: ['active?r=m87', 'Its black hole and jet, up close'] },
   { id: 'm32', photo: 'g-m32', name: 'Messier 32', s: 2, bar: 0, tilt: 90, type: 'cE2, a compact dwarf', width: 6500, far: '2.5 million light-years away',
     text: 'A small, dense elliptical circling the Andromeda galaxy. It may be the core of a larger galaxy that Andromeda stripped.' },
   { id: 'm59', photo: 'g-m59', name: 'Messier 59', s: 5, bar: 0, tilt: 90, type: 'E5', far: '50 to 60 million light-years away',

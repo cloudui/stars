@@ -1,0 +1,62 @@
+/* The active galaxies page. Builds on the Milky Way page's styles (body.galaxy) and event.css. */
+body.active .dock { flex-wrap: nowrap; }
+body.active .mass { flex: 1 1 150px; }
+body.active #ctlZ { flex: 1.5 1 200px; }
+body.active #ctlZ input::-webkit-slider-runnable-track { background: linear-gradient(90deg, #ffab5c, #bcd0ff 35%, #b47a4a 55%, #6fe0b0 72%, #b98cff); opacity: 0.8; }
+body.active #ctlZ input::-moz-range-track { background: linear-gradient(90deg, #ffab5c, #bcd0ff 35%, #b47a4a 55%, #6fe0b0 72%, #b98cff); opacity: 0.8; }
+body.active h1 { font-size: clamp(27px, 2.9vw, 40px); }
+body.active .panel .note { margin-top: 6px; min-height: 5.6em; color: var(--dim); }
+
+#chartBox, #specBox { margin: 8px -4px 0; }
+#chart { display: block; width: 100%; aspect-ratio: 1 / 0.74; cursor: crosshair; touch-action: none; }
+#spec { display: block; width: 100%; aspect-ratio: 1 / 0.5; }
+
+/* The chosen real one: its measured figures. */
+body.active .real { min-height: 9em; color: var(--dim); }
+body.active .real dl { margin: 6px 0 4px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+body.active .real dl div { display: contents; }
+body.active .real dt { color: var(--faint); }
+body.active .real dd { margin: 0; color: var(--bone); }
+body.active .real p { margin: 6px 0 0; }
+
+/* The parts, listed from the inside out beside the picture: a ladder of scales. Choosing a rung flies there. */
+.ladder {
+  position: fixed; z-index: 2; left: calc(var(--edge) + var(--left) + 22px); top: 50%; transform: translateY(-58%); width: 158px;
+  text-shadow: 0 1px 10px rgba(3, 4, 10, 0.95), 0 0 3px rgba(3, 4, 10, 0.8);
+}
+.ladder .hint { margin: 0 0 6px 10px; font-size: 12px; color: var(--dim); }
+.ladder ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+.ladder button {
+  display: block; width: 100%; text-align: left; padding: 5px 8px 5px 12px; margin-left: -1px; border: 0; border-left: 2px solid transparent;
+  background: none; color: var(--bone); font: 600 13px var(--sans); cursor: pointer; border-radius: 0 8px 8px 0;
+}
+.ladder button small { display: block; font-weight: 400; font-size: 11.5px; color: var(--dim); }
+.ladder button:hover { background: rgba(190, 205, 240, 0.08); }
+.ladder button[aria-pressed='true'] { border-left-color: var(--gold); background: rgba(255, 198, 92, 0.12); }
+.ladder button.gone { color: var(--faint); }
+.ladder button.gone small { color: var(--faint); }
+
+@media (max-width: 1180px) and (min-width: 861px) {
+  .ladder { width: 132px; left: calc(var(--edge) + var(--left) + 10px); }
+  .ladder button { font-size: 12.5px; padding: 4px 6px 4px 10px; }
+}
+@media (max-width: 860px) {
+  body.active .dock { flex-wrap: wrap; gap: 8px 10px; padding: 10px 12px; }
+  body.active #play { order: 0; }
+  body.active #ctlZ { order: 1; flex: 1 1 60%; }
+  body.active #ctlM, body.active #ctlF { order: 2; flex: 1 1 40%; }
+  body.active #jets { order: 3; flex: 1 1 100%; }
+  body.active .mass output { display: inline; margin-left: 4px; }
+  /* On a phone the ladder is a row of chips above the dock, scrolled sideways. */
+  .ladder { left: 0; right: 0; top: auto; bottom: var(--ladderBottom, 190px); width: auto; transform: none; overflow-x: auto; scrollbar-width: none; padding: 0 12px; }
+  .ladder .hint { display: none; }
+  .ladder ol { display: flex; gap: 6px; border: 0; }
+  .ladder button { white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; margin: 0; padding: 5px 11px; background: rgba(3, 4, 10, 0.5); font-size: 12.5px; }
+  .ladder button small { display: none; }
+  .ladder button[aria-pressed='true'] { border-color: rgba(255, 198, 92, 0.6); }
+  body.sheetFacts .ladder, body.sheetPanel .ladder { display: none; }
+}
+
+/* The figures come first here, above the text, so they stay in view while the text below them changes. */
+body.active .vitals { margin-top: 10px; }
+body.active .odd { margin-top: 12px; }

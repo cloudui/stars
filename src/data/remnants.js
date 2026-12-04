@@ -58,3 +58,19 @@ export const NS_SPREAD_KM = 1.2;
 
 /** Radius of the event horizon (km) of a black hole of mass m (Suns) and spin a (0 to 1). */
 export const horizonKm = (m, a = 0) => GM_KM * m * (1 + Math.sqrt(1 - a * a));
+
+/** Radii in units of GM/c², in the equator, for spin a (0 to 1). */
+export function holeGeometry(a) {
+  const z1 = 1 + Math.cbrt(1 - a * a) * (Math.cbrt(1 + a) + Math.cbrt(1 - a));
+  const z2 = Math.sqrt(3 * a * a + z1 * z1);
+  const isco = (s) => 3 + z2 + s * Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
+  const photon = (s) => 2 * (1 + Math.cos((2 / 3) * Math.acos(s * a)));
+  return {
+    horizon: 1 + Math.sqrt(1 - a * a),
+    ergo: 2,
+    photon: photon(-1), photonBack: photon(1),
+    isco: isco(-1), iscoBack: isco(1),
+    // Share of the mass-energy of gas that falling to the innermost orbit releases as light.
+    efficiency: 1 - Math.sqrt(1 - 2 / (3 * isco(-1))),
+  };
+}

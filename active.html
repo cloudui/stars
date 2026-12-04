@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="event galaxy active">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="The center of an active galaxy at the chosen zoom, from the black hole out to its jets. Drag to change the side it is seen from; scroll or pinch to zoom."></canvas>
+    <div class="ladder" id="ladderBox">
+      <p class="hint">From the inside out</p>
+      <ol id="ladder"></ol>
+    </div>
+
+    <section class="ident">
+      <!-- nav -->
+      <div class="about" data-tab="Facts">
+        <p class="kicker">Active galaxies<span class="more">: a giant black hole being fed</span></p>
+        <h1 id="name"></h1>
+        <p class="phase" id="lit"></p>
+        <dl class="vitals" id="vitals"></dl>
+        <p class="odd" id="then"></p>
+        <p class="blurb" id="text"></p>
+        <p class="unit" id="honest"></p>
+        <p class="examples" id="links"></p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" data-tab="Kinds, spectrum, real ones">
+      <h2>One engine, many names</h2>
+      <p class="hint">What astronomers call it, by the side we see it from and how hard it is fed. Drag across the chart to set both.</p>
+      <figure id="chartBox">
+        <canvas id="chart" aria-label="A chart of the names given to an active galaxy: the angle it is seen from across, how hard it is fed up and down"></canvas>
+      </figure>
+      <h4>Its light, spread into a spectrum</h4>
+      <figure id="specBox">
+        <canvas id="spec" aria-label="The spectrum we would see: brightness against wavelength, from ultraviolet to red"></canvas>
+      </figure>
+      <p class="note" id="specText"></p>
+      <h4>Real ones</h4>
+      <div class="places" id="rows"></div>
+      <div class="real" id="pick"></div>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <button id="play" type="button" aria-pressed="false">Fly out</button>
+      <label class="mass" id="ctlZ">
+        <span>Width of view <output id="zOut" for="z"></output></span>
+        <input id="z" type="range" min="0" max="1000" step="1" />
+      </label>
+      <label class="mass" id="ctlM">
+        <span>Black hole <output id="mOut" for="m"></output></span>
+        <input id="m" type="range" min="0" max="1000" step="1" />
+      </label>
+      <label class="mass" id="ctlF">
+        <span>Fed at <output id="fOut" for="f"></output></span>
+        <input id="f" type="range" min="0" max="1000" step="1" />
+      </label>
+      <div class="choice" id="jets">
+        <button type="button" data-jet="0" aria-pressed="false">No jets</button>
+        <button type="button" data-jet="1" aria-pressed="false">Jets</button>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/active/main.js"></script>
+  </body>
+</html>

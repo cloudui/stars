@@ -23,6 +23,9 @@ import * as THREE from 'three';
 
 export const DISK_OUT = 10; // where the drawn disk ends, in GM/c²
 const BOUND = 20;
+// The active-galaxies page draws the same hole with a wider disk that carries on into its own drawing: it passes
+// `diskOut` and `bound`, and a `tint`, one color for the whole disk (there every part of it is far hotter than any
+// color the eye can tell apart). Left out, the hole is the remnants page's.
 
 const vertex = /* glsl */ `
   varying vec3 vWorld;
@@ -32,13 +35,13 @@ const vertex = /* glsl */ `
     gl_Position = projectionMatrix * viewMatrix * w;
   }`;
 
-const fragment = /* glsl */ `
+const fragment = (OUT_R, BOUND_R, tint) => /* glsl */ `
   precision highp float;
-  uniform float uUnit, uA, uHorizon, uIsco, uPhoton, uBend, uTime, uAlpha, uLine;
+  uniform float uUnit, uA, uHorizon, uIsco, uPhoton, uBend, uTime, uAlpha, uLine, uDisk;
   uniform int uSel;
   varying vec3 vWorld;
-  const float B = ${BOUND.toFixed(1)};
-  const float OUT = ${DISK_OUT.toFixed(1)};
+  const float B = ${BOUND_R.toFixed(1)};
+  const float OUT = ${OUT_R.toFixed(1)};
   const float TAU = 6.2831853;
 
   float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
@@ -106,6 +109,7 @@ const fragment = /* glsl */ `
           vec3 k = mix(vec3(0.92, 0.94, 1.0), vec3(1.0, 0.84, 0.59), smoothstep(0.0, 0.12, x));
           k = mix(k, vec3(1.0, 0.5, 0.2), smoothstep(0.12, 0.45, x));
           k = mix(k, vec3(0.7, 0.18, 0.1), smoothstep(0.45, 1.0, x));
+          ${tint ? `k = mix(vec3(0.92, 0.94, 1.0), vec3(${tint.map((c) => c.toFixed(3)).join(', ')}), smoothstep(0.0, 0.3, x));` : ''}
           float s = rr * 5.0, i0 = floor(s);
           float st = mix(ring(i0, phi, uTime), ring(i0 + 1.0, phi, uTime), smoothstep(0.0, 1.0, s - i0));
           // How much the light is shifted on its way out: g = sqrt(1 − 3/r) / (1 − Ω·l), exact for gas on a circular
@@ -116,7 +120,7 @@ const fragment = /* glsl */ `
           // The whole disk is turned up by 1.7 to make up for the dimming, since its brightness is a drawing anyway:
           // what is kept is how one part compares with another.
           float boost = mix(1.0, clamp(1.7 * g * g * g, 0.04, 2.4), uBend);
-          a = clamp(pow(max(1.0 - x, 0.0), 0.9) * smoothstep(0.0, 0.02, x) * (0.6 + 0.6 * st), 0.0, 1.0);
+          a = clamp(${tint ? '(1.0 - smoothstep(0.55, 1.0, x))' : 'pow(max(1.0 - x, 0.0), 0.9)'} * smoothstep(0.0, 0.02, x) * (0.6 + 0.6 * st), 0.0, 1.0) * uDisk;
           col += T * k * (0.28 + 0.75 * st * st) * boost * (uSel == 5 ? 1.4 : 1.0) * a; T *= 1.0 - a;
         }
       }
@@ -141,15 +145,15 @@ const fragment = /* glsl */ `
 const SEL = { horizon: 1, ergo: 2, photon: 3, isco: 4, disk: 5 };
 
 /** The black hole in `scene`. draw(...) each frame; hide() for the other kinds. */
-export function createHole(scene) {
+export function createHole(scene, { diskOut = DISK_OUT, bound = BOUND, tint = null } = {}) {
   const U = {
     uUnit: { value: 1 }, uA: { value: 0 }, uHorizon: { value: 2 }, uIsco: { value: 6 }, uPhoton: { value: 3 },
-    uBend: { value: 1 }, uTime: { value: 0 }, uAlpha: { value: 1 }, uLine: { value: 0.06 }, uSel: { value: 0 },
+    uBend: { value: 1 }, uTime: { value: 0 }, uAlpha: { value: 1 }, uLine: { value: 0.06 }, uSel: { value: 0 }, uDisk: { value: 1 },
   };
   const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(BOUND, 32, 16),
+    new THREE.SphereGeometry(bound, 32, 16),
     new THREE.ShaderMaterial({
-      uniforms: U, vertexShader: vertex, fragmentShader: fragment,
+      uniforms: U, vertexShader: vertex, fragmentShader: fragment(diskOut, bound, tint),
       side: THREE.BackSide, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false,
     }),
   );
@@ -161,15 +165,16 @@ export function createHole(scene) {
     mesh,
     /**
      * o: the remnant; unit: scene units per GM/c²; alpha: 0 to 1 while it appears; bend: 0 to 1;
-     * selected: a key of the layers or null; pxPerGM: pixels per GM/c² on screen, for the width of the lines.
+     * selected: a key of the layers or null; pxPerGM: pixels per GM/c² on screen, for the width of the lines;
+     * disk: how much of the disk is there, 0 to 1.
      */
-    draw(o, unit, alpha, time, bend, selected, pxPerGM) {
+    draw(o, unit, alpha, time, bend, selected, pxPerGM, disk = 1) {
       mesh.visible = true;
       mesh.scale.setScalar(unit);
       U.uUnit.value = unit; U.uAlpha.value = alpha; U.uTime.value = time; U.uBend.value = bend;
       U.uA.value = o.a; U.uHorizon.value = o.geo.horizon; U.uIsco.value = o.geo.isco; U.uPhoton.value = o.geo.photon;
       U.uLine.value = Math.max(0.035, 1.3 / pxPerGM);
-      U.uSel.value = SEL[selected] || 0;
+      U.uSel.value = SEL[selected] || 0; U.uDisk.value = disk;
     },
     hide() { mesh.visible = false; },
   };

@@ -75,7 +75,7 @@
 //   0.67, about 1.3 billion light-years.
 // Other facts are cited where they are used.
 
-import { CHANDRASEKHAR, NS_MIN, NS_MAX, NS_MAX_RANGE, GM_KM, R_SUN_KM, whiteDwarfRadiusKm, neutronStarRadiusKm, horizonKm } from '../data/remnants.js';
+import { CHANDRASEKHAR, NS_MIN, NS_MAX, NS_MAX_RANGE, GM_KM, R_SUN_KM, whiteDwarfRadiusKm, neutronStarRadiusKm, horizonKm, holeGeometry } from '../data/remnants.js';
 import siriusb, { WD_AGE as SIRIUS_B_WD_AGE, NOW as SIRIUS_NOW } from '../data/siriusb.js';
 import crab, { SINCE as CRAB_SINCE } from '../data/crab.js';
 import { PAIRS } from '../binary/model.js';
@@ -204,21 +204,8 @@ export function nsTeff(flavor, t) {
 }
 // ---------- black holes ----------
 
-/** Radii in units of GM/c², in the equator, for spin a (0 to 1). */
-export function holeGeometry(a) {
-  const z1 = 1 + Math.cbrt(1 - a * a) * (Math.cbrt(1 + a) + Math.cbrt(1 - a));
-  const z2 = Math.sqrt(3 * a * a + z1 * z1);
-  const isco = (s) => 3 + z2 + s * Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
-  const photon = (s) => 2 * (1 + Math.cos((2 / 3) * Math.acos(s * a)));
-  return {
-    horizon: 1 + Math.sqrt(1 - a * a),
-    ergo: 2,
-    photon: photon(-1), photonBack: photon(1),
-    isco: isco(-1), iscoBack: isco(1),
-    // Share of the mass-energy of gas that falling to the innermost orbit releases as light.
-    efficiency: 1 - Math.sqrt(1 - 2 / (3 * isco(-1))),
-  };
-}
+// holeGeometry(a), the radii around a black hole of spin a, is in src/data/remnants.js, shared with the active galaxies page.
+export { holeGeometry };
 
 // ---------- everything about one remnant ----------
 
@@ -417,5 +404,5 @@ export const FACTS = {
 export const LINKS = {
   wd: [['death?m=1', 'How a white dwarf is made'], ['star?star=siriusb', 'Inside Sirius B'], ['typeia', 'Pushed past the limit: Type Ia supernovae'], ['nebula?kind=planetary', 'The gas it throws off: planetary nebulae']],
   ns: [['death?m=18', 'How a neutron star is made'], ['star?star=crab', 'Inside the Crab Pulsar'], ['binary?pair=psr', 'Two neutron stars in orbit']],
-  bh: [['death?m=60', 'How a black hole is made'], ['binary?pair=cygx1', 'A black hole feeding on a partner'], ['life?m=60', 'The lives that end this way']],
+  bh: [['death?m=60', 'How a black hole is made'], ['binary?pair=cygx1', 'A black hole feeding on a partner'], ['life?m=60', 'The lives that end this way'], ['active', 'Giant ones being fed: active galaxies']],
 };
