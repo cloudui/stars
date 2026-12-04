@@ -50,10 +50,12 @@ varying vec3 vL;
 const float TAU = 6.2831853;
 float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float hash2(float a, float b) { return fract(sin(a * 127.1 + b * 311.7) * 43758.5453); }
-// Lumps around one ring, going around at that ring's own rate. Rings are spaced evenly in log radius.
+// Long, faint streaks around one ring, going around at that ring's own rate. Rings are spaced evenly in log
+// radius. They are kept few and low in contrast: strong lumps with dark gaps between made the disk look like the
+// iris of an eye, and a real disk this far out would look smooth.
 float ring(float i, float phi, float t) {
-  float r = exp((i + 0.5) / 7.0), w = 1.6 / pow(max(r / uIsco, 0.2), 1.5);
-  float m = floor(6.0 + 10.0 * hash(i));
+  float r = exp((i + 0.5) / 12.0), w = 1.6 / pow(max(r / uIsco, 0.2), 1.5);
+  float m = floor(3.0 + 4.0 * hash(i));
   float x = (phi / TAU + hash(i + 17.0) - w * t / TAU) * m, c = floor(x), f = fract(x);
   return mix(hash2(mod(c, m), i), hash2(mod(c + 1.0, m), i), smoothstep(0.0, 1.0, f));
 }
@@ -65,7 +67,7 @@ void main() {
   float x = max(r / uIsco, 1.02);
   float T = uTstar * pow(x, -0.75) * pow(max(1.0 - sqrt(1.0 / x), 1e-4), 0.25);
   vec3 k = texture2D(uRamp, vec2(clamp((log(max(T, 1.0)) / 2.302585 - 3.0) / 1.7, 0.0, 1.0), 0.5)).rgb;
-  float s = log(r) * 7.0, i0 = floor(s), phi = atan(vL.z, vL.x);
+  float s = log(r) * 12.0, i0 = floor(s), phi = atan(vL.z, vL.x);
   float st = mix(ring(i0, phi, uTime), ring(i0 + 1.0, phi, uTime), smoothstep(0.0, 1.0, s - i0));
   // The same shift of the light as in the ray-traced part: brighter on the side turning toward the eye.
   vec3 rd = normalize(vL - uCam);
@@ -75,8 +77,8 @@ void main() {
   // Hotter is brighter, much compressed: the true range from inner edge to outer is millions to one.
   float bright = 0.1 + 0.9 * pow(clamp(T / 20000.0, 0.0, 1.0), 0.55);
   float xin = (r - uIsco) / (${HOLE_OUT.toFixed(1)} - uIsco);
-  float a = smoothstep(0.55, 1.0, xin) * (1.0 - smoothstep(0.72, 1.0, r / uOut)) * clamp(0.6 + 0.6 * st, 0.0, 1.0) * uAlpha;
-  gl_FragColor = vec4(k * (0.28 + 0.75 * st * st) * boost * bright * a, a);
+  float a = smoothstep(0.55, 1.0, xin) * (1.0 - smoothstep(0.72, 1.0, r / uOut)) * (0.9 + 0.1 * st) * uAlpha;
+  gl_FragColor = vec4(k * (0.86 + 0.16 * st) * boost * bright * a, a);
 }`;
 function paintedDisk(side, tex) {
   const uniforms = {

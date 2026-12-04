@@ -26,6 +26,9 @@ import { drawRemnant, fit, layout, holeScale } from './stage.js';
 import { createHole } from './hole.js';
 import { createBody, bodyState } from './body.js';
 
+// TEMP: try alternatives to the chosen layer's gold bar (?sel=none|ring|outline|tint).
+{ const v = new URLSearchParams(location.search).get('sel'); if (v) document.body.dataset.sel = v; }
+
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = matchMedia('(max-width: 860px)');
 const $ = (id) => document.getElementById(id);

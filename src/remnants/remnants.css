@@ -82,6 +82,13 @@ body.remnants .rows button { padding: 4px 8px; }
 .layers i { width: 12px; height: 12px; border-radius: 3px; margin-top: 3px; box-shadow: 0 0 0 1px rgba(239, 232, 216, 0.25); }
 .layers small { display: block; font-weight: 400; font-size: 12px; line-height: 1.4; color: var(--dim); }
 .layers button[aria-pressed='true'] small { color: var(--bone); }
+/* TEMP: alternatives to the gold left bar on the chosen layer, picked with ?sel=none|ring|outline|tint */
+body[data-sel] .layers button[aria-pressed='true'] { box-shadow: none; }
+body[data-sel='ring'] .layers button[aria-pressed='true'] i { box-shadow: 0 0 0 2px rgba(3, 4, 10, 0.9), 0 0 0 3.5px var(--gold); }
+body[data-sel='ring'] .layers button[aria-pressed='true'] > span { color: var(--gold); }
+body[data-sel='outline'] .layers button[aria-pressed='true'] { box-shadow: inset 0 0 0 1px rgba(255, 198, 92, 0.35); }
+body[data-sel='tint'] .layers button[aria-pressed='true'] { background: rgba(255, 198, 92, 0.08); }
+body[data-sel='tint'] .layers button[aria-pressed='true'] > span { color: var(--gold); }
 body.remnants .cut { flex: none; margin-bottom: 0; }
 body.remnants .cut[hidden] { display: none; }
 body.remnants .cut input { width: 90px; }
