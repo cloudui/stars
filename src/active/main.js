@@ -239,7 +239,7 @@ for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, 
 // A trackpad pinch arrives as a wheel event with ctrlKey set and much smaller numbers than a scroll.
 stage.addEventListener('wheel', (e) => {
   e.preventDefault(); playing = false;
-  setWidth(wantLogW() + clamp(e.deltaY, -120, 120) * (e.ctrlKey ? 0.007 : 0.0016)); logW = wantLogW(); render();
+  setWidth(wantLogW() + clamp(e.deltaY, -120, 120) * (e.ctrlKey ? 0.004 : 0.0016)); logW = wantLogW(); render();
 }, { passive: false });
 
 // ---------- the loop ----------
