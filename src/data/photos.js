@@ -348,6 +348,48 @@ export const PHOTOS = {
     see: 'Not the black hole itself, which gives off nothing, but hot gas swirling around it, its light bent by the hole’s gravity into a ring around a dark middle, the shadow. The ring is about two and a half times as wide as the black hole itself (25 million kilometers), just what Einstein’s theory predicts for 4 million Suns. The gas changes within minutes, so this is an average of thousands of pictures made from the data; the bright knots are less certain than the ring.',
     credit: 'EHT Collaboration', license: CC, source: 'https://www.eso.org/public/images/eso2208-eht-mwa/',
   },
+  // The active galaxies page. Credits, filters and fields of view read from each image's page 2026-12-04; widths
+  // use the distances that page gives. Markarian 421 and TON 618 have none: they are points of light.
+  'a-cena': {
+    name: 'Centaurus A: the galaxy, its jets and inner lobes',
+    taken: 'Three telescopes: the MPG/ESO 2.2-meter telescope at La Silla, Chile (visible light), the APEX radio dish in Chile, and the Chandra X-ray Observatory. Published 2009',
+    light: 'Visible light in close to natural color, with two kinds of light the eye cannot see laid over it in chosen colors: radio waves just under a millimeter long in orange, and X-rays in blue.',
+    width: 'about 80,000 light-years across',
+    see: 'The white glow is the elliptical galaxy, crossed by the dark lane of dust from a spiral it swallowed. Out of its center, at right angles to nothing in the galaxy, come two jets: the blue streak to the upper left is one of them in X-rays, and the orange clouds at both ends are the inner lobes they feed, glowing in radio waves. The blue arc at the lower right is gas heated where a lobe pushes outward. All of this is the inner part: the full radio lobes reach some twenty times farther on each side, far beyond this picture.',
+    credit: 'ESO/WFI (Optical); MPIfR/ESO/APEX/A.Weiss et al. (Submillimetre); NASA/CXC/CfA/R.Kraft et al. (X-ray)', license: CC, source: 'https://www.eso.org/public/images/eso0903a/',
+  },
+  'a-n1068': {
+    name: 'NGC 1068 (Messier 77)',
+    taken: 'Hubble Space Telescope, published 2013',
+    light: 'Yellow-green and near-infrared light, plus a narrow filter for the red light of glowing hydrogen: close to natural color, with the hydrogen clouds made pinker.',
+    width: 'about 34,000 light-years across: the inner part of a galaxy about 100,000 wide',
+    see: 'A spiral galaxy seen from above, with lanes of dust and pink clouds where stars are forming. The bright point at its center is all this picture shows of the engine: we see it from the side, through its dust ring, so the disk and fast clouds are hidden, and it was light bounced off gas above the ring that gave them away in 1985. Each pixel here is about 20 light-years wide, so the dust ring’s inner edge, the fast clouds, the disk and the black hole all fit well inside the single brightest one.',
+    credit: 'NASA, ESA & A. van der Hoeven', license: CC, source: 'https://esahubble.org/images/heic1305a/',
+  },
+  'a-n4151': {
+    name: 'NGC 4151, the middle of the galaxy',
+    taken: 'Chandra X-ray Observatory (observed 2008), the 1-meter Jacobus Kapteyn Telescope on La Palma, and the Very Large Array radio telescope in New Mexico. Published 2011',
+    light: 'None of it is visible color. X-rays are shown in blue, the red light of glowing hydrogen in yellow, and radio waves from cold hydrogen gas in red.',
+    width: 'about 45,000 light-years across',
+    see: 'The blue glow in the middle is gas a few thousand light-years out giving off X-rays, lit and heated by the nucleus: the page’s slow clouds, and proof that the black hole’s light and winds reach far into its galaxy. The red is cold hydrogen in the galaxy’s inner arms, some of it drifting inward, and the yellow dots along it are places where stars have just formed. The engine itself is the white point at the center.',
+    credit: 'X-ray: NASA/CXC/CfA/J.Wang et al.; Optical: Isaac Newton Group of Telescopes, La Palma/Jacobus Kapteyn Telescope, Radio: NSF/NRAO/VLA', license: CHANDRA, source: 'https://chandra.harvard.edu/photo/2011/n4151/',
+  },
+  'a-3c273': {
+    name: '3C 273, the first quasar, and its jet',
+    taken: 'Hubble Space Telescope (Wide Field and Planetary Camera 2), published 2013',
+    light: 'Blue and yellow-green light: close to natural color.',
+    width: 'about 600,000 light-years across',
+    see: 'It looks like a star, which is what “quasar” means: quasi-stellar. The point is the disk around the black hole, outshining its whole galaxy many times over; the four spikes are made inside the telescope, as for any bright point. The galaxy is the faint haze around it. The streak to the upper left is the jet, about 200,000 light-years long, seen in visible light. The other smudges are galaxies that happen to lie in the same direction.',
+    credit: 'ESA/Hubble & NASA', license: CC, source: 'https://esahubble.org/images/potw1346a/',
+  },
+  'a-cyga': {
+    name: 'Cygnus A in X-rays',
+    taken: 'Chandra X-ray Observatory (23 days of exposure, 2016 to 2017) over a Hubble Space Telescope picture. Published 2019',
+    light: 'X-rays, shown in purple, over visible light in natural color. The labels and the inset are Chandra’s.',
+    width: 'about 540,000 light-years across',
+    see: 'The galaxy is the bright spot in the middle, and the orange points are stars of our own galaxy in front. The purple is gas at tens of millions of degrees that fills the cluster of galaxies around it. The two jets have blown a hollow in that gas, shaped like a football, and at each end is a hot spot where a jet rams into the gas beyond, over 200,000 light-years from the black hole. The page’s radio lobes are the insides of this hollow; in X-rays they show as its edge.',
+    credit: 'X-ray: NASA/CXC/Columbia Univ./A. Johnson et al.; Optical: NASA/STScI', license: CHANDRA, source: 'https://chandra.harvard.edu/photo/2019/cyga/',
+  },
   // The kinds-of-galaxy page. Widths use the distances that page gives (the middle of a range where it gives one).
   'g-m87': {
     name: 'Messier 87 and its jet',
