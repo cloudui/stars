@@ -209,7 +209,7 @@ dt { color: var(--faint); font-size: 12.5px; }
   display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 10px; padding: 9px 10px;
 }
 .starMenu button:hover { background: rgba(190, 205, 240, 0.08); }
-.starMenu button[aria-pressed='true'] { background: rgba(255, 198, 92, 0.13); box-shadow: inset 2px 0 0 var(--gold); }
+.starMenu button[aria-pressed='true'] { background: rgba(255, 198, 92, 0.13); box-shadow: inset 0 0 0 1px rgba(255, 198, 92, 0.35); }
 .starMenu strong { display: block; font: 400 19px/1.2 var(--serif); font-variation-settings: 'opsz' 36; }
 .starMenu span { display: block; font-size: 12.5px; color: var(--dim); margin-top: 2px; }
 .origin { color: var(--dim); font-size: 13px; margin: -4px 0 12px; padding-left: 10px; border-left: 2px solid rgba(255, 198, 92, 0.45); }
@@ -233,7 +233,7 @@ h2 { font: 500 19px/1.2 var(--serif); font-variation-settings: 'opsz' 36; }
   background: none; border: 0; border-radius: 8px; padding: 7px 8px; text-align: left;
 }
 #layerList button:hover { background: rgba(190, 205, 240, 0.08); }
-#layerList button[aria-pressed='true'] { background: rgba(255, 198, 92, 0.14); box-shadow: inset 2px 0 0 var(--gold); }
+#layerList button[aria-pressed='true'] { background: rgba(255, 198, 92, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 198, 92, 0.35); }
 .swatch { height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
 .tm { color: var(--faint); font-size: 12.5px; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 6px; box-shadow: 0 0 8px currentColor; flex: none; }

@@ -78,7 +78,7 @@ body.remnants .rows button { padding: 4px 8px; }
   font: 600 13px var(--sans); cursor: pointer;
 }
 .layers button:hover { background: rgba(190, 205, 240, 0.08); }
-.layers button[aria-pressed='true'] { background: rgba(3, 4, 10, 0.72); box-shadow: inset 2px 0 0 var(--gold); }
+.layers button[aria-pressed='true'] { background: rgba(3, 4, 10, 0.72); box-shadow: inset 0 0 0 1px rgba(255, 198, 92, 0.35); }
 .layers i { width: 12px; height: 12px; border-radius: 3px; margin-top: 3px; box-shadow: 0 0 0 1px rgba(239, 232, 216, 0.25); }
 .layers small { display: block; font-weight: 400; font-size: 12px; line-height: 1.4; color: var(--dim); }
 .layers button[aria-pressed='true'] small { color: var(--bone); }
