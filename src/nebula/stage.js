@@ -388,11 +388,11 @@ function cloudScene(g, cx, cy, U, o, time, narrow, roomRight) {
   g.globalCompositeOperation = 'source-over';
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(tex.canvas, cx - SPAN * R, cy - SPAN * R, 2 * SPAN * R, 2 * SPAN * R);
-  const ring = o.inside && o.bubble * px > R * 0.8;
-  if (ring) {
-    // How far the star's ultraviolet light would reach in gas of even density.
-    const rb = Math.min(o.bubble * px, U * 1.6);
-    g.strokeStyle = 'rgba(255,170,150,.2)'; g.lineWidth = 1; g.setLineDash([3, 5]);
+  // How far the star's ultraviolet light would reach in gas of even density: a dashed circle, drawn only when its top
+  // is on the stage. Wider than that, the label says so instead of naming a line that is out of sight.
+  const rb = o.bubble * px, ring = o.inside && rb > R * 0.8, fits = sy - rb - 8 >= 84;
+  if (ring && fits) {
+    g.strokeStyle = 'rgba(255,170,150,.38)'; g.lineWidth = 1; g.setLineDash([3, 5]);
     g.beginPath(); g.arc(sx, sy, rb, 0, TAU); g.stroke(); g.setLineDash([]);
   }
 
@@ -401,7 +401,10 @@ function cloudScene(g, cx, cy, U, o, time, narrow, roomRight) {
   g.globalCompositeOperation = 'source-over';
   if (off) label(g, 'the star is farther right than shown →', sx + 8, sy + 34, FAINT, font(11.5), 'right');
   else label(g, 'the star', sx, sy + 30, FAINT, font(11.5));
-  if (ring && !narrow) label(g, 'dashed: how far its ultraviolet light reaches', sx, Math.max(sy - Math.min(o.bubble * px, U * 0.9) - 8, 84), FAINT, font(11.5));
+  if (ring && !narrow) {
+    if (fits) label(g, 'dashed: how far its ultraviolet light reaches', sx, sy - rb - 8, FAINT, font(11.5));
+    else label(g, 'its ultraviolet light reaches past the edge of the picture', sx, 84, FAINT, font(11.5));
+  }
   return { px, bottom: cy + R * 1.18 };
 }
 
