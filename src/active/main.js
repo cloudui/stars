@@ -103,11 +103,13 @@ function address() {
   }, 250);
 }
 
-function setWidth(lw) {
+// `snap` settles on a part's own view when within a hair of it. Only for jumps (the slider, the end of Play): a
+// trackpad zooms in many tiny steps, and snapping each one back held the view on the chosen part for good.
+function setWidth(lw, snap = false) {
   lw = clamp(lw, log10(wMin()), log10(W_MAX));
   const p = nearest(lw);
   want.part = p.id; want.rel = lw - log10(p.view);
-  if (Math.abs(want.rel) < 0.02) want.rel = 0;
+  if (snap && Math.abs(want.rel) < 0.02) want.rel = 0;
 }
 function load(id) {
   const r = real(id);
@@ -119,12 +121,12 @@ function change(o) { pick = null; Object.assign(want, o); render(); }
 
 $('m').addEventListener('input', () => change({ m: SM.get($('m')) }));
 $('f').addEventListener('input', () => change({ lam: SF.get($('f')) }));
-$('z').addEventListener('input', () => { playing = false; setWidth(log10(wMin()) + (log10(W_MAX) - log10(wMin())) * $('z').value / 1000); render(); });
+$('z').addEventListener('input', () => { playing = false; setWidth(log10(wMin()) + (log10(W_MAX) - log10(wMin())) * $('z').value / 1000, true); render(); });
 $('jets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) change({ jet: b.dataset.jet === '1' }); });
 $('rows').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) load(b.dataset.id === pick ? null : b.dataset.id); });
 $('ladder').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { playing = false; want.part = b.dataset.id; want.rel = 0; render(); } });
 $('play').addEventListener('click', () => {
-  if (!playing && wantLogW() > log10(widest()) - 0.05) { setWidth(log10(rung('hole').view)); logW = wantLogW(); }
+  if (!playing && wantLogW() > log10(widest()) - 0.05) { setWidth(log10(rung('hole').view), true); logW = wantLogW(); }
   playing = !playing; render();
 });
 const widest = () => Math.max(...rungs.filter((p) => p.there).map((p) => p.view));
@@ -234,7 +236,11 @@ stage.addEventListener('pointermove', (e) => {
   render();
 });
 for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, (e) => { pointers.delete(e.pointerId); pinch = 0; });
-stage.addEventListener('wheel', (e) => { e.preventDefault(); playing = false; setWidth(wantLogW() + e.deltaY * 0.0016); render(); }, { passive: false });
+// A trackpad pinch arrives as a wheel event with ctrlKey set and much smaller numbers than a scroll.
+stage.addEventListener('wheel', (e) => {
+  e.preventDefault(); playing = false;
+  setWidth(wantLogW() + clamp(e.deltaY, -120, 120) * (e.ctrlKey ? 0.012 : 0.0016)); logW = wantLogW(); render();
+}, { passive: false });
 
 // ---------- the loop ----------
 
@@ -245,7 +251,7 @@ function frame(ms) {
   if (playing) {
     // From the horizon to the widest part in about half a minute.
     const top = log10(widest()), next = wantLogW() + dt * (top - log10(rung('hole').view)) / 28;
-    if (next >= top) { playing = false; setWidth(top); } else setWidth(next);
+    if (next >= top) { playing = false; setWidth(top, true); } else setWidth(next);
     logW = wantLogW();
     render();
   }
