@@ -103,7 +103,8 @@ function setClass(s, bar = want.bar) {
 function load(id) {
   const r = real(id);
   pick = r ? id : null;
-  if (r) { want.s = r.s; want.bar = r.bar; want.tilt = r.tilt; }
+  // A real galaxy is shown whole, with the Milky Way's ring beside it, so the reader's zoom starts over.
+  if (r) { want.s = r.s; want.bar = r.bar; want.tilt = r.tilt; userZoom = 1; }
   render();
 }
 
@@ -197,9 +198,16 @@ function zoomFor(r) {
   const ring = MILKY_WAY_WIDTH / r.width * reach(r.s) * box.U * 0.82 / REACH, z = box.fit / ring;
   return z >= 1 ? 1 : z >= 0.3 ? z : 1;
 }
-let pxPerUnit = 100, zoom = 1;
+// `zoom` is the page's own (a small real galaxy is drawn smaller); `userZoom` is the reader's, by scroll or pinch.
+// No closer than 1.6 times: the soft light filling the window is slow to draw. At 2560x1600 device pixels an
+// elliptical took 6 ms a frame unzoomed and 21 at 2.5 times (a spiral 4 and 12). Holding the soft dabs to their
+// unzoomed size on screen (uMax over the zoom) brought the elliptical back to 6 ms at 2.5 times, but how that looks
+// has not been checked, so it is not used yet.
+const ZOOM_LO = 0.4, ZOOM_HI = 1.6;
+let pxPerUnit = 100, zoom = 1, userZoom = 1;
+function zoomBy(f) { userZoom = clamp(userZoom * f, ZOOM_LO, ZOOM_HI); dirty = true; }
 function aim() {
-  pxPerUnit = box.U * 0.82 / REACH * zoom;
+  pxPerUnit = box.U * 0.82 / REACH * zoom * userZoom;
   const dist = H / 2 / HALF / pxPerUnit;
   const T = now.tilt * Math.PI / 180, A = now.az * Math.PI / 180, c = Math.cos(A), s = Math.sin(A);
   const dy = -Math.sin(T), dz = Math.cos(T), uy = Math.cos(T), uz = Math.sin(T);
@@ -213,17 +221,30 @@ function aim() {
 
 // ---------- turning ----------
 
-let down = null;
-stage.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; stage.setPointerCapture(e.pointerId); });
+const pointers = new Map();
+let pinch = 0;
+stage.addEventListener('pointerdown', (e) => { pointers.set(e.pointerId, [e.clientX, e.clientY]); stage.setPointerCapture(e.pointerId); pinch = 0; });
 stage.addEventListener('pointermove', (e) => {
-  if (!down) return;
-  const dx = e.clientX - down[0], dy = e.clientY - down[1];
-  down = [e.clientX, e.clientY];
+  const was = pointers.get(e.pointerId);
+  if (!was) return;
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch > 0 && d > 0) zoomBy(d / pinch);
+    pinch = d;
+    return;
+  }
+  const dx = e.clientX - was[0], dy = e.clientY - was[1];
   want.az = now.az = now.az - dx * 0.35;
   want.tilt = now.tilt = clamp(now.tilt - dy * 0.35, 0, 90);
   render();
 });
-for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, () => { down = null; });
+for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, (e) => { pointers.delete(e.pointerId); pinch = 0; });
+// A trackpad pinch arrives as a wheel event with ctrlKey set and much smaller numbers than a scroll.
+stage.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  zoomBy(Math.exp(-clamp(e.deltaY, -120, 120) * (e.ctrlKey ? 0.016 : 0.0022)));
+}, { passive: false });
 
 // ---------- the loop ----------
 
@@ -287,6 +308,7 @@ window.__galaxies = {
   set(o) { if (o.s !== undefined || o.bar !== undefined) { want.s = clamp(o.s ?? want.s, 0, S_MAX); want.bar = o.bar ?? want.bar; pick = null; } if (o.tilt !== undefined) want.tilt = clamp(o.tilt, 0, 90); if (o.az !== undefined) want.az = now.az = o.az; render(); },
   load,
   get state() { return { ...want, pick, symbol: classOf(want.s, want.bar).symbol }; },
-  get view() { return { ...now, zoom }; },
+  get view() { return { ...now, zoom, userZoom }; },
   layers: galaxy.layers,
+  renderer, frame,
 };
