@@ -37,7 +37,7 @@ const vertex = /* glsl */ `
 
 const fragment = (OUT_R, BOUND_R, tint) => /* glsl */ `
   precision highp float;
-  uniform float uUnit, uA, uHorizon, uIsco, uPhoton, uBend, uTime, uAlpha, uLine, uDisk;
+  uniform float uUnit, uA, uHorizon, uIsco, uPhoton, uBend, uTime, uAlpha, uLine, uDisk, uFine;
   uniform int uSel;
   varying vec3 vWorld;
   const float B = ${BOUND_R.toFixed(1)};
@@ -112,6 +112,8 @@ const fragment = (OUT_R, BOUND_R, tint) => /* glsl */ `
           ${tint ? `k = mix(vec3(0.92, 0.94, 1.0), vec3(${tint.map((c) => c.toFixed(3)).join(', ')}), smoothstep(0.0, 0.3, x));` : ''}
           float s = rr * 5.0, i0 = floor(s);
           float st = mix(ring(i0, phi, uTime), ring(i0 + 1.0, phi, uTime), smoothstep(0.0, 1.0, s - i0));
+          // Drawn small, the streaks crowd into fine rings that shimmer: they give way to an even glow.
+          st = mix(0.75, st, uFine);
           // How much the light is shifted on its way out: g = sqrt(1 − 3/r) / (1 − Ω·l), exact for gas on a circular
           // orbit around a hole with no spin. The top is gravity's reddening and the slowing of the gas's clock; the
           // bottom is the Doppler shift, with l the light's angular momentum (kept all along the ray) and Ω = r^−1.5.
@@ -121,7 +123,7 @@ const fragment = (OUT_R, BOUND_R, tint) => /* glsl */ `
           // what is kept is how one part compares with another.
           float boost = mix(1.0, clamp(1.7 * g * g * g, 0.04, 2.4), uBend);
           a = clamp(${tint ? '(1.0 - smoothstep(0.55, 1.0, x))' : 'pow(max(1.0 - x, 0.0), 0.9)'} * smoothstep(0.0, 0.02, x) * (0.6 + 0.6 * st), 0.0, 1.0) * uDisk;
-          col += T * k * (0.28 + 0.75 * st * st) * boost * (uSel == 5 ? 1.4 : 1.0) * a; T *= 1.0 - a;
+          col += T * k * ${tint ? 'mix(0.94, 0.28 + 0.75 * st * st, uFine)' : '(0.28 + 0.75 * st * st)'} * boost * (uSel == 5 ? 1.4 : 1.0) * a; T *= 1.0 - a;
         }
       }
 
@@ -148,7 +150,7 @@ const SEL = { horizon: 1, ergo: 2, photon: 3, isco: 4, disk: 5 };
 export function createHole(scene, { diskOut = DISK_OUT, bound = BOUND, tint = null } = {}) {
   const U = {
     uUnit: { value: 1 }, uA: { value: 0 }, uHorizon: { value: 2 }, uIsco: { value: 6 }, uPhoton: { value: 3 },
-    uBend: { value: 1 }, uTime: { value: 0 }, uAlpha: { value: 1 }, uLine: { value: 0.06 }, uSel: { value: 0 }, uDisk: { value: 1 },
+    uBend: { value: 1 }, uTime: { value: 0 }, uAlpha: { value: 1 }, uLine: { value: 0.06 }, uSel: { value: 0 }, uDisk: { value: 1 }, uFine: { value: 1 },
   };
   const mesh = new THREE.Mesh(
     new THREE.SphereGeometry(bound, 32, 16),
@@ -166,15 +168,15 @@ export function createHole(scene, { diskOut = DISK_OUT, bound = BOUND, tint = nu
     /**
      * o: the remnant; unit: scene units per GM/c²; alpha: 0 to 1 while it appears; bend: 0 to 1;
      * selected: a key of the layers or null; pxPerGM: pixels per GM/c² on screen, for the width of the lines;
-     * disk: how much of the disk is there, 0 to 1.
+     * disk: how much of the disk is there, 0 to 1. fine: how much of the streaks to draw, 0 to 1.
      */
-    draw(o, unit, alpha, time, bend, selected, pxPerGM, disk = 1) {
+    draw(o, unit, alpha, time, bend, selected, pxPerGM, disk = 1, fine = 1) {
       mesh.visible = true;
       mesh.scale.setScalar(unit);
       U.uUnit.value = unit; U.uAlpha.value = alpha; U.uTime.value = time; U.uBend.value = bend;
       U.uA.value = o.a; U.uHorizon.value = o.geo.horizon; U.uIsco.value = o.geo.isco; U.uPhoton.value = o.geo.photon;
       U.uLine.value = Math.max(0.035, 1.3 / pxPerGM);
-      U.uSel.value = SEL[selected] || 0; U.uDisk.value = disk;
+      U.uSel.value = SEL[selected] || 0; U.uDisk.value = disk; U.uFine.value = fine;
     },
     hide() { mesh.visible = false; },
   };

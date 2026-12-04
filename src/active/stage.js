@@ -45,7 +45,7 @@ function ramp() {
 const DISK_FRAG = /* glsl */ `
 precision highp float;
 uniform sampler2D uRamp; uniform vec3 uCam;
-uniform float uOut, uIsco, uTstar, uTime, uAlpha, uSide;
+uniform float uOut, uIsco, uTstar, uTime, uAlpha, uSide, uPx;
 varying vec3 vL;
 const float TAU = 6.2831853;
 float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
@@ -69,6 +69,9 @@ void main() {
   vec3 k = texture2D(uRamp, vec2(clamp((log(max(T, 1.0)) / 2.302585 - 3.0) / 1.7, 0.0, 1.0), 0.5)).rgb;
   float s = log(r) * 12.0, i0 = floor(s), phi = atan(vL.z, vL.x);
   float st = mix(ring(i0, phi, uTime), ring(i0 + 1.0, phi, uTime), smoothstep(0.0, 1.0, s - i0));
+  // Rings are spaced by a twelfth of their radius, so toward the middle they crowd together without end. Where
+  // they would be under a few pixels apart (uPx: pixels per GM/c²) the streaks give way to an even glow.
+  st = mix(0.5, st, smoothstep(2.5, 9.0, r * uPx / 12.0));
   // The same shift of the light as in the ray-traced part: brighter on the side turning toward the eye.
   vec3 rd = normalize(vL - uCam);
   float ly = vL.z * rd.x - vL.x * rd.z;
@@ -83,7 +86,7 @@ void main() {
 function paintedDisk(side, tex) {
   const uniforms = {
     uRamp: { value: tex }, uCam: { value: new THREE.Vector3() }, uOut: { value: 1000 }, uIsco: { value: GEO.isco },
-    uTstar: { value: 1e5 }, uTime: { value: 0 }, uAlpha: { value: 1 }, uSide: { value: side },
+    uTstar: { value: 1e5 }, uTime: { value: 0 }, uAlpha: { value: 1 }, uSide: { value: side }, uPx: { value: 1 },
   };
   const geo = new THREE.PlaneGeometry(2, 2); geo.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({
@@ -238,7 +241,7 @@ export function buildNucleus(scene) {
       // ---- the black hole and its disk ----
       const unit = s(n.rg), pxGM = unit * v.pxPerUnit;
       const holePx = pxGM * HOLE_BOUND;
-      if (holePx > 1.5 && unit < 1.2) hole.draw({ a: 0.67, geo: GEO }, unit, inner, v.still ? 0 : v.time, 1, null, pxGM, thin);
+      if (holePx > 1.5 && unit < 1.2) hole.draw({ a: 0.67, geo: GEO }, unit, inner, v.still ? 0 : v.time, 1, null, pxGM, thin, clamp((pxGM - 1.5) / 3));
       else hole.hide();
       const outR = n.diskOut / n.rg, dScale = s(n.diskOut), diskOn = thin > 0.01 && dScale * v.pxPerUnit > 1.5 && dScale < 40 && outR > HOLE_OUT + 2;
       cam.copy(v.camera.position).divideScalar(unit);
@@ -247,7 +250,7 @@ export function buildNucleus(scene) {
         if (!diskOn) continue;
         d.mesh.scale.setScalar(dScale);
         d.uniforms.uOut.value = outR; d.uniforms.uTstar.value = n.tStar; d.uniforms.uTime.value = v.still ? 0 : v.time;
-        d.uniforms.uAlpha.value = thin * inner; d.uniforms.uCam.value.copy(cam);
+        d.uniforms.uAlpha.value = thin * inner; d.uniforms.uPx.value = pxGM; d.uniforms.uCam.value.copy(cam);
       }
       put(P.hot, s(n.hot), v, (1 - thin) * feed * 1.4, 0.002, 30, 0.2);
 
