@@ -131,6 +131,7 @@ function setStar(id) {
 // The death page takes the mass the star was born with.
 function linkOut() {
   document.getElementById('deathLink').href = `death?m=${star.keyframes[0].M}`;
+  document.getElementById('sunLinkBox').hidden = star.id !== 'sun';
   document.getElementById('birthLink').href = `birth?m=${star.keyframes[0].M}`;
 }
 function setTrueSize(on) {

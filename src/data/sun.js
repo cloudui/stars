@@ -216,7 +216,7 @@ export default makeStar({
     ['Venus in front of it', 'On 6 June 2012 Venus crossed the face of the Sun as a dark dot about a thirtieth of its width. Crossings come in pairs eight years apart, with more than a century between pairs: the next is in 2117.', 'sun'],
     ['Nearly all the mass', 'The Sun holds 99.86% of the Solar System’s mass. Jupiter has most of what is left.'],
     ['A hotter crown', 'The surface is 5,772 K, but the thin outer atmosphere, the corona, is 1 to 3 million K. Why it is so much hotter than the surface below it is still not fully explained.'],
-    ['It does not turn as one', 'The equator spins once in about 25 days, the regions near the poles in about 35. The twisting winds up its magnetic field, which flips about every 11 years: the sunspot cycle.'],
+    ['It does not turn as one', 'The equator spins once in about 25 days, the regions near the poles in about 34. The twisting winds up its magnetic field, which flips about every 11 years: the sunspot cycle.'],
     ['Ghost particles', 'Fusion in the core also makes neutrinos, which fly straight out. About 65 billion pass through every square centimeter of you each second, at night too, and almost none of them stop.'],
   ],
   keyframes: K,

@@ -102,6 +102,12 @@ export const PAGES = {
     description: 'One slider for the mass of a dead star’s core: a white dwarf that shrinks as it gets heavier, a neutron star the width of a city, then a black hole. Cut each open, watch white dwarfs freeze and pulsars slow down, and spin up a black hole.',
     css: ['/src/event.css', '/src/remnants/remnants.css', '/src/photo.css'],
   },
+  'sun.html': {
+    path: 'sun', nav: 'The active Sun',
+    title: 'The active Sun: sunspots, flares, the corona and the 11-year cycle · Cosmodex',
+    description: 'Turn the Sun and see it in five kinds of light: sunspots on the surface, prominences, loops of million-degree gas, the magnetic map under them all, and the corona of an eclipse. Scrub through the 11-year cycle, set off a flare, and jump to real storms from 1859 to 2024.',
+    css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/active/active.css', '/src/sun/sun.css', '/src/photo.css'],
+  },
   'birth.html': {
     path: 'birth', nav: 'How stars are born',
     title: 'How stars are born: from cold cloud to first light · Cosmodex',
@@ -128,6 +134,7 @@ const NAV = [
   { pages: ['nebula.html'] },
   { pages: ['cluster.html'] },
   { label: 'Galaxies', pages: ['galaxy.html', 'galaxies.html', 'active.html', 'mergers.html'] },
+  { pages: ['sun.html'] },
 ];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');

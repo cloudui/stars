@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="event galaxy active sol">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="The Sun in the chosen light, at the chosen point in its cycle. Drag to turn it; scroll or pinch to zoom."></canvas>
+    <div class="ladder" id="ladderBox">
+      <p class="hint">From the surface out</p>
+      <ol id="ladder"></ol>
+    </div>
+
+    <section class="ident">
+      <!-- nav -->
+      <div class="about" data-tab="Facts">
+        <p class="kicker">The active Sun<span class="more">: spots, loops, flares and the 11-year cycle behind them</span></p>
+        <h1 id="name"></h1>
+        <p class="phase" id="lit"></p>
+        <p class="odd" id="then"></p>
+        <p class="blurb what" id="what"></p>
+        <p class="blurb" id="text"></p>
+        <dl class="vitals" id="facts"></dl>
+        <h4 class="now">The cycle at this moment</h4>
+        <dl class="vitals" id="vitals"></dl>
+        <p class="unit" id="honest"></p>
+        <p class="examples" id="links"></p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" data-tab="The cycle, real moments">
+      <h2>Eleven years, over and over</h2>
+      <p class="hint">Two cycles in a row. Each dot is a group of spots, colored by which way round its pair is. Drag across to set the time.</p>
+      <figure id="chartBox">
+        <canvas id="chart" aria-label="Where sunspots appear over two cycles, the sunspot number, and the field at the north pole, against time"></canvas>
+      </figure>
+      <h4>The record since 1755</h4>
+      <figure id="recordBox">
+        <canvas id="record" aria-label="The sunspot number over the 25 numbered cycles since 1755"></canvas>
+      </figure>
+      <p class="note">Drawn from each cycle’s start, peak and height, not the monthly counts. Click a cycle to set the Sun to it.</p>
+      <h4>Real moments</h4>
+      <div class="places" id="rows"></div>
+      <div class="real" id="pick"></div>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <div class="choice" id="views"></div>
+      <button id="play" type="button" aria-pressed="false">Play</button>
+      <label class="mass time" id="ctlT">
+        <span>Time in the cycle <output id="tOut" for="t"></output></span>
+        <input id="t" type="range" min="0" max="2200" step="1" />
+      </label>
+      <label class="mass" id="ctlP">
+        <span>Cycle’s peak <output id="pOut" for="p"></output></span>
+        <input id="p" type="range" min="0" max="300" step="1" />
+      </label>
+      <button id="flare" type="button">Set off a flare</button>
+    </footer>
+
+    <script type="module" src="/src/sun/main.js"></script>
+  </body>
+</html>

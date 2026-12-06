@@ -1,0 +1,49 @@
+/* The active Sun. Builds on the Milky Way page's styles (body.galaxy), the active galaxies page's (its ladder)
+   and event.css. */
+body.sol .dock { flex-wrap: wrap; gap: 10px 16px; }
+body.sol .mass.time { flex: 2 1 240px; }
+body.sol .mass { flex: 1 1 150px; }
+body.sol #ctlZ { flex: none; }
+body.sol .mass.time input::-webkit-slider-runnable-track { background: linear-gradient(90deg, rgba(190, 205, 240, 0.25), rgba(255, 198, 92, 0.6) 21%, rgba(190, 205, 240, 0.25) 50%, rgba(141, 180, 255, 0.6) 71%, rgba(190, 205, 240, 0.25)); }
+body.sol .mass.time input::-moz-range-track { background: linear-gradient(90deg, rgba(190, 205, 240, 0.25), rgba(255, 198, 92, 0.6) 21%, rgba(190, 205, 240, 0.25) 50%, rgba(141, 180, 255, 0.6) 71%, rgba(190, 205, 240, 0.25)); }
+body.sol #flare { border-color: rgba(255, 198, 92, 0.5); }
+body.sol #flare:disabled { opacity: 0.4; cursor: default; }
+body.sol h1 { font-size: clamp(26px, 2.7vw, 38px); }
+body.sol .what { color: var(--bone); margin-top: 10px; }
+body.sol #facts { margin-top: 10px; }
+body.sol #facts:empty { display: none; }
+body.sol h4.now { margin: 14px 0 0; font: 600 12.5px var(--sans); color: var(--dim); }
+body.sol .odd { min-height: 3.9em; }
+
+#chartBox, #recordBox { margin: 8px -4px 0; }
+#chart { display: block; width: 100%; aspect-ratio: 1 / 0.86; cursor: ew-resize; touch-action: none; }
+#record { display: block; width: 100%; aspect-ratio: 1 / 0.26; cursor: pointer; }
+body.sol .real { min-height: 10em; color: var(--dim); }
+body.sol .real p { margin: 6px 0 0; }
+body.sol .real dl { margin: 6px 0 4px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+body.sol .real dl div { display: contents; }
+body.sol .real dt { color: var(--faint); }
+body.sol .real dd { margin: 0; color: var(--bone); }
+body.sol .places { grid-template-columns: 1fr; }
+
+/* The dock here is two rows on most windows, so the text and the panel stop above it at whatever height it has
+   (measured in main.js), as on the mergers page. */
+@media (min-width: 861px) {
+  body.sol .ident { bottom: calc(var(--edge) + var(--dockH, 120px) + 14px); }
+  body.sol .panel { max-height: calc(100vh - 2 * var(--edge) - var(--dockH, 120px) - 14px); }
+  body.sol .places { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 861px) and (max-width: 1340px) {
+  body.sol .choice button { padding: 6px 8px; font-size: 12.5px; }
+}
+@media (max-width: 860px) {
+  body.sol .dock { gap: 8px 10px; padding: 10px 12px; }
+  body.sol #views { order: 0; flex: 1 1 100%; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; }
+  body.sol #views button { white-space: nowrap; flex: 1 0 auto; padding: 6px 9px; font-size: 12.5px; }
+  body.sol #play { order: 1; }
+  body.sol .mass.time { order: 1; flex: 1 1 50%; }
+  body.sol .mass { min-width: 0; }
+  body.sol #ctlP { order: 2; flex: 1 1 40%; }
+  body.sol #flare { order: 2; flex: none; padding: 7px 10px; font-size: 12.5px; }
+  body.sol .mass output { display: inline; margin-left: 4px; }
+}

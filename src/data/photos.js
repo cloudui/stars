@@ -390,6 +390,56 @@ export const PHOTOS = {
     see: 'The galaxy is the bright spot in the middle, and the orange points are stars of our own galaxy in front. The purple is gas at tens of millions of degrees that fills the cluster of galaxies around it. The two jets have blown a hollow in that gas, shaped like a football, and at each end is a hot spot where a jet rams into the gas beyond, over 200,000 light-years from the black hole. The page’s radio lobes are the insides of this hollow; in X-rays they show as its edge.',
     credit: 'X-ray: NASA/CXC/Columbia Univ./A. Johnson et al.; Optical: NASA/STScI', license: CHANDRA, source: 'https://chandra.harvard.edu/photo/2019/cyga/',
   },
+  // The active Sun page. Dates, instruments and credits read from each image's page 2026-12-06. The pages for the
+  // coronal holes and the prominence do not say which ultraviolet band was used, so neither does this.
+  's-ar2192': {
+    name: 'The giant spot group of October 2014',
+    taken: 'Solar Dynamics Observatory (NASA), 23 October 2014',
+    light: 'One narrow band of visible light, colored orange. The brightness is real; the color is not: the Sun is white.',
+    widthLabel: 'Scale', width: 'the whole Sun, 1.39 million kilometers across; the group is about 130,000 km long, ten Earths side by side',
+    see: 'Region 12192, the largest group of spots in 24 years. Each spot has a black middle, the umbra, and a paler fringe, the penumbra; a group this size is dozens of them packed together. The Sun’s edge is darker than its middle because there we see only its higher, cooler gas. The few small groups elsewhere are what an ordinary one looks like.',
+    credit: 'NASA/SDO', license: NASA, source: 'https://images.nasa.gov/details/GSFC_20171208_Archive_e000923', focus: '47% 66%',
+  },
+  's-loops': {
+    name: 'Coronal loops over a group of spots',
+    taken: 'Solar Dynamics Observatory (NASA), 24 October 2014',
+    light: 'Two pictures laid together: an extreme-ultraviolet image, sharpened, in white, over a map of the magnetic field at the surface in chosen colors (blue and orange for the two directions).',
+    widthLabel: 'Scale', width: 'a few hundred thousand kilometers across',
+    see: 'The white threads are hot gas held along magnetic field lines. They rise from field of one direction and come down in field of the other, which is why this page draws its loops from one spot of a pair to the other. The longest reach far outside the group, to other patches of field.',
+    credit: 'NASA/SDO/HMI/AIA/LMSAL', license: NASA, source: 'https://images.nasa.gov/details/GSFC_20171208_Archive_e000820',
+  },
+  's-prom': {
+    name: 'A hedgerow prominence',
+    taken: 'Solar Dynamics Observatory (NASA), 23 May 2017',
+    light: 'Extreme ultraviolet, colored red.',
+    widthLabel: 'Scale', width: 'about a third of the Sun’s width',
+    see: 'At the edge, on the right, cooler gas hangs in the corona like a row of bushes, held up by magnetic field. Over two days it was pushed and pulled about as that field shifted. Seen against the disk instead of the sky, the same thing would be a dark thread: a filament.',
+    credit: 'NASA/GSFC/Solar Dynamics Observatory', license: NASA, source: 'https://images.nasa.gov/details/PIA21650', focus: '70% 35%',
+  },
+  's-holes': {
+    name: 'Two coronal holes',
+    taken: 'Solar Dynamics Observatory (NASA), 16 March 2015',
+    light: 'Extreme ultraviolet, from gas at around a million degrees, in a chosen color.',
+    widthLabel: 'Scale', width: 'the whole Sun, 1.39 million kilometers across',
+    see: 'The two dark patches are coronal holes: places where the field opens into space and the gas streams away instead of collecting and glowing. The one near the south pole covered 6 to 8 percent of the Sun, among the largest polar holes seen in decades. Arcs of closed field show everywhere else, clearest over the lower right edge.',
+    credit: 'NASA/Goddard/SDO', license: NASA, source: 'https://images.nasa.gov/details/GSFC_20171208_Archive_e000759',
+  },
+  's-cme2012': {
+    name: 'A filament erupts, 31 August 2012',
+    taken: 'Solar Dynamics Observatory (NASA), 31 August 2012',
+    light: 'Two bands of extreme ultraviolet blended: one from gas at tens of thousands of degrees (red) and one from gas near a million (gold). The colors are chosen.',
+    widthLabel: 'Scale', width: 'the whole Sun, 1.39 million kilometers across',
+    see: 'At the lower left a long filament that had hung in the corona for days lets go and is thrown into space: the start of a mass ejection, which left at over 1,400 km a second. It was not aimed at Earth but brushed past, and auroras followed three nights later.',
+    credit: 'NASA/GSFC/SDO', license: NASA, source: 'https://images.nasa.gov/details/GSFC_20171208_Archive_e001661', focus: '22% 68%',
+  },
+  's-eclipse': {
+    name: 'The total eclipse of 2 July 2019',
+    taken: 'La Silla Observatory (ESO), Chile, 2 July 2019',
+    light: 'Visible light, natural color.',
+    widthLabel: 'Scale', width: 'the black disk is the Moon, the same size on the sky as the Sun: half a degree',
+    see: 'With the Moon covering the Sun the corona shows: here in the shape it takes near the minimum of the cycle, drawn out along one line, the Sun’s equator, with little over the poles. The orange band is daylight from beyond the Moon’s shadow.',
+    credit: 'ESO/P. Aniol, M. Druckmüller, P. Horálek', license: CC, source: 'https://www.eso.org/public/images/eso1912ad/', focus: '42% 25%',
+  },
   // The kinds-of-galaxy page. Widths use the distances that page gives (the middle of a range where it gives one).
   'g-m87': {
     name: 'Messier 87 and its jet',

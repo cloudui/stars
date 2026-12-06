@@ -110,6 +110,28 @@ function mergersArt() {
       <ellipse cx="140" cy="40" rx="11" ry="5" transform="rotate(-24 140 40)" fill="url(#mCore)"/>`;
 }
 
+// The active Sun for its card: the top of the disk, white with a darker, warmer edge, two groups of spots (each a
+// pair, each spot a dark middle in a paler fringe), and a prominence arching off the edge in hydrogen's red.
+function sunArt() {
+  const spot = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${(r * 0.86).toFixed(1)}" fill="#b98a58" opacity=".85"/><ellipse cx="${x}" cy="${y}" rx="${(r * 0.5).toFixed(1)}" ry="${(r * 0.42).toFixed(1)}" fill="#24130a"/>`;
+  return `<defs>
+        <radialGradient id="sDisk" cx="110" cy="118" r="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffdf6"/><stop offset=".72" stop-color="#fff4d6"/><stop offset=".93" stop-color="#ffd993"/><stop offset="1" stop-color="#eda651"/></radialGradient>
+        <radialGradient id="sGlow" cx="110" cy="118" r="128" gradientUnits="userSpaceOnUse"><stop offset=".74" stop-color="#ffd9a0" stop-opacity=".32"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+        <filter id="sSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter>
+      </defs>
+      <g fill="#fff"><circle cx="18" cy="14" r=".7" opacity=".6"/><circle cx="200" cy="22" r=".8" opacity=".7"/><circle cx="176" cy="8" r=".6" opacity=".5"/></g>
+      <circle cx="110" cy="118" r="128" fill="url(#sGlow)"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M56,39C49,27 60,19 66,24C71,28 74,27 77,28" stroke="#ff4f66" stroke-width="5" opacity=".55" filter="url(#sSoft)"/>
+        <path d="M56.5,39C50,27 60,20 66,25M60,37C56,29 62,24 67,27C71,30 74,28 76.5,28M64,34C63,30 67,29 70,31" stroke="#ff8f9a" stroke-width=".8" opacity=".9"/>
+        <path d="M153,32C154,27 158,27 159,34" stroke="#ff4f66" stroke-width="2.6" opacity=".5" filter="url(#sSoft)"/>
+        <path d="M153,32C154,27 158,27 159,34" stroke="#ff8f9a" stroke-width=".7"/>
+      </g>
+      <circle cx="110" cy="118" r="96" fill="url(#sDisk)"/>
+      ${spot(131, 58, 4.6)}${spot(118, 55, 3.2)}${spot(124.5, 61.5, 1.3)}${spot(113, 59, 1)}
+      ${spot(86, 76, 2.5)}${spot(78.5, 73.5, 1.7)}`;
+}
+
 function activeArt() {
   let s = 71;
   const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -357,6 +379,11 @@ export const CARDS = [
     text: 'Send two galaxies at each other and follow every star: tails, rings and what is left.',
     art: mergersArt(),
   },
+  {
+    href: 'sun', title: 'The active Sun',
+    text: 'Spots, loops, flares and the corona, in five kinds of light, through the 11-year cycle.',
+    art: sunArt(),
+  },
 ];
 
 // The cards in groups, the same groups as the nav. A new kind of page gets a group here too.
@@ -368,6 +395,7 @@ const CARD_GROUPS = [
   ['Nebulae', ['nebula']],
   ['Clusters', ['cluster']],
   ['Galaxies', ['galaxy', 'galaxies', 'active', 'mergers']],
+  ['The Sun', ['sun']],
 ];
 export const cardsHtml = () => CARD_GROUPS.map(([name, hrefs]) => `
   <section class="cardGroup" style="--n:${hrefs.length}">
