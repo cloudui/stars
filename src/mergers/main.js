@@ -321,6 +321,9 @@ function frame(ms) {
   requestAnimationFrame(frame);
 }
 
+// The left text ends above the dock, whose height changes as its controls wrap.
+new ResizeObserver(([e]) => document.body.style.setProperty('--dockH', `${Math.round(e.target.getBoundingClientRect().height)}px`)).observe(document.querySelector('.dock'));
+
 // ---------- start ----------
 
 const q = new URLSearchParams(location.search), numOf = (k) => (q.has(k) && Number.isFinite(Number(q.get(k))) ? Number(q.get(k)) : null);
