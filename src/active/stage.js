@@ -127,7 +127,7 @@ function fastClouds(band, seed) {
 // the plane. Each clump is a handful of dabs that darken what is behind them and a few that glow, brightest and
 // hottest on the inner wall, which faces the disk.
 function dustRing() {
-  const r = rng(17), dark = [], glow = [];
+  const r = rng(17), g2 = rng(19), dark = [], glow = [], grain = [];
   for (let c = 0; c < 650; c++) {
     // Crowded toward the inner wall, thinning outward.
     const R = 1 + 9 * r() ** 2, az = r() * TAU, lat = (r() * 2 - 1) * (90 - TORUS_DEG - 5) * RAD * (0.5 + 0.5 * Math.min(1, (R - 1) / 2));
@@ -135,13 +135,19 @@ function dustRing() {
     const warm = clamp(1.5 / R) ** 2;
     for (let i = 0; i < 10; i++) dark.push([cx + gauss(r) * size, cy + gauss(r) * size * 0.8, cz + gauss(r) * size, [0, 0, 0], size * (0.8 + 0.9 * r()), 0.1 + 0.12 * r()]);
     for (let i = 0; i < 9; i++) glow.push([cx + gauss(r) * size * 0.8, cy + gauss(r) * size * 0.6, cz + gauss(r) * size * 0.8, [1, 0.36 + 0.28 * warm, 0.13 + 0.15 * warm], size * (0.8 + 1.1 * r()), (0.022 + 0.1 * warm) * (0.5 + r())]);
+    // Fine knots inside each clump: too small to see from the ring's own view, they give it an edge up close,
+    // where the soft dabs alone are a blur.
+    for (let i = 0; i < 34; i++) {
+      const k = g2() < 0.5 ? 0.45 : 0.9;
+      grain.push([cx + gauss(g2) * size * k, cy + gauss(g2) * size * k * 0.75, cz + gauss(g2) * size * k, [1, 0.42 + 0.3 * warm, 0.16 + 0.2 * warm], size * (0.05 + 0.13 * g2() * g2()), (0.05 + 0.2 * warm) * (0.4 + g2())]);
+    }
   }
-  return { dark: layer(dark, { dust: true, min: 1.5, max: 110, solo: 1, fade: 0 }), glow: layer(glow, { min: 1.5, max: 90, solo: 1, fade: 0 }) };
+  return { grain: layer(grain, { min: 1.2, max: 16, solo: 1, fade: 0 }), dark: layer(dark, { dust: true, min: 1.5, max: 110, solo: 1, fade: 0 }), glow: layer(glow, { min: 1.5, max: 90, solo: 1, fade: 0 }) };
 }
 
 const GREEN = [0.36, 1, 0.72], ROSE = [1, 0.5, 0.56];
 function slowClouds(cones, seed) {
-  const r = rng(seed), pts = [];
+  const r = rng(seed), g2 = rng(seed + 100), pts = [], grain = [];
   for (let c = 0; c < 520; c++) {
     const d = 0.02 + 0.98 * r() ** 1.5;
     // In cones: within 46 degrees of the axis, either way. Otherwise in every direction.
@@ -154,8 +160,13 @@ function slowClouds(cones, seed) {
       const t = len + gauss(r) * 0.05;
       pts.push([d * t * st * Math.cos(ph) + gauss(r) * size, d * t * ct + gauss(r) * size, d * t * st * Math.sin(ph) + gauss(r) * size, col, size * (0.6 + 0.9 * r()), 0.1 * (1.1 - d) * (0.4 + r())]);
     }
+    // Fine knots along each streak, for the close view (see the dust ring).
+    for (let i = 0; i < 28; i++) {
+      const t = len + gauss(g2) * 0.06, k = 0.7;
+      grain.push([d * t * st * Math.cos(ph) + gauss(g2) * size * k, d * t * ct + gauss(g2) * size * k, d * t * st * Math.sin(ph) + gauss(g2) * size * k, col, size * (0.05 + 0.14 * g2() * g2()), 0.22 * (1.1 - d) * (0.4 + g2())]);
+    }
   }
-  return layer(pts, { min: 1.2, max: 60, solo: 0.8, fade: 0 });
+  return Object.assign(layer(pts, { min: 1.2, max: 60, solo: 0.8, fade: 0 }), { grain: layer(grain, { min: 1.2, max: 12, solo: 1, fade: 0 }) });
 }
 
 const JET = [0.72, 0.78, 1], LOBE = [0.72, 0.42, 1], SPOT = [0.95, 0.8, 1];
@@ -202,11 +213,11 @@ export function buildNucleus(scene) {
   for (const j of [P.jetsII[1], P.jetsI[1]]) j.mesh.rotation.x = Math.PI;
   const order = [
     ...['soft', 'dust', 'sharp'].map((k) => P.host.layers[k].mesh), P.hot.mesh, back.mesh, hole.mesh, front.mesh, ...P.blr.map((l) => l.mesh),
-    P.glare.mesh, P.ring.dark.mesh, P.ring.glow.mesh, P.cones.mesh, P.haze.mesh, P.lobesII.mesh, P.lobesI.mesh, ...P.jetsII.map((l) => l.mesh), ...P.jetsI.map((l) => l.mesh),
+    P.glare.mesh, P.ring.dark.mesh, P.ring.glow.mesh, P.ring.grain.mesh, P.cones.mesh, P.cones.grain.mesh, P.haze.mesh, P.haze.grain.mesh, P.lobesII.mesh, P.lobesI.mesh, ...P.jetsII.map((l) => l.mesh), ...P.jetsI.map((l) => l.mesh),
   ];
   order.forEach((m, i) => { m.renderOrder = i; });
   scene.add(P.host.group, back.mesh, front.mesh);
-  for (const l of [P.hot, ...P.blr, P.glare, P.ring.glow, P.ring.dark, P.cones, P.haze, P.lobesII, P.lobesI, ...P.jetsII, ...P.jetsI]) scene.add(l.mesh);
+  for (const l of [P.hot, ...P.blr, P.glare, P.ring.glow, P.ring.grain, P.ring.dark, P.cones, P.cones.grain, P.haze, P.haze.grain, P.lobesII, P.lobesI, ...P.jetsII, ...P.jetsI]) scene.add(l.mesh);
 
   let hostKey = '';
   const cam = new THREE.Vector3();
@@ -275,11 +286,14 @@ export function buildNucleus(scene) {
       // ---- the dust ring ----
       put(P.ring.dark, s(n.sub), v, thin, 0.0015, 6);
       put(P.ring.glow, s(n.sub), v, thin * 0.9, 0.0015, 6, 0.02);
+      put(P.ring.grain, s(n.sub), v, thin * 0.9, 0.0015, 6, 0.02);
 
       // ---- slow clouds: in cones when a dust ring shades them, all around when not ----
       const lit = n.quiet ? 0 : 0.25 + 0.75 * feed;
       put(P.cones, s(n.nlr), v, thin * lit, 0.004, 14, 0.25);
+      put(P.cones.grain, s(n.nlr), v, thin * lit, 0.004, 14, 0.25);
       put(P.haze, s(n.nlr), v, (1 - thin) * lit * 0.7, 0.004, 14, 0.25);
+      put(P.haze.grain, s(n.nlr), v, (1 - thin) * lit * 0.7, 0.004, 14, 0.25);
 
       // ---- jets: the one coming toward us is the brighter ----
       // Seen nearly end-on, a jet's whole length piles up on one spot; that light is the glare's job, so the jet is turned down.
