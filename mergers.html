@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="event galaxy mergers">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="Two galaxies meeting, at the chosen moment. Drag to turn the view; scroll or pinch to zoom."></canvas>
+
+    <section class="ident">
+      <!-- nav -->
+      <div class="about" data-tab="Facts">
+        <p class="kicker">When galaxies meet</p>
+        <h1>Galaxy mergers</h1>
+        <p class="phase" id="lit"></p>
+        <p class="odd" id="then"></p>
+        <p class="blurb" id="text"></p>
+        <dl class="vitals" id="vitals"></dl>
+        <p class="unit" id="honest"></p>
+        <p class="examples" id="links">More: <a href="galaxies">the kinds of galaxy</a> · <a href="galaxy">the Milky Way</a> · <a href="active">active galaxies</a>, which mergers can feed.</p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" data-tab="Chart, real ones">
+      <h2>One encounter, start to finish</h2>
+      <p class="hint">How far apart the two centers are, over about four billion years. Each dip is a close pass. Drag across it to move through time.</p>
+      <figure id="chartBox">
+        <canvas id="chart" aria-label="Chart of the distance between the two galaxies' centers against time, with the rate of star formation below it"></canvas>
+      </figure>
+      <h4>Real ones</h4>
+      <div class="places" id="rows"></div>
+      <p class="real" id="pick"></p>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <button id="play" type="button" aria-pressed="false">Play</button>
+      <label class="mass time">
+        <span>Time <output id="tOut" for="t"></output></span>
+        <input id="t" type="range" min="0" max="66" step="0.05" />
+      </label>
+      <label class="mass">
+        <span>Mass ratio <output id="qOut" for="q"></output></span>
+        <input id="q" type="range" min="0" max="1" step="0.005" />
+      </label>
+      <label class="mass">
+        <span>First pass <output id="rpOut" for="rp"></output></span>
+        <input id="rp" type="range" min="0.1" max="2.5" step="0.02" />
+      </label>
+      <div class="spin">
+        <span id="spin1Name">Main disk turns</span>
+        <div class="choice" id="spin1"></div>
+      </div>
+      <div class="spin">
+        <span id="spin2Name">Companion turns</span>
+        <div class="choice" id="spin2"></div>
+      </div>
+      <div class="spin">
+        <span>Colors</span>
+        <div class="choice" id="colors">
+          <button type="button" data-c="seen" aria-pressed="false">As seen</button>
+          <button type="button" data-c="whose" aria-pressed="false">By galaxy</button>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/mergers/main.js"></script>
+  </body>
+</html>

@@ -479,6 +479,47 @@ export const PHOTOS = {
     see: 'No middle, no arms, no symmetry: a blue haze of stars with pink star-forming clouds scattered across it. The bright ball at upper right is not part of it: that is 47 Tucanae, a globular cluster of the Milky Way, more than ten times nearer.',
     credit: 'CTIO/NOIRLab/NSF/AURA/SMASH/D. Nidever (Montana State University) Acknowledgment: Image processing: Travis Rector (University of Alaska Anchorage), Mahdi Zamani & Davide de Martin', license: CC, source: 'https://noirlab.edu/public/images/noirlab2030b/',
   },
+  // The mergers page. Widths are each picture's field of view times the distance the page gives.
+  'm-mice': {
+    name: 'The Mice (NGC 4676)',
+    taken: 'Hubble Space Telescope, April 2002',
+    light: 'Blue, orange and near-infrared light: close to natural color.',
+    width: 'about 280,000 light-years',
+    see: 'Two spiral galaxies about 160 million years after their first close pass. The long straight tail on the right is a curved one seen edge-on; the left galaxy’s tail curls away toward the bottom. Blue knots along the tails are clusters of stars born since the pass. A bridge of stars joins the two bodies.',
+    credit: 'NASA, Holland Ford (JHU), the ACS Science Team and ESA', license: CC, source: 'https://esahubble.org/images/heic0206b/',
+  },
+  'm-antennae': {
+    name: 'The Antennae (NGC 4038 and 4039)',
+    taken: 'Hubble Space Telescope, 2004 and 2005',
+    light: 'Blue, green and near-infrared light, plus a narrow filter for hydrogen’s red glow: close to natural color, with the star-forming clouds made to stand out.',
+    width: 'roughly 45,000 to 70,000 light-years; the distance is disputed',
+    see: 'The two bodies, already overlapping; the long tails that give the pair its name lie far outside this picture. The two orange blobs are the old centers. Between and around them, dark dust, pink clouds of glowing hydrogen and blue clusters of newborn stars: the burst of star formation a merger sets off.',
+    credit: 'NASA, ESA, and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: B. Whitmore (Space Telescope Science Institute) and James Long (ESA/Hubble).', license: CC, source: 'https://esahubble.org/images/heic0615a/',
+  },
+  'm-cartwheel': {
+    name: 'The Cartwheel galaxy',
+    taken: 'James Webb Space Telescope, 2022',
+    light: 'Infrared light, from just beyond red out to wavelengths thirty times longer, shown in chosen colors: blue for stars, orange-red for dust.',
+    width: 'about 340,000 light-years',
+    see: 'A ring galaxy, with two smaller companions on the left. The bright outer ring is the wave set off when a small galaxy fell through the middle, now squeezing gas into new stars; a second, smaller ring surrounds the center. The red spokes are dust. Which companion did it is not settled: it may be one outside this picture.',
+    credit: 'NASA, ESA, CSA, STScI', license: CC, source: 'https://esawebb.org/images/weic2211a/',
+  },
+  'm-arp220': {
+    name: 'Arp 220',
+    taken: 'Hubble Space Telescope, released 2008',
+    light: 'Blue and near-infrared light, with green made from the two: close to natural color.',
+    width: 'about 200,000 light-years',
+    see: 'One tangled body where two spirals have nearly finished merging. Dark dust lanes cross the middle and hide the two centers, about 1,200 light-years apart, and most of the galaxy’s light with them: in infrared it is a hundred times brighter than this picture suggests. Faint plumes of stars around it are what is left of the tails.',
+    credit: 'NASA, ESA, the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration and A. Evans (University of Virginia, Charlottesville/NRAO/Stony Brook University)', license: CC, source: 'https://esahubble.org/images/heic0810bf/',
+  },
+  'm-n7252': {
+    name: 'NGC 7252, “Atoms for Peace”',
+    taken: 'MPG/ESO 2.2-meter telescope, La Silla, Chile, released 2010',
+    light: 'Blue and red light: close to natural color. This is the middle of a wider picture.',
+    width: 'about 450,000 light-years',
+    see: 'One galaxy made from two. The round, smooth body already looks like an elliptical, but two long tails and the loops and shells around the body are the wreckage of two disks, still falling back. The nickname comes from the loops, which reminded people of the drawing of an atom.',
+    credit: 'ESO', license: CC, source: 'https://www.eso.org/public/images/eso1044a/',
+  },
 };
 // File names in public/photos/ for the keys that differ from them.
 const FILE = { orionNebula: 'orion-hst', orionCluster: 'orion-vst', 'g-m32': 'g-m31' };

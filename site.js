@@ -90,6 +90,12 @@ export const PAGES = {
     description: 'Feed a giant black hole and zoom from its horizon out to jets a million light-years long. Set its mass, how hard it is fed and the side you see it from, and watch one engine become a Seyfert galaxy, a quasar, a radio galaxy or a blazar.',
     css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/active/active.css', '/src/photo.css'],
   },
+  'mergers.html': {
+    path: 'mergers', nav: 'Mergers',
+    title: 'Galaxy mergers: tails, rings and what two galaxies become · Cosmodex',
+    description: 'Send two galaxies at each other and follow every star: set the mass ratio, how close they pass and which way each disk turns, then scrub four billion years of tails, bridges, rings and streams. With the Mice, the Antennae, the Cartwheel and the Milky Way’s own future.',
+    css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/mergers/mergers.css', '/src/photo.css'],
+  },
   'remnants.html': {
     path: 'remnants', nav: 'Remnants',
     title: 'Stellar remnants: white dwarfs, neutron stars and black holes · Cosmodex',
@@ -121,7 +127,7 @@ const NAV = [
   { label: 'Binaries', pages: ['binary.html', 'typeia.html'] },
   { pages: ['nebula.html'] },
   { pages: ['cluster.html'] },
-  { label: 'Galaxies', pages: ['galaxy.html', 'galaxies.html', 'active.html'] },
+  { label: 'Galaxies', pages: ['galaxy.html', 'galaxies.html', 'active.html', 'mergers.html'] },
 ];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');

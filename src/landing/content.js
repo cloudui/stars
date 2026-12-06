@@ -75,6 +75,41 @@ function galaxyArt() {
 // Active galaxies for its card: a galaxy seen nearly edge-on with its middle blazing, and two thin jets leaving along
 // its axis to end in faint clouds, painted like the other galaxy cards. Not to scale: real jets that reach this far
 // are hair-thin beside the galaxy.
+// Two galaxies after a close pass, in the manner of the Mice: each has thrown a tail, and a bridge joins them.
+function mergersArt() {
+  let s = 29;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647, g = () => r() + r() + r() - 1.5;
+  let warm = '', blue = '', stars = '';
+  const dot = (x, y, rad, op) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" opacity="${op.toFixed(2)}"/>`;
+  // Each galaxy: a tilted disk of dots, yellow in the middle and blue outside, and a long curved tail.
+  for (const [cx, cy, rot, dir] of [[78, 56, -24, 1], [140, 40, -24, -1]]) {
+    const c = Math.cos(rot * Math.PI / 180), sn = Math.sin(rot * Math.PI / 180);
+    for (let i = 0; i < 130; i++) {
+      const d = Math.sqrt(r()) * 19, a = r() * 6.283, x = d * Math.cos(a), y = d * Math.sin(a) * 0.36;
+      const o = dot(cx + x * c - y * sn, cy + x * sn + y * c, 0.5 + r() * 0.7, 0.25 + 0.5 * r());
+      if (d < 8) warm += o; else blue += o;
+    }
+    for (let i = 0; i < 90; i++) {
+      // The tail leaves the far end of the disk and bends away, thinning as it goes.
+      const t = r() ** 0.8, len = 16 + 62 * t, bend = 0.011 * (len - 16) ** 2;
+      const x = -dir * len, y = dir * (bend - 2) + g() * (1.2 + 3 * t);
+      blue += dot(cx + x * c - y * sn, cy + x * sn + y * c, 0.4 + r() * 0.6, (0.5 - 0.38 * t) * (0.5 + r()));
+    }
+  }
+  for (let i = 0; i < 26; i++) { const t = r(); blue += dot(92 + 36 * t + g() * 1.5, 51 - 9 * t + g() * 2.2, 0.4 + r() * 0.5, 0.15 + 0.2 * r()); }
+  for (let i = 0; i < 9; i++) stars += dot(8 + r() * 204, 6 + r() * 84, 0.4 + r() * 0.5, 0.3 + r() * 0.4);
+  return `<defs>
+        <radialGradient id="mCore"><stop offset="0" stop-color="#fff6e0"/><stop offset=".3" stop-color="#ffd596" stop-opacity=".6"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient>
+        <filter id="mSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter>
+      </defs>
+      <g fill="#fff">${stars}</g>
+      <g fill="#a9c4ff" filter="url(#mSoft)" opacity=".7">${blue}</g>
+      <g fill="#c4d6ff">${blue}</g>
+      <g fill="#ffdca8">${warm}</g>
+      <ellipse cx="78" cy="56" rx="11" ry="5" transform="rotate(-24 78 56)" fill="url(#mCore)"/>
+      <ellipse cx="140" cy="40" rx="11" ry="5" transform="rotate(-24 140 40)" fill="url(#mCore)"/>`;
+}
+
 function activeArt() {
   let s = 71;
   const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -317,6 +352,11 @@ export const CARDS = [
     text: 'A giant black hole being fed: zoom from its horizon to the ends of its jets.',
     art: activeArt(),
   },
+  {
+    href: 'mergers', title: 'Galaxy mergers',
+    text: 'Send two galaxies at each other and follow every star: tails, rings and what is left.',
+    art: mergersArt(),
+  },
 ];
 
 // The cards in groups, the same groups as the nav. A new kind of page gets a group here too.
@@ -327,7 +367,7 @@ const CARD_GROUPS = [
   ['Binary stars', ['binary', 'typeia']],
   ['Nebulae', ['nebula']],
   ['Clusters', ['cluster']],
-  ['Galaxies', ['galaxy', 'galaxies', 'active']],
+  ['Galaxies', ['galaxy', 'galaxies', 'active', 'mergers']],
 ];
 export const cardsHtml = () => CARD_GROUPS.map(([name, hrefs]) => `
   <section class="cardGroup" style="--n:${hrefs.length}">

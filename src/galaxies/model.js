@@ -126,7 +126,7 @@ export const FAMILIES = {
       ['How the big ones form', 'by galaxies colliding and merging <small>which scrambles orbits and disks</small>'],
       ['Share', 'roughly one bright galaxy in ten'],
     ],
-    links: [['cluster?kind=globular', 'Old stars: a globular cluster'], ['compare?view=sizes', 'The black hole in Messier 87']],
+    links: [['mergers?r=n7252', 'How mergers build them'], ['cluster?kind=globular', 'Old stars: a globular cluster'], ['compare?view=sizes', 'The black hole in Messier 87']],
   },
   lenticular: {
     title: 'Lenticular galaxies',

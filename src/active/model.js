@@ -435,4 +435,4 @@ export const REAL = [
     text: 'Among the heaviest black holes known. Its horizon is 20 to 40 times as wide as Neptune’s orbit. The mass comes from how broad its lines are, a method good to a factor of a few.' },
 ];
 
-export const LINKS = [['remnants?m=30', 'Black holes as objects'], ['galaxies', 'Kinds of galaxy'], ['galaxy?part=center', 'The Milky Way’s center'], ['compare?view=sizes', 'Giant black holes to scale']];
+export const LINKS = [['remnants?m=30', 'Black holes as objects'], ['galaxies', 'Kinds of galaxy'], ['mergers?r=arp220', 'Mergers, one way to feed one'], ['galaxy?part=center', 'The Milky Way’s center'], ['compare?view=sizes', 'Giant black holes to scale']];

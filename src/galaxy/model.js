@@ -216,7 +216,7 @@ export const PARTS = {
       ['Orbits', 'long, tilted loops in every direction, not the disk’s neat circles'],
       ['Largest companions', 'the Large and Small Magellanic Clouds <small>160,000 and 200,000 light-years away</small>'],
     ],
-    links: [['cluster?c=47tuc', '47 Tucanae'], ['cluster?c=m13', 'Messier 13']],
+    links: [['cluster?c=47tuc', '47 Tucanae'], ['cluster?c=m13', 'Messier 13'], ['mergers?q=0.05&rp=0.6&i1=90', 'A small galaxy falling in'], ['mergers?r=andromeda', 'Andromeda, if it comes']],
   },
   dark: {
     short: 'Dark matter', title: 'The dark matter halo',
