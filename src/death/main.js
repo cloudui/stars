@@ -5,7 +5,8 @@ import '../chrome.js';
 import * as THREE from 'three';
 import { createBackground } from '../scene/background.js';
 import { FATES, M_LO, M_HI, fateOf, outcome } from './fates.js';
-import { drawEnding, ACT_ENDS } from './stage.js';
+import { ACT_ENDS } from './stage.js';
+import { drawEnding } from './draw.js';
 import { fadeWhenMore } from '../fade.js';
 import { stripHtml } from '../photo.js';
 
@@ -43,8 +44,10 @@ const sliderOf = (m) => Math.log(m / M_LO) / Math.log(M_HI / M_LO);
 
 const params = new URLSearchParams(location.search);
 let mass = clamp(Number(params.get('m')) || 1, M_LO, M_HI);
-let p = still ? 1 : 0;
-let playing = !still;
+// &p=<0..1> opens the page stopped at that moment (for links and for checking the drawing).
+const p0 = params.has('p') ? clamp(Number(params.get('p')) || 0, 0, 1) : null;
+let p = p0 !== null ? p0 : still ? 1 : 0;
+let playing = !still && p0 === null;
 
 // ---------- the mass scale ----------
 
@@ -197,7 +200,8 @@ resize();
 
 let last = performance.now();
 const t0 = last;
-function frame(now) {
+function frame(now) { draw(now); requestAnimationFrame(frame); }
+function draw(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const time = (now - t0) / 1000;
   if (playing) {
@@ -212,13 +216,12 @@ function frame(now) {
   ctx.clearRect(0, 0, W, H);
   const o = outcome(mass);
   drawEnding(ctx, W, H, o.fate, o.t, p, still ? 0 : time);
-  requestAnimationFrame(frame);
 }
 
 setPlaying(playing);
 render();
 requestAnimationFrame(frame);
 
-window.__death = { setMass, setP(v) { p = v; setPlaying(false); render(); } };
+window.__death = { setMass, setP(v) { p = v; setPlaying(false); render(); }, frame: draw };
 
 fadeWhenMore(document.querySelector('.about'));

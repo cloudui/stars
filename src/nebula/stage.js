@@ -409,6 +409,17 @@ function cloudScene(g, cx, cy, U, o, time, narrow, roomRight) {
   return { px, bottom: cy + R * 1.18 };
 }
 
+/**
+ * The planetary nebula's texture for another page (the death page), lit as a nebula in its prime. The edge of the
+ * main shell is a circle of radius 1 on a canvas PN_SPAN wide each side of the middle.
+ */
+export { PN_SPAN };
+export function planetaryTexture(N, ox = 0.85, old = 0.2) {
+  const tex = pnField(N);
+  paintPn(tex, 1, ox, old, 1, [200, 205, 235]);
+  return tex.canvas;
+}
+
 function planetaryScene(g, cx, cy, U, o, time, narrow) {
   // The shell keeps to the same part of the stage as it grows; the ruler shows the real scale.
   const Rpx = U * lerp(0.2, 0.62, Math.sqrt(clamp(o.age / 25000)));
