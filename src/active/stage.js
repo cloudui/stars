@@ -169,6 +169,23 @@ function slowClouds(cones, seed) {
   return Object.assign(layer(pts, { min: 1.2, max: 60, solo: 0.8, fade: 0 }), { grain: layer(grain, { min: 1.2, max: 12, solo: 1, fade: 0 }) });
 }
 
+/** The slow clouds' inner reach: sparse clouds from just outside the dust ring (1 is the ring's outer edge) out to
+ * 150 times that, spread evenly in log distance and each sized by its distance, so the stretch between the ring and
+ * the main body of clouds is not empty when the view is between the two. */
+function innerClouds(cones, seed) {
+  const r = rng(seed), soft = [], grain = [];
+  for (let c = 0; c < 420; c++) {
+    const d = 1.2 * 125 ** r();
+    const ct = cones ? (Math.cos(46 * RAD) + (1 - Math.cos(46 * RAD)) * r()) * (r() < 0.5 ? -1 : 1) : r() * 2 - 1;
+    const st = Math.sqrt(1 - ct * ct), ph = r() * TAU, size = d * (0.035 + 0.05 * r());
+    const col = cones ? (r() < 0.78 ? GREEN : ROSE) : (r() < 0.25 ? GREEN : ROSE), len = 1 + 0.12 * gauss(r);
+    const at = (k) => { const t = len + gauss(r) * 0.05; return [d * t * st * Math.cos(ph) + gauss(r) * size * k, d * t * ct + gauss(r) * size * k, d * t * st * Math.sin(ph) + gauss(r) * size * k]; };
+    for (let i = 0; i < 8; i++) soft.push([...at(1), col, size * (0.6 + 0.9 * r()), 0.07 * (0.4 + r())]);
+    for (let i = 0; i < 18; i++) grain.push([...at(0.7), col, size * (0.05 + 0.14 * r() * r()), 0.2 * (0.4 + r())]);
+  }
+  return Object.assign(layer(soft, { min: 1.2, max: 60, solo: 0.8, fade: 0 }), { grain: layer(grain, { min: 1.2, max: 12, solo: 1, fade: 0 }) });
+}
+
 const JET = [0.72, 0.78, 1], LOBE = [0.72, 0.42, 1], SPOT = [0.95, 0.8, 1];
 /** One jet, along +y. Its points are spread evenly in log distance, each as wide as the jet is there, so it looks
  * the same at every zoom. `lobes`: stays narrow to the end (true) or flares into a plume (false). */
@@ -205,7 +222,7 @@ export function buildNucleus(scene) {
   const P = {
     host: buildGalaxy(), hot: hotGas(), blr: [fastClouds([0.55, 0.9], 5), fastClouds([0.9, 1.25], 6), fastClouds([1.25, 1.65], 7)],
     glare: layer([[0, 0, 0, [1, 0.96, 0.9], 1, 1], [0, 0, 0, [0.8, 0.86, 1], 5, 0.3]], { min: 0, max: 4000, solo: 1 }),
-    ring: dustRing(), cones: slowClouds(true, 23), haze: slowClouds(false, 29),
+    ring: dustRing(), cones: slowClouds(true, 23), haze: slowClouds(false, 29), conesIn: innerClouds(true, 31), hazeIn: innerClouds(false, 37),
     jetsII: [jet(true, 31), jet(true, 37)], jetsI: [jet(false, 41), jet(false, 43)], lobesII: lobeGas(true, 47), lobesI: lobeGas(false, 53),
   };
   // The galaxy's disk is not lined up with the black hole's: tipped well away from it.
@@ -213,11 +230,11 @@ export function buildNucleus(scene) {
   for (const j of [P.jetsII[1], P.jetsI[1]]) j.mesh.rotation.x = Math.PI;
   const order = [
     ...['soft', 'dust', 'sharp'].map((k) => P.host.layers[k].mesh), P.hot.mesh, back.mesh, hole.mesh, front.mesh, ...P.blr.map((l) => l.mesh),
-    P.glare.mesh, P.ring.dark.mesh, P.ring.glow.mesh, P.ring.grain.mesh, P.cones.mesh, P.cones.grain.mesh, P.haze.mesh, P.haze.grain.mesh, P.lobesII.mesh, P.lobesI.mesh, ...P.jetsII.map((l) => l.mesh), ...P.jetsI.map((l) => l.mesh),
+    P.glare.mesh, P.ring.dark.mesh, P.ring.glow.mesh, P.ring.grain.mesh, P.conesIn.mesh, P.conesIn.grain.mesh, P.hazeIn.mesh, P.hazeIn.grain.mesh, P.cones.mesh, P.cones.grain.mesh, P.haze.mesh, P.haze.grain.mesh, P.lobesII.mesh, P.lobesI.mesh, ...P.jetsII.map((l) => l.mesh), ...P.jetsI.map((l) => l.mesh),
   ];
   order.forEach((m, i) => { m.renderOrder = i; });
   scene.add(P.host.group, back.mesh, front.mesh);
-  for (const l of [P.hot, ...P.blr, P.glare, P.ring.glow, P.ring.grain, P.ring.dark, P.cones, P.cones.grain, P.haze, P.haze.grain, P.lobesII, P.lobesI, ...P.jetsII, ...P.jetsI]) scene.add(l.mesh);
+  for (const l of [P.hot, ...P.blr, P.glare, P.ring.glow, P.ring.grain, P.ring.dark, P.cones, P.cones.grain, P.haze, P.haze.grain, P.conesIn, P.conesIn.grain, P.hazeIn, P.hazeIn.grain, P.lobesII, P.lobesI, ...P.jetsII, ...P.jetsI]) scene.add(l.mesh);
 
   let hostKey = '';
   const cam = new THREE.Vector3();
@@ -294,6 +311,10 @@ export function buildNucleus(scene) {
       put(P.cones.grain, s(n.nlr), v, thin * lit, 0.004, 14, 0.25);
       put(P.haze, s(n.nlr), v, (1 - thin) * lit * 0.7, 0.004, 14, 0.25);
       put(P.haze.grain, s(n.nlr), v, (1 - thin) * lit * 0.7, 0.004, 14, 0.25);
+      // Their inner reach, in units of the dust ring's outer edge (kept inside half the clouds' own reach).
+      const inU = s(Math.min(n.torusOut, n.nlr / 300));
+      for (const l of [P.conesIn, P.conesIn.grain]) put(l, inU, v, thin * lit, 0.0008, 4);
+      for (const l of [P.hazeIn, P.hazeIn.grain]) put(l, inU, v, (1 - thin) * lit * 0.7, 0.0008, 4);
 
       // ---- jets: the one coming toward us is the brighter ----
       // Seen nearly end-on, a jet's whole length piles up on one spot; that light is the glare's job, so the jet is turned down.
