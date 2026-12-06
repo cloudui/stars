@@ -117,7 +117,7 @@ function outline(mu1, mu2, xL, second, N = 72) {
 }
 
 let shapeKey = '', shape = null;
-function roche(m1, m2) {
+export function roche(m1, m2) {
   const key = `${m1}|${m2}`;
   if (key !== shapeKey) {
     const mu1 = m1 / (m1 + m2), mu2 = 1 - mu1, xL = innerPoint(mu1, mu2);

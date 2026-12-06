@@ -109,9 +109,10 @@ function render() {
   }
   $('vitals').innerHTML = vitals.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
-  $('honest').textContent = route === 'feed'
+  const drawn = ' The supernova on screen brightens and fades with the light curve beside it (compressed, or its first days would be too faint to see) and reddens as it cools; its clumps and threads are illustration.';
+  $('honest').textContent = (route === 'feed'
     ? 'Masses compare with the Sun. Nothing on screen is to scale: the giant is tens of thousands of times wider than the white dwarf. No one has yet caught a companion star next to a Type Ia, and in many real pairs nova outbursts blow the gained gas off again, so how often this route works is an open question.'
-    : 'Masses compare with the Sun. Nothing on screen is to scale. The rule used here (explode if the two together reach 1.38 Suns) is a simplification: lighter pairs may also explode if helium on the surface detonates first, and some heavy mergers may collapse to a neutron star instead.';
+    : 'Masses compare with the Sun. Nothing on screen is to scale. The rule used here (explode if the two together reach 1.38 Suns) is a simplification: lighter pairs may also explode if helium on the surface detonates first, and some heavy mergers may collapse to a neutron star instead.') + (o.explodes ? drawn : '');
   $('examples').innerHTML = `${route === 'feed'
     ? '<a href="binary?pair=tcrb">A pair where a white dwarf is feeding now</a>'
     : '<a href="binary?pair=psr">Two dead stars spiraling together</a>'} · <a href="death?m=3">How a white dwarf is made</a> · <a href="star?star=siriusb">Inside a white dwarf</a>.`;
