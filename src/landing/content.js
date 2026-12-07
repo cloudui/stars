@@ -386,27 +386,40 @@ export const CARDS = [
   },
 ];
 
-// The cards in groups, the same groups as the nav. A new kind of page gets a group here too.
-const CARD_GROUPS = [
-  ['Single stars', ['life', 'star', 'compare']],
-  ['Births and deaths', ['birth', 'death']],
-  ['Remnants', ['remnants']],
-  ['Binary stars', ['binary', 'typeia']],
-  ['Nebulae', ['nebula']],
-  ['Clusters', ['cluster']],
-  ['Galaxies', ['galaxy', 'galaxies', 'active', 'mergers']],
-  ['The Sun', ['sun']],
+// The site's groups of pages, ordered from small to large: the nav's wide menu and the landing page's cards
+// both come from this list, so the two cannot disagree. A group can have sections, each with a small heading.
+// Pages are given by path (a page's `path` in site.js, a card's `href`). Reorder or regroup freely here.
+export const GROUPS_OF_PAGES = [
+  { label: 'Stars', sections: [
+    { label: 'A star\u2019s life', pages: ['life', 'star', 'compare'] },
+    { label: 'Beginnings and ends', pages: ['birth', 'death', 'remnants', 'nebula'] },
+  ] },
+  { label: 'Binaries & clusters', sections: [{ pages: ['binary', 'typeia', 'cluster'] }] },
+  { label: 'Galaxies', sections: [{ pages: ['galaxy', 'galaxies', 'active', 'mergers'] }] },
+  { label: 'Solar System', sections: [{ pages: ['sun'] }] },
 ];
-export const cardsHtml = () => CARD_GROUPS.map(([name, hrefs]) => `
-  <section class="cardGroup" style="--n:${hrefs.length}">
-    <h2>${name}</h2>${hrefs.map((href) => CARDS.find((c) => c.href === href)).map((c) => `
+
+const amp = (s) => s.replace(/&/g, '&amp;');
+
+// The cards run on in one grid, group after group, so the groups pack the rows with no gaps. The first card
+// of each group and of each section carries the heading above it ("Stars · A star's life", "Beginnings and
+// ends"); the other cards keep an empty heading of the same height, so the cards in a row line up.
+export const cardsHtml = () => GROUPS_OF_PAGES.flatMap((g) => g.sections.flatMap((s, si) => s.pages.map((href, pi) => {
+  const c = CARDS.find((x) => x.href === href);
+  const head = pi > 0 ? '' : si === 0
+    ? `${amp(g.label)}${s.label ? ` <span>\u00b7 ${s.label}</span>` : ''}`
+    : `<span>${s.label}</span>`;
+  return `
+  <div class="cardCell">
+    <h2>${head}</h2>
     <a class="card${c.href === 'life' ? ' lead' : ''}" href="${c.href}">
       <svg viewBox="0 0 220 96" aria-hidden="true">${c.art}</svg>
       ${c.tag ? `<small>${c.tag}</small>` : ''}
       <h3>${c.title}</h3>
       <p>${c.text}</p>
-    </a>`).join('')}
-  </section>`).join('');
+    </a>
+  </div>`;
+}))).join('');
 
 // ---------- the named stars ----------
 

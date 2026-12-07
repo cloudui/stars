@@ -20,25 +20,41 @@ function initNav() {
     btn.setAttribute('aria-expanded', String(on));
   };
   btn.addEventListener('click', () => open(!nav.classList.contains('open')));
-  // A group's menu opens on hover, keyboard focus or a tap.
-  const groups = [...nav.querySelectorAll('.group')];
-  const shut = (except) => { for (const g of groups) if (g !== except) { g.classList.remove('open'); g.firstElementChild.setAttribute('aria-expanded', 'false'); } };
+  // The wide panel opens on hover, keyboard focus or a tap, lit at the group pointed at.
+  const buttons = [...nav.querySelectorAll(':scope > .group')];
+  const cols = [...nav.querySelectorAll('.navCol')];
   const hover = matchMedia('(hover: hover)');
-  const show = (g, on) => { g.classList.toggle('open', on); g.firstElementChild.setAttribute('aria-expanded', String(on)); };
-  for (const g of groups) {
-    // With a mouse: open while the pointer is over the group, and close when it leaves.
-    g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !nav.classList.contains('fold')) { shut(g); show(g, true); } });
-    g.addEventListener('pointerleave', (e) => {
-      if (e.pointerType !== 'mouse' || nav.classList.contains('fold')) return;
-      show(g, false);
-      if (g.contains(document.activeElement)) document.activeElement.blur();
-    });
-    // By touch: a tap opens it and a second tap closes it. With a mouse a click just keeps it open.
-    g.firstElementChild.addEventListener('click', () => { shut(g); show(g, hover.matches ? true : !g.classList.contains('open')); });
-    // By keyboard: open while focus is inside.
-    g.addEventListener('focusin', () => { if (g.firstElementChild.matches(':focus-visible') || g.querySelector('a:focus-visible')) show(g, true); });
-    g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget)) show(g, false); });
+  let lit = null;
+  const light = (i) => {
+    lit = i;
+    nav.classList.add('menuOpen');
+    for (const b of buttons) b.setAttribute('aria-expanded', String(b.dataset.i === i));
+    for (const c of cols) c.classList.toggle('on', c.dataset.i === i);
+  };
+  const shut = () => {
+    lit = null;
+    nav.classList.remove('menuOpen');
+    for (const b of buttons) b.setAttribute('aria-expanded', 'false');
+  };
+  const folded = () => nav.classList.contains('fold');
+  for (const b of buttons) {
+    // With a mouse: open while the pointer is over the nav or the panel, lit at the group under it.
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !folded()) light(b.dataset.i); });
+    // By touch: a tap opens it, a tap on another group moves the light, a second tap closes it. With a mouse a click just keeps it open.
+    b.addEventListener('click', () => { if (!hover.matches && lit === b.dataset.i) shut(); else light(b.dataset.i); });
+    // By keyboard: open while focus is on a group or inside the panel.
+    b.addEventListener('focus', () => { if (b.matches(':focus-visible')) light(b.dataset.i); });
   }
+  for (const c of cols) {
+    c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !folded()) light(c.dataset.i); });
+    c.addEventListener('focusin', () => { if (!folded()) light(c.dataset.i); });
+  }
+  nav.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse' || folded()) return;
+    shut();
+    if (nav.contains(document.activeElement)) document.activeElement.blur();
+  });
+  nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) shut(); });
   addEventListener('pointerdown', (e) => { if (!nav.contains(e.target)) { open(false); shut(); } });
 
   // Folded into the menu button on phones, and on any window where the full nav would run
@@ -56,6 +72,7 @@ function initNav() {
       });
     }
     if (!on) open(false);
+    if (on) shut();
     nav.classList.toggle('fold', on);
     document.body.classList.toggle('navFold', on && !phone.matches);
   }

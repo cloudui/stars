@@ -150,18 +150,28 @@ dt { color: var(--faint); font-size: 12.5px; }
   background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--line); border-radius: var(--r-bar);
 }
-.pages a, .pages .group > button { border-radius: var(--r); padding: 5px 10px; white-space: nowrap; color: var(--dim); text-decoration: none; font-size: 13px; }
-.pages .group > button { background: none; border: 0; font-family: inherit; cursor: pointer; }
-.pages .group > button::after { content: ''; display: inline-block; margin-left: 6px; border: 3.5px solid transparent; border-top-color: currentColor; border-bottom: 0; vertical-align: 2px; opacity: 0.7; }
-.pages a:hover, .pages .group > button:hover, .pages .group.open > button { background: rgba(190, 205, 240, 0.1); color: var(--bone); }
-.pages a[aria-current], .pages .group.here > button { background: rgba(255, 198, 92, 0.16); color: var(--bone); }
-/* A group of pages: a label that opens a small menu. src/chrome.js opens it on hover, keyboard focus or a tap. */
-.pages .group { position: relative; }
-.pages .menu { display: none; position: absolute; top: 100%; left: -4px; padding-top: 9px; z-index: 20; }
-.pages .menu > div { display: flex; flex-direction: column; gap: 2px; padding: 4px; min-width: 100%; background: rgba(7, 10, 22, 0.96); border: 1px solid var(--line); border-radius: var(--r-bar); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); }
-.pages .group.open .menu { display: block; }
-/* A thin rule between groups of pages. */
-.pages i { flex: none; width: 1px; margin: 5px 2px; background: var(--line); }
+.pages > a, .pages > .group { border-radius: var(--r); padding: 5px 10px; white-space: nowrap; color: var(--dim); text-decoration: none; font-size: 13px; }
+.pages > .group { background: none; border: 0; font-family: inherit; cursor: pointer; }
+.pages > .group::after { content: ''; display: inline-block; margin-left: 6px; border: 3.5px solid transparent; border-top-color: currentColor; border-bottom: 0; vertical-align: 2px; opacity: 0.7; }
+.pages > a:hover, .pages > .group:hover, .pages > .group[aria-expanded="true"] { background: rgba(190, 205, 240, 0.1); color: var(--bone); }
+.pages > a[aria-current], .pages > .group.here { background: rgba(255, 198, 92, 0.16); color: var(--bone); }
+/* The wide panel: every group side by side, the one pointed at lit (src/chrome.js sets .menuOpen and .on).
+   The padding above it bridges the gap, so the pointer can move down into it without it closing. */
+.navPanel { display: none; position: absolute; top: 100%; left: -1px; padding-top: 9px; z-index: 20; }
+.pages.menuOpen .navPanel { display: block; }
+.navPanel > div {
+  display: grid; grid-template-columns: repeat(var(--n), minmax(150px, 200px)); gap: 6px; padding: 12px;
+  max-width: calc(100vw - 2 * var(--edge)); max-height: calc(100vh - 2 * var(--edge) - 50px); overflow-y: auto; scrollbar-width: thin;
+  background: rgba(7, 10, 22, 0.97); border: 1px solid var(--line); border-radius: var(--r-bar); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+.navCol { padding: 4px; border-radius: var(--r); opacity: 0.5; transition: opacity 0.15s, background 0.15s; }
+.navCol.on { opacity: 1; background: rgba(190, 205, 240, 0.05); }
+.navHead { font-size: 12px; font-weight: 500; color: var(--gold); margin: 2px 6px 6px; }
+.navSub { font-size: 11px; color: var(--faint); margin: 9px 6px 2px; }
+.navCol a { display: block; padding: 5px 6px 6px; border-radius: 7px; color: var(--bone); text-decoration: none; font-size: 13px; line-height: 1.3; }
+.navCol a small { display: block; margin-top: 1px; color: var(--faint); font-size: 11.5px; line-height: 1.35; }
+.navCol a:hover, .navCol a:focus-visible { background: rgba(190, 205, 240, 0.1); }
+.navCol a[aria-current] { background: rgba(255, 198, 92, 0.14); }
 .navToggle { display: none; }
 .sheetTabs, .factsSheet { display: none; }
 .seeAlso { margin-top: 8px; font-size: 13px; }
@@ -331,15 +341,17 @@ input[type='range']::-moz-range-thumb {
   flex-direction: column; align-items: stretch; gap: 2px; padding: 3px;
 }
 .pages.fold .navToggle { display: grid; place-items: center; width: 38px; height: 34px; background: none; border: 0; border-radius: var(--r); color: var(--bone); }
-.pages.fold > a, .pages.fold .group { display: none; }
+.pages.fold > a, .pages.fold > .group, .pages.fold .navPanel { display: none; }
 .pages.fold.open { background: rgba(7, 10, 22, 0.96); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); max-height: calc(100vh - 2 * var(--edge)); overflow-y: auto; }
-.pages.fold.open > a, .pages.fold.open .group { display: block; }
-.pages.fold.open a { display: block; padding: 9px 18px 9px 12px; font-size: 15px; }
-.pages.fold.open .group { border-top: 1px solid var(--line); margin-top: 3px; padding-top: 3px; }
-.pages.fold.open .group > button { display: block; padding: 6px 12px 2px; font-size: 12px; color: var(--faint); background: none; pointer-events: none; }
-.pages.fold.open .group > button::after { display: none; }
-.pages.fold.open .menu { display: block; position: static; padding: 0; }
-.pages.fold.open .menu > div { background: none; border: 0; box-shadow: none; padding: 0; }
+.pages.fold.open > a { display: block; padding: 9px 18px 9px 12px; font-size: 15px; }
+/* Opened, the panel is the list: one group after another, without the lines of text. */
+.pages.fold.open .navPanel { display: block; position: static; padding: 0; }
+.pages.fold.open .navPanel > div { display: block; max-width: none; max-height: none; overflow: visible; padding: 0; background: none; border: 0; box-shadow: none; }
+.pages.fold.open .navCol { opacity: 1; background: none; padding: 3px 0 0; margin-top: 3px; border-top: 1px solid var(--line); border-radius: 0; }
+.pages.fold.open .navHead { margin: 0; padding: 6px 12px 2px; color: var(--faint); font-weight: 400; }
+.pages.fold.open .navSub { margin: 4px 0 0; padding: 2px 12px; }
+.pages.fold.open .navCol a { padding: 9px 18px 9px 12px; font-size: 15px; border-radius: var(--r); }
+.pages.fold.open .navCol a small { display: none; }
 /* Folded on a wide window: the text starts under the menu button, as on phones. */
 body.navFold .ident { top: calc(var(--edge) + 52px); }
 

@@ -1,0 +1,425 @@
+<!doctype html>
+<!-- Design scratch page, not part of the build: shapes for the site nav, each drawn over a stand-in page (sky,
+     title, the right-hand panel) with working menus. The shape (how it looks) and the grouping (which pages go
+     together) are chosen separately, so a shape can be judged against how the site may be organized later.
+     Open with `npm run dev` at /scripts/nav.html. The chosen one goes into NAV and nav() in site.js. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nav options</title>
+<link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/src/landing/landing.css">
+<style>
+  html, body { height: auto !important; overflow: auto !important; background: #03040a; }
+  body { padding: 28px; }
+  h1 { font: 300 32px/1.2 var(--serif); margin: 0 0 6px; }
+  .why { color: var(--dim); font-size: 13.5px; max-width: 78ch; margin: 0 0 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; margin: 0 0 22px; font-size: 13px; color: var(--dim); }
+  .controls .choice { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-bar); background: var(--glass); margin-left: 8px; }
+  .controls .choice button { background: none; border: 0; padding: 4px 10px; border-radius: var(--r); color: var(--dim); font-size: 13px; }
+  .controls .choice button[aria-pressed="true"] { background: rgba(255, 198, 92, 0.16); color: var(--bone); }
+  .controls label { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
+
+  .variant { margin: 0 0 34px; }
+  .variant h2 { font: 400 21px/1.2 var(--serif); margin: 0 0 3px; }
+  .variant h2 span { color: var(--gold); font: 500 13px var(--sans); margin-right: 8px; }
+  .variant p { color: var(--dim); font-size: 13.5px; max-width: 90ch; margin: 0 0 4px; }
+  .variant .meas { color: var(--faint); font-size: 12.5px; margin-bottom: 10px; }
+  .variant .meas b { color: var(--bone); font-weight: 500; }
+
+  .frame { position: relative; height: 520px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    background: radial-gradient(ellipse at 70% 120%, rgba(90, 60, 140, 0.22), transparent 60%), radial-gradient(ellipse at 10% -20%, rgba(40, 80, 140, 0.2), transparent 55%), var(--sky, none), #03040a; }
+  .frame .slot { position: absolute; left: 30px; top: 30px; right: 400px; z-index: 30; }
+  .frame .fake { position: absolute; left: 30px; top: 96px; width: 340px; pointer-events: none; }
+  .frame .fake b { display: block; font: 300 46px/1.05 var(--serif); }
+  .frame .fake i { display: block; height: 8px; margin: 12px 0 0; border-radius: 4px; background: rgba(190, 205, 240, 0.12); }
+  .frame .panelFake { position: absolute; right: 30px; top: 30px; width: 340px; bottom: 30px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-bar); background: var(--glass); color: var(--faint); font-size: 13px; }
+  .frame .panelFake::before { content: 'The right-hand panel'; }
+
+  /* Planned pages: shown so the shape can be judged with them, not links yet. */
+  .plan { opacity: 0.55; font-style: italic; }
+  .soon { font-style: normal; font-size: 10.5px; color: var(--faint); margin-left: 6px; }
+
+  /* Menus inside the pill bar (the site's own .pages styles) gain small subheadings. */
+  .pages .menu .sub { padding: 7px 10px 2px; font-size: 11.5px; color: var(--faint); white-space: nowrap; }
+  .crumbs .menu > div { max-height: 440px; overflow-y: auto; }
+  .pages .menu .sub:first-child { padding-top: 3px; }
+  .pages .menu .sub ~ a { padding-left: 16px; }
+
+  /* B: lighter, text only, wordmark for home. */
+  .lite { display: flex; align-items: center; gap: 4px; width: max-content; }
+  .lite .mark { font: 400 21px/1 'Righteous', var(--sans); color: var(--bone); text-decoration: none; margin-right: 14px; letter-spacing: 0.01em; }
+  .lite .mark:hover { color: var(--gold); }
+  .lite .m { position: relative; }
+  .lite .m > button, .lite > a.one { background: none; border: 0; padding: 6px 10px; color: var(--dim); font-size: 13.5px; text-decoration: none; white-space: nowrap; border-bottom: 1.5px solid transparent; border-radius: 0; }
+  .lite .m > button:hover, .lite .m.open > button, .lite > a.one:hover { color: var(--bone); }
+  .lite .m.here > button, .lite > a.one[aria-current] { color: var(--bone); border-bottom-color: var(--gold); }
+  .lite .drop { display: none; position: absolute; top: 100%; left: 0; padding-top: 8px; }
+  .lite .m.open .drop { display: block; }
+  .lite .drop > div { display: flex; flex-direction: column; gap: 2px; padding: 4px; min-width: 190px; background: rgba(7, 10, 22, 0.96); border: 1px solid var(--line); border-radius: var(--r-bar); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); }
+  .lite .drop a { padding: 5px 10px; border-radius: var(--r); color: var(--dim); text-decoration: none; font-size: 13px; white-space: nowrap; }
+  .lite .drop a:hover { background: rgba(190, 205, 240, 0.1); color: var(--bone); }
+  .lite .drop a[aria-current] { background: rgba(255, 198, 92, 0.16); color: var(--bone); }
+  .lite .drop .sub { padding: 7px 10px 2px; font-size: 11.5px; color: var(--faint); }
+
+  /* C and D: one wide panel of columns. */
+  .mega { position: relative; width: max-content; }
+  .megaPanel { display: none; position: absolute; top: 100%; left: 0; padding-top: 9px; }
+  .mega.open .megaPanel { display: block; }
+  .megaPanel > div { display: grid; grid-auto-flow: column; grid-auto-columns: 200px; gap: 6px; padding: 14px; background: rgba(7, 10, 22, 0.97); border: 1px solid var(--line); border-radius: var(--r-bar); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
+  .col { padding: 4px 6px; border-radius: var(--r); transition: opacity 0.15s; }
+  .mega[data-col] .col { opacity: 0.45; }
+  .mega[data-col] .col.on { opacity: 1; background: rgba(190, 205, 240, 0.05); }
+  .col h4 { font: 500 12px var(--sans); color: var(--gold); margin: 2px 6px 6px; }
+  .col .sub { font-size: 11px; color: var(--faint); margin: 8px 6px 2px; }
+  .col a, .col span.plan { display: block; padding: 5px 6px; border-radius: 7px; color: var(--bone); text-decoration: none; font-size: 13px; line-height: 1.3; }
+  .col a small, .col span.plan small { display: block; color: var(--faint); font-size: 11.5px; margin-top: 1px; }
+  .col a:hover { background: rgba(190, 205, 240, 0.1); }
+  .col a[aria-current] { background: rgba(255, 198, 92, 0.14); }
+
+  /* D: pictures. */
+  .pics { display: block !important; width: 860px; max-height: 420px; overflow-y: auto; }
+  .pics .filter { width: 100%; margin: 0 0 10px; padding: 7px 10px; background: rgba(190, 205, 240, 0.06); border: 1px solid var(--line); border-radius: var(--r); color: var(--bone); font-size: 13px; }
+  .pics section { margin: 0 0 10px; }
+  .pics h4 { font: 500 12px var(--sans); color: var(--gold); margin: 0 0 6px; }
+  .pics .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .tile { display: block; padding: 6px 8px 8px; border: 1px solid var(--line); border-radius: 10px; color: var(--bone); text-decoration: none; font-size: 12.5px; line-height: 1.25; background: rgba(14, 19, 38, 0.5); }
+  .tile:hover { border-color: rgba(255, 198, 92, 0.6); }
+  .tile[aria-current] { border-color: rgba(255, 198, 92, 0.45); background: rgba(255, 198, 92, 0.08); }
+  .tile svg { display: block; width: 100%; height: 46px; margin-bottom: 4px; }
+  .tile.plan svg { opacity: 0.25; }
+  .tile .blank { height: 46px; margin-bottom: 4px; border-radius: 6px; background: rgba(190, 205, 240, 0.05); }
+
+  /* E: breadcrumb. */
+  .crumbs { display: flex; align-items: center; width: max-content; }
+  .crumbs .sep { color: var(--faint); margin: 0 1px; font-size: 13px; }
+  .crumbs .mark { font: 400 15px/1 'Righteous', var(--sans); }
+
+  /* F: drawer. */
+  .drawerBtn { display: flex; align-items: center; gap: 10px; width: max-content; padding: 4px 12px 4px 6px; }
+  .drawerBtn button { display: grid; place-items: center; width: 34px; height: 30px; background: none; border: 0; border-radius: var(--r); color: var(--bone); }
+  .drawerBtn button:hover { background: rgba(190, 205, 240, 0.1); }
+  .drawerBtn .where { font-size: 13px; color: var(--dim); white-space: nowrap; }
+  .drawerBtn .where b { color: var(--bone); font-weight: 500; }
+  .drawer { position: absolute; left: 0; top: 0; bottom: 0; width: 330px; z-index: 40; transform: translateX(-105%); transition: transform 0.22s ease; background: rgba(7, 10, 22, 0.97); border-right: 1px solid var(--line); box-shadow: 20px 0 50px rgba(0, 0, 0, 0.5); padding: 18px 16px; overflow-y: auto; }
+  .frame.drawerOpen .drawer { transform: none; }
+  .drawer .mark { display: block; font: 400 22px/1 'Righteous', var(--sans); color: var(--bone); text-decoration: none; margin: 4px 6px 14px; }
+  .drawer .col { opacity: 1 !important; padding: 0; margin-bottom: 10px; }
+
+  /* G: search. */
+  .searchBar { display: flex; align-items: center; gap: 2px; width: max-content; }
+  .searchBar .find { display: flex; align-items: center; gap: 8px; margin-left: 4px; padding: 4px 6px 4px 10px; border-left: 1px solid var(--line); color: var(--faint); font-size: 13px; position: relative; }
+  .searchBar input { width: 170px; background: none; border: 0; outline: 0; color: var(--bone); font-size: 13px; }
+  .searchBar kbd { font: 500 11px var(--sans); color: var(--faint); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .results { display: none; position: absolute; top: 100%; right: 0; margin-top: 9px; width: 340px; max-height: 300px; overflow-y: auto; padding: 4px; background: rgba(7, 10, 22, 0.97); border: 1px solid var(--line); border-radius: var(--r-bar); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
+  .find.open .results { display: block; }
+  .results a, .results span.plan { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: var(--r); color: var(--bone); text-decoration: none; font-size: 13px; }
+  .results a small, .results span small { color: var(--faint); font-size: 11.5px; }
+  .results a:hover, .results a.hi { background: rgba(190, 205, 240, 0.1); }
+  .results .none { padding: 8px 10px; color: var(--faint); font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Nav options</h1>
+<p class="why">Each shape is drawn over a stand-in page: the sky, a title and the right-hand panel at their real sizes, with working menus (hover with a mouse, or click). The grouping is chosen separately from the shape, since the organization may change as pages are added. “With planned pages” adds the Solar System and cosmology pages from the idea list, greyed. On phones every shape would still fold into the menu button.</p>
+<div class="controls">
+  <span>Grouping<span class="choice" id="grouping"></span></span>
+  <span>You are on<span class="choice" id="here"></span></span>
+  <label><input type="checkbox" id="planned"> With planned pages</label>
+</div>
+<div id="out"></div>
+
+<script type="module">
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/instrument-sans';
+import '@fontsource/righteous';
+import { CARDS } from '/src/landing/content.js';
+import { STARS } from '/src/data/index.js';
+
+// ---------- the pages ----------
+
+const NAME = {
+  index: 'Home', life: 'The life of a star', star: 'Inside a star', compare: 'Compare stars',
+  birth: 'How stars are born', death: 'How stars die', remnants: 'Remnants',
+  binary: 'Binary stars', typeia: 'Type Ia supernovae', nebula: 'Nebulae', cluster: 'Clusters',
+  galaxy: 'Milky Way', galaxies: 'Kinds of galaxy', active: 'Active galaxies', mergers: 'Mergers',
+  sun: 'The active Sun',
+  // Planned (from the ideas list in CLAUDE.md).
+  earthmoon: 'Sun, Earth and Moon', planets: 'The planets', formation: 'How the Solar System formed',
+  exoplanets: 'Exoplanets', cmb: 'The first light', bigbang: 'How it began', end: 'How it will end',
+};
+const PLANNED_TEXT = {
+  earthmoon: 'Phases, eclipses and tides.', planets: 'A page for each planet.', formation: 'From a disk of gas to eight planets.',
+  exoplanets: 'Planets around other stars, by kind.', cmb: 'The cosmic microwave background.',
+  bigbang: 'The first moments of the universe.', end: 'Where the universe is heading.',
+};
+const PLANNED = new Set(Object.keys(PLANNED_TEXT));
+const card = (id) => CARDS.find((c) => c.href === id);
+const text = (id) => PLANNED_TEXT[id] || card(id)?.text || '';
+const href = (id) => (id === 'index' ? '/' : `/${id}`);
+
+// ---------- groupings: a list of branches, each a list of sections of pages ----------
+
+const one = (id) => ({ label: NAME[id], sections: [{ pages: [id] }] });
+const GROUPINGS = {
+  today: {
+    name: 'Today’s groups',
+    make: (plan) => [
+      { label: 'Stars', sections: [{ pages: ['life', 'star', 'compare'] }] },
+      { label: 'Births and deaths', sections: [{ pages: ['birth', 'death'] }] },
+      one('remnants'),
+      { label: 'Binaries', sections: [{ pages: ['binary', 'typeia'] }] },
+      one('nebula'), one('cluster'),
+      { label: 'Galaxies', sections: [{ pages: ['galaxy', 'galaxies', 'active', 'mergers'] }] },
+      ...(plan
+        ? [{ label: 'Solar System', sections: [{ pages: ['sun', 'earthmoon', 'planets', 'formation', 'exoplanets'] }] },
+           { label: 'The universe', sections: [{ pages: ['cmb', 'bigbang', 'end'] }] }]
+        : [one('sun')]),
+    ],
+  },
+  scale: {
+    name: 'By scale',
+    make: (plan) => [
+      { label: 'Stars', sections: [
+        { label: 'A star’s life', pages: ['life', 'star', 'compare'] },
+        { label: 'Beginnings and ends', pages: ['birth', 'death', 'remnants', 'nebula'] }] },
+      { label: 'Binaries & clusters', sections: [{ pages: ['binary', 'typeia', 'cluster'] }] },
+      { label: 'Galaxies', sections: [{ pages: ['galaxy', 'galaxies', 'active', 'mergers'] }] },
+      { label: 'Solar System', sections: plan
+        ? [{ label: 'Our Sun and planets', pages: ['sun', 'earthmoon', 'planets'] }, { label: 'How planets form', pages: ['formation', 'exoplanets'] }]
+        : [{ pages: ['sun'] }] },
+      ...(plan ? [{ label: 'The universe', sections: [{ pages: ['cmb', 'bigbang', 'end'] }] }] : []),
+    ],
+  },
+  kind: {
+    name: 'By kind of page',
+    make: (plan) => [
+      { label: 'Overviews', sections: [{ pages: ['life', 'compare'] }] },
+      { label: 'Objects', sections: [{ pages: ['star', 'binary', 'galaxy', 'sun', ...(plan ? ['earthmoon', 'planets', 'cmb'] : [])] }] },
+      { label: 'Events', sections: [{ pages: ['birth', 'death', 'typeia', 'mergers', ...(plan ? ['formation', 'bigbang', 'end'] : [])] }] },
+      { label: 'Kinds', sections: [{ pages: ['remnants', 'nebula', 'cluster', 'galaxies', 'active', ...(plan ? ['exoplanets'] : [])] }] },
+    ],
+  },
+};
+
+const state = { grouping: 'scale', here: 'mergers', plan: false };
+const pagesOf = (b) => b.sections.flatMap((s) => s.pages);
+const branchOf = (branches, id) => branches.find((b) => pagesOf(b).includes(id));
+
+// ---------- bits of markup ----------
+
+const link = (id, cls = '') => PLANNED.has(id)
+  ? `<span class="plan ${cls}">${NAME[id]}<span class="soon">planned</span></span>`
+  : `<a class="${cls}" href="${href(id)}"${id === state.here ? ' aria-current="page"' : ''}>${NAME[id]}</a>`;
+const sections = (b) => b.sections.map((s) => `${s.label ? `<div class="sub">${s.label}</div>` : ''}${s.pages.map((id) => link(id)).join('')}`).join('');
+// A column with each page's line of text under it.
+const column = (b, i) => `<div class="col" data-i="${i}"><h4>${b.label}</h4>${b.sections.map((s) => `${s.label ? `<div class="sub">${s.label}</div>` : ''}${s.pages.map((id) => PLANNED.has(id)
+  ? `<span class="plan">${NAME[id]}<small>${text(id)}</small></span>`
+  : `<a href="${href(id)}"${id === state.here ? ' aria-current="page"' : ''}>${NAME[id]}<small>${text(id)}</small></a>`).join('')}`).join('')}</div>`;
+const caret = (label, here) => `<div class="group${here ? ' here' : ''}" data-m><button type="button">${label}</button><div class="menu"><div>`;
+const burger = '<svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true"><path d="M1,1H17M1,7H17M1,13H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+// ---------- the shapes ----------
+
+const SHAPES = [
+  {
+    key: 'A', name: 'Bar of menus (today’s shape)',
+    note: 'The nav as it is: a pill bar, single pages as links, groups as menus. With “By scale” it is the same shape with four menus and subheadings inside them.',
+    draw: (br) => `<nav class="pages">${link('index')}${br.map((b) => {
+      const ps = pagesOf(b);
+      if (ps.length === 1) return link(ps[0]);
+      return `${caret(b.label, ps.includes(state.here))}${sections(b)}</div></div></div>`;
+    }).join('')}</nav>`,
+  },
+  {
+    key: 'B', name: 'Wordmark and text',
+    note: 'No bar behind it: the Cosmodex wordmark is the way home, the groups are plain words, and the one you are in is underlined in gold. Lighter on the picture; the same menus.',
+    draw: (br) => `<nav class="lite"><a class="mark" href="/">Cosmodex</a>${br.map((b) => {
+      const ps = pagesOf(b);
+      if (ps.length === 1) return PLANNED.has(ps[0]) ? '' : `<a class="one" href="${href(ps[0])}"${ps[0] === state.here ? ' aria-current="page"' : ''}>${b.label}</a>`;
+      return `<div class="m${ps.includes(state.here) ? ' here' : ''}" data-m><button type="button">${b.label}</button><div class="drop"><div>${sections(b)}</div></div></div>`;
+    }).join('')}</nav>`,
+  },
+  {
+    key: 'C', name: 'One wide menu',
+    note: 'The same bar of group names, but pointing at any of them opens one panel with every group side by side, each page with its one line from the landing page. The group under the pointer is lit; you can slide across to another without it closing.',
+    draw: (br) => `<div class="mega" data-mega><nav class="pages">${link('index')}${br.map((b, i) => {
+      const ps = pagesOf(b);
+      return `<div class="group${ps.includes(state.here) ? ' here' : ''}"><button type="button" data-col="${i}">${b.label}</button></div>`;
+    }).join('')}</nav><div class="megaPanel"><div>${br.map(column).join('')}</div></div></div>`,
+  },
+  {
+    key: 'D', name: 'Explore, with pictures',
+    note: 'Just Home and Explore. Explore opens every page as a small copy of its landing card, grouped, with a box to filter by name. Never grows; every page is one click further away, but you see them all at once.',
+    draw: (br) => `<div class="mega" data-mega><nav class="pages">${link('index')}<div class="group${state.here !== 'index' ? ' here' : ''}"><button type="button">Explore</button></div></nav>
+      <div class="megaPanel"><div class="pics"><input class="filter" placeholder="Filter pages" data-filter>${br.map((b) => `<section><h4>${b.label}</h4><div class="grid">${pagesOf(b).map((id) => {
+        const c = card(id);
+        const art = c ? `<svg viewBox="0 0 220 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${c.art}</svg>` : '<div class="blank"></div>';
+        return PLANNED.has(id) ? `<span class="tile plan" data-name="${NAME[id]}">${art}${NAME[id]}</span>`
+          : `<a class="tile" data-name="${NAME[id]}" href="${href(id)}"${id === state.here ? ' aria-current="page"' : ''}>${art}${c?.title || NAME[id]}</a>`;
+      }).join('')}</div></section>`).join('')}</div></div></div>`,
+  },
+  {
+    key: 'E', name: 'Breadcrumb',
+    note: 'Only where you are: Cosmodex, then your group, then this page. Each part opens a menu: the first lists everything, the second the pages beside this one. Shortest by far, and it says where you are; the other groups are hidden until you open the first menu.',
+    draw: (br) => {
+      const b = branchOf(br, state.here);
+      const all = br.map((x) => `<div class="sub">${x.label}</div>${pagesOf(x).map((id) => link(id)).join('')}`).join('');
+      const top = `${caret('<span class="mark">Cosmodex</span>', false)}${link('index')}${all}</div></div></div>`;
+      if (!b) return `<nav class="pages crumbs">${top}</nav>`;
+      const ps = pagesOf(b);
+      const mid = ps.length > 1 ? `<span class="sep">/</span>${caret(b.label, true)}${sections(b)}</div></div></div>` : '';
+      return `<nav class="pages crumbs">${top}${mid}<span class="sep">/</span><a aria-current="page" href="${href(state.here)}">${NAME[state.here]}</a></nav>`;
+    },
+  },
+  {
+    key: 'F', name: 'Drawer',
+    note: 'One button and where you are. The button slides a drawer over the left side with every group and every page’s line of text: the phone’s menu, used everywhere. Takes almost no room; nothing is visible until it is opened.',
+    draw: (br) => {
+      const b = branchOf(br, state.here);
+      return `<div class="pages drawerBtn"><button type="button" data-drawer aria-label="Menu">${burger}</button><span class="where">${b ? `${pagesOf(b).length > 1 ? `${b.label} · ` : ''}<b>${NAME[state.here]}</b>` : '<b>Home</b>'}</span></div>`;
+    },
+    extra: (br) => `<div class="drawer"><a class="mark" href="/">Cosmodex</a>${br.map(column).join('')}</div>`,
+  },
+  {
+    key: 'G', name: 'Your group, plus search',
+    note: 'Home, the group you are in as a menu, and a search box (⌘K) that finds any page and any of the nine stars by name. Short, and search scales to stars, galaxies and whatever comes later; but browsing the other groups needs the landing page.',
+    draw: (br) => {
+      const b = branchOf(br, state.here);
+      const mine = b && pagesOf(b).length > 1 ? `${caret(b.label, true)}${sections(b)}</div></div></div>` : (b ? link(state.here) : '');
+      return `<nav class="pages searchBar">${link('index')}${mine}<div class="find"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.5,9.5L13,13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input placeholder="Find a page or a star" data-search><kbd>⌘K</kbd><div class="results"></div></div></nav>`;
+    },
+  },
+];
+
+// ---------- search (G) ----------
+
+function searchItems(br) {
+  const pages = br.flatMap((b) => pagesOf(b).map((id) => ({ name: NAME[id], kind: b.label, id, plan: PLANNED.has(id) })));
+  const stars = STARS.map((s) => ({ name: s.name, kind: 'Star', url: `/star?star=${s.id}` }));
+  return [...pages, ...stars];
+}
+function fillResults(box, items, q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = items.filter((it) => words.every((w) => it.name.toLowerCase().includes(w) || it.kind.toLowerCase().includes(w))).slice(0, 12);
+  box.innerHTML = hits.length ? hits.map((it, i) => it.plan
+    ? `<span class="plan">${it.name}<small>planned</small></span>`
+    : `<a href="${it.url || href(it.id)}"${i === 0 ? ' class="hi"' : ''}>${it.name}<small>${it.kind}</small></a>`).join('') : '<div class="none">Nothing by that name</div>';
+}
+
+// ---------- drawing and behavior ----------
+
+const out = document.getElementById('out');
+// A sky of fine stars for the frames, drawn once.
+{
+  const c = document.createElement('canvas');
+  c.width = 900; c.height = 430;
+  const g = c.getContext('2d');
+  let s = 7;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 420; i++) {
+    const r = rnd() ** 3 * 1.3 + 0.25;
+    g.fillStyle = `rgba(${220 + rnd() * 35},${225 + rnd() * 30},255,${0.25 + rnd() * 0.6})`;
+    g.beginPath(); g.arc(rnd() * 900, rnd() * 430, r, 0, 7); g.fill();
+  }
+  document.documentElement.style.setProperty('--sky', `url(${c.toDataURL()})`);
+}
+
+function render() {
+  const br = GROUPINGS[state.grouping].make(state.plan);
+  out.innerHTML = SHAPES.map((sh) => `<section class="variant" data-key="${sh.key}">
+    <h2><span>${sh.key}</span>${sh.name}</h2><p>${sh.note}</p><div class="meas"></div>
+    <div class="frame"><div class="fake"><b>${NAME[state.here]}</b><i style="width:90%"></i><i style="width:70%"></i><i style="width:80%"></i></div><div class="panelFake"></div>
+    <div class="slot">${sh.draw(br)}</div>${sh.extra ? sh.extra(br) : ''}</div></section>`).join('');
+  wire(br);
+  measure();
+}
+
+// How wide the nav is, and below what window width it would run into a 370-pixel panel and fold.
+function measure() {
+  for (const v of out.querySelectorAll('.variant')) {
+    const slot = v.querySelector('.slot');
+    const bar = slot.firstElementChild;
+    const w = Math.round(bar.getBoundingClientRect().width);
+    const fold = 30 + w + 12 + 370 + 30;
+    v.querySelector('.meas').innerHTML = `Bar <b>${w} px</b> wide; it would fold into the menu button on windows narrower than about <b>${fold} px</b> (today’s nav: about 1,190).`;
+  }
+}
+
+function wire(br) {
+  const mouse = (e) => e.pointerType === 'mouse';
+  // Plain menus (A, B, E, G's group).
+  for (const m of out.querySelectorAll('[data-m]')) {
+    const btn = m.querySelector('button');
+    m.addEventListener('pointerenter', (e) => { if (mouse(e)) m.classList.add('open'); });
+    m.addEventListener('pointerleave', (e) => { if (mouse(e)) m.classList.remove('open'); });
+    btn.addEventListener('click', () => m.classList.toggle('open'));
+  }
+  // Wide menus (C, D): one panel; C lights the column under the pointer.
+  for (const m of out.querySelectorAll('[data-mega]')) {
+    m.addEventListener('pointerleave', (e) => { if (mouse(e) && !m.contains(document.activeElement)) { m.classList.remove('open'); delete m.dataset.col; } });
+    for (const btn of m.querySelectorAll('.pages button')) {
+      const lite = () => {
+        m.classList.add('open');
+        if (btn.dataset.col == null) return;
+        m.dataset.col = btn.dataset.col;
+        for (const col of m.querySelectorAll('.col')) col.classList.toggle('on', col.dataset.i === btn.dataset.col);
+      };
+      btn.addEventListener('pointerenter', (e) => { if (mouse(e)) lite(); });
+      btn.addEventListener('click', () => { if (m.classList.contains('open') && m.dataset.col === btn.dataset.col) { m.classList.remove('open'); m.querySelector('[data-filter]')?.blur(); } else lite(); });
+    }
+    const f = m.querySelector('[data-filter]');
+    f?.addEventListener('input', () => {
+      const q = f.value.toLowerCase();
+      for (const t of m.querySelectorAll('.tile')) t.hidden = !t.dataset.name.toLowerCase().includes(q);
+      for (const s of m.querySelectorAll('.pics section')) s.hidden = ![...s.querySelectorAll('.tile')].some((t) => !t.hidden);
+    });
+  }
+  // Drawer (F).
+  for (const b of out.querySelectorAll('[data-drawer]')) {
+    const frame = b.closest('.frame');
+    b.addEventListener('click', () => frame.classList.toggle('drawerOpen'));
+    frame.addEventListener('pointerdown', (e) => { if (frame.classList.contains('drawerOpen') && !e.target.closest('.drawer, [data-drawer]')) frame.classList.remove('drawerOpen'); });
+  }
+  // Search (G).
+  const items = searchItems(br);
+  for (const input of out.querySelectorAll('[data-search]')) {
+    const find = input.closest('.find');
+    const box = find.querySelector('.results');
+    input.addEventListener('focus', () => { fillResults(box, items, input.value); find.classList.add('open'); });
+    input.addEventListener('input', () => { fillResults(box, items, input.value); find.classList.add('open'); });
+    input.addEventListener('blur', () => setTimeout(() => find.classList.remove('open'), 150));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') box.querySelector('a.hi')?.click();
+      if (e.key === 'Escape') input.blur();
+    });
+  }
+}
+addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); out.querySelector('[data-search]')?.focus(); }
+  if (e.key === 'Escape') for (const m of out.querySelectorAll('.open')) m.classList.remove('open');
+});
+// Links in the frames are for show: they would leave this page.
+out.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); });
+
+// ---------- controls ----------
+
+function choice(el, opts, key) {
+  el.innerHTML = opts.map(([v, label]) => `<button type="button" data-v="${v}" aria-pressed="${state[key] === v}">${label}</button>`).join('');
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    state[key] = b.dataset.v;
+    for (const x of el.children) x.setAttribute('aria-pressed', String(x === b));
+    render();
+  });
+}
+choice(document.getElementById('grouping'), Object.entries(GROUPINGS).map(([k, g]) => [k, g.name]), 'grouping');
+choice(document.getElementById('here'), [['star', 'Inside a star'], ['nebula', 'Nebulae'], ['mergers', 'Mergers'], ['sun', 'The active Sun']], 'here');
+document.getElementById('planned').addEventListener('change', (e) => { state.plan = e.target.checked; render(); });
+render();
+document.fonts.ready.then(measure);
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 
 import { basename } from 'node:path';
 import { existsSync } from 'node:fs';
-import { CARDS, cardsHtml, starRowHtml } from './src/landing/content.js';
+import { CARDS, GROUPS_OF_PAGES, cardsHtml, starRowHtml } from './src/landing/content.js';
 
 const ORIGIN = 'https://stars.echen.io';
 
@@ -122,20 +122,11 @@ export const PAGES = {
   },
 };
 
-// The nav: Home, then one entry per group of pages. A group with several pages is a label that
-// opens a small menu; a group with one page is a plain link. New kinds of page (clusters,
-// galaxies) get a group here, and a matching group of cards on the landing page.
-const NAV = [
-  { pages: ['index.html'] },
-  { label: 'Stars', pages: ['life.html', 'star.html', 'compare.html'] },
-  { label: 'Births and deaths', pages: ['birth.html', 'death.html'] },
-  { pages: ['remnants.html'] },
-  { label: 'Binaries', pages: ['binary.html', 'typeia.html'] },
-  { pages: ['nebula.html'] },
-  { pages: ['cluster.html'] },
-  { label: 'Galaxies', pages: ['galaxy.html', 'galaxies.html', 'active.html', 'mergers.html'] },
-  { pages: ['sun.html'] },
-];
+// The nav: Home, then one button per group of pages (GROUPS_OF_PAGES in src/landing/content.js, shared with
+// the landing page's cards). Any of the buttons opens one wide panel with every group side by side, each page
+// with its card's line of text, and lights the column of the group pointed at (src/chrome.js). Folded into the
+// menu button, the same panel is the list.
+const FILE_OF = (path) => Object.keys(PAGES).find((f) => PAGES[f].path === path);
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
@@ -180,13 +171,19 @@ function head(page) {
 }
 
 function nav(file) {
-  const link = (f) => `<a href="${PAGES[f].path || './'}"${f === file ? ' aria-current="page"' : ''}>${PAGES[f].nav}</a>`;
-  const items = NAV.map((g) => {
-    if (g.pages.length === 1) return link(g.pages[0]);
-    const here = g.pages.includes(file);
-    return `<div class="group${here ? ' here' : ''}"><button type="button" aria-expanded="false">${g.label}</button><div class="menu"><div>${g.pages.map(link).join('')}</div></div></div>`;
-  });
-  return `<nav class="pages">${items.join('')}</nav>`;
+  const amp = (t) => t.replace(/&/g, '&amp;');
+  const current = (f) => (f === file ? ' aria-current="page"' : '');
+  const home = `<a href="./"${current('index.html')}>Home</a>`;
+  const groups = GROUPS_OF_PAGES.map((g) => ({ ...g, files: g.sections.flatMap((s) => s.pages.map(FILE_OF)) }));
+  for (const g of groups) for (const [i, f] of g.files.entries()) if (!PAGES[f]) throw new Error(`site.js: no page for "${g.sections.flatMap((s) => s.pages)[i]}" in GROUPS_OF_PAGES`);
+  const buttons = groups.map((g, i) => `<button type="button" class="group${g.files.includes(file) ? ' here' : ''}" data-i="${i}" aria-expanded="false" aria-controls="navPanel">${amp(g.label)}</button>`);
+  const cols = groups.map((g, i) => `<div class="navCol" data-i="${i}"><p class="navHead">${amp(g.label)}</p>${g.sections.map((s) =>
+    `${s.label ? `<p class="navSub">${s.label}</p>` : ''}${s.pages.map((path) => {
+      const f = FILE_OF(path);
+      const text = CARDS.find((c) => c.href === path)?.text;
+      return `<a href="${path}"${current(f)}>${PAGES[f].nav}${text ? `<small>${text}</small>` : ''}</a>`;
+    }).join('')}`).join('')}</div>`);
+  return `<nav class="pages">${home}${buttons.join('')}<div class="navPanel" id="navPanel"><div style="--n:${groups.length}">${cols.join('')}</div></div></nav>`;
 }
 
 export function sitePlugin() {
