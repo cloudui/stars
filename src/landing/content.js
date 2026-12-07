@@ -401,27 +401,19 @@ export const GROUPS_OF_PAGES = [
 
 const amp = (s) => s.replace(/&/g, '&amp;');
 
-// The cards run on in one grid, group after group, so the groups pack the rows with no gaps. The first card
-// of each group and of each section carries the heading above it ("Stars · A star's life", "Beginnings and
-// ends"); the other cards keep an empty heading of the same height, so the cards in a row line up. Each card
-// also carries its group and section, so the page can label the first card of a row that carries a group on
-// from the row above (`labelRows` in src/landing/main.js), wherever the rows happen to break.
-export const cardsHtml = () => GROUPS_OF_PAGES.flatMap((g) => g.sections.flatMap((s, si) => s.pages.map((href, pi) => {
-  const c = CARDS.find((x) => x.href === href);
-  const head = pi > 0 ? '' : si === 0
-    ? `${amp(g.label)}${s.label ? ` <span>\u00b7 ${s.label}</span>` : ''}`
-    : `<span>${s.label}</span>`;
-  return `
-  <div class="cardCell" data-group="${amp(g.label)}"${s.label ? ` data-section="${s.label}"` : ''}>
-    <h2>${head}</h2>
+// Each section of a group is one block of cards under its own heading ("Stars · A star's life", "Galaxies"),
+// spanning as many of the five columns as it has cards. Blocks are never split: two sit side by side when
+// both fit in a row, and otherwise the next one starts a new row. A block of more than five wraps inside itself.
+export const cardsHtml = () => GROUPS_OF_PAGES.flatMap((g) => g.sections.map((s) => `
+  <section class="cardGroup" style="--n:${Math.min(s.pages.length, 5)}">
+    <h2>${amp(g.label)}${s.label ? ` <span>\u00b7 ${s.label}</span>` : ''}</h2>${s.pages.map((href) => CARDS.find((c) => c.href === href)).map((c) => `
     <a class="card${c.href === 'life' ? ' lead' : ''}" href="${c.href}">
       <svg viewBox="0 0 220 96" aria-hidden="true">${c.art}</svg>
       ${c.tag ? `<small>${c.tag}</small>` : ''}
       <h3>${c.title}</h3>
       <p>${c.text}</p>
-    </a>
-  </div>`;
-}))).join('');
+    </a>`).join('')}
+  </section>`)).join('');
 
 // ---------- the named stars ----------
 
