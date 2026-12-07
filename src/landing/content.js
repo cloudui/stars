@@ -403,14 +403,16 @@ const amp = (s) => s.replace(/&/g, '&amp;');
 
 // The cards run on in one grid, group after group, so the groups pack the rows with no gaps. The first card
 // of each group and of each section carries the heading above it ("Stars · A star's life", "Beginnings and
-// ends"); the other cards keep an empty heading of the same height, so the cards in a row line up.
+// ends"); the other cards keep an empty heading of the same height, so the cards in a row line up. Each card
+// also carries its group and section, so the page can label the first card of a row that carries a group on
+// from the row above (`labelRows` in src/landing/main.js), wherever the rows happen to break.
 export const cardsHtml = () => GROUPS_OF_PAGES.flatMap((g) => g.sections.flatMap((s, si) => s.pages.map((href, pi) => {
   const c = CARDS.find((x) => x.href === href);
   const head = pi > 0 ? '' : si === 0
     ? `${amp(g.label)}${s.label ? ` <span>\u00b7 ${s.label}</span>` : ''}`
     : `<span>${s.label}</span>`;
   return `
-  <div class="cardCell">
+  <div class="cardCell" data-group="${amp(g.label)}"${s.label ? ` data-section="${s.label}"` : ''}>
     <h2>${head}</h2>
     <a class="card${c.href === 'life' ? ' lead' : ''}" href="${c.href}">
       <svg viewBox="0 0 220 96" aria-hidden="true">${c.art}</svg>

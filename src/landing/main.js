@@ -11,6 +11,28 @@ const $ = (id) => document.getElementById(id);
 
 mountWordmark(document.querySelector('.hero h1'), { still });
 
+// ---------- headings for rows that carry a group on ----------
+
+// The cards run on from group to group, so where a row breaks depends on the width. The first card of a row
+// that continues a group gets the group's heading too ("Stars · Beginnings and ends"); every card keeps a
+// heading's height, so filling one in moves nothing. With one column every card would be a row start, so
+// there only the group and section starts are labeled, as written at build time.
+function labelRows() {
+  const cells = [...document.querySelectorAll('.cardCell')];
+  const cols = getComputedStyle(document.querySelector('.cards')).gridTemplateColumns.split(' ').length;
+  let top = null;
+  for (const cell of cells) {
+    const h = cell.firstElementChild;
+    const rowStart = cell.offsetTop !== top;
+    top = cell.offsetTop;
+    if (h.dataset.built == null) h.dataset.built = h.innerHTML;
+    const { group, section } = cell.dataset;
+    h.innerHTML = h.dataset.built || (rowStart && cols > 1 ? `${group.replace(/&/g, '&amp;')}${section ? ` <span>· ${section}</span>` : ''}` : '');
+  }
+}
+labelRows();
+new ResizeObserver(labelRows).observe(document.querySelector('.cards'));
+
 // ---------- the sky, which leans with the pointer ----------
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('sky'), antialias: false });

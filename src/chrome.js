@@ -15,9 +15,14 @@ function initNav() {
   btn.setAttribute('aria-expanded', 'false');
   btn.innerHTML = '<svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true"><path d="M1,1H17M1,7H17M1,13H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   nav.prepend(btn);
+  // The nav's own z-index counts only inside its container (.ident is fixed, so it is a stacking context of its
+  // own), and things a page sets above it, such as the Sun page's ladder, drew over an open menu. While a menu
+  // is open the container is lifted above everything else.
+  const lift = () => { nav.parentElement.style.zIndex = nav.classList.contains('open') || nav.classList.contains('menuOpen') ? '50' : ''; };
   const open = (on) => {
     nav.classList.toggle('open', on);
     btn.setAttribute('aria-expanded', String(on));
+    lift();
   };
   btn.addEventListener('click', () => open(!nav.classList.contains('open')));
   // The wide panel opens on hover, keyboard focus or a tap, lit at the group pointed at.
@@ -30,11 +35,13 @@ function initNav() {
     nav.classList.add('menuOpen');
     for (const b of buttons) b.setAttribute('aria-expanded', String(b.dataset.i === i));
     for (const c of cols) c.classList.toggle('on', c.dataset.i === i);
+    lift();
   };
   const shut = () => {
     lit = null;
     nav.classList.remove('menuOpen');
     for (const b of buttons) b.setAttribute('aria-expanded', 'false');
+    lift();
   };
   const folded = () => nav.classList.contains('fold');
   for (const b of buttons) {
