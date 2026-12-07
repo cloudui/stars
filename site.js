@@ -108,6 +108,12 @@ export const PAGES = {
     description: 'Turn the Sun and see it in five kinds of light: sunspots on the surface, prominences, loops of million-degree gas, the magnetic map under them all, and the corona of an eclipse. Scrub through the 11-year cycle, set off a flare, and jump to real storms from 1859 to 2024.',
     css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/active/active.css', '/src/sun/sun.css', '/src/photo.css'],
   },
+  'moon.html': {
+    path: 'moon', nav: 'Sun, Earth and Moon',
+    title: 'The Sun, Earth and Moon: phases, eclipses and tides on any date · Cosmodex',
+    description: 'Earth and the Moon to scale on any date from 1900 to 2100, lit by the real Sun. See why the Moon has phases, why it changes size, why eclipses are rare, and watch the Moon’s shadow cross Earth in 2017, 2024 and 2027, from space and from the ground.',
+    css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/active/active.css', '/src/sun/sun.css', '/src/moon/moon.css', '/src/photo.css'],
+  },
   'birth.html': {
     path: 'birth', nav: 'How stars are born',
     title: 'How stars are born: from cold cloud to first light · Cosmodex',

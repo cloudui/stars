@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="event galaxy active sol luna">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="Earth and the Moon at the chosen moment, lit by the Sun. From outside, drag to turn the view; from Earth, drag sideways to move the time. Scroll or pinch to zoom."></canvas>
+    <div class="ladder" id="ladderBox">
+      <p class="hint">Things to see</p>
+      <ol id="ladder"></ol>
+    </div>
+
+    <section class="ident">
+      <!-- nav -->
+      <div class="about" data-tab="Facts">
+        <p class="kicker">The Sun, Earth and Moon<span class="more">: phases, eclipses and tides, on any date from 1900 to 2100</span></p>
+        <h1 id="name"></h1>
+        <p class="phase" id="lit"></p>
+        <p class="odd" id="then"></p>
+        <p class="blurb what" id="what"></p>
+        <p class="blurb" id="text"></p>
+        <dl class="vitals" id="facts"></dl>
+        <h4 class="now">At this moment</h4>
+        <dl class="vitals" id="vitals"></dl>
+        <p class="unit" id="honest"></p>
+        <p class="examples" id="links"></p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" data-tab="Eclipses, real moments">
+      <h2>Why eclipses are rare</h2>
+      <p class="hint">Every new moon (hollow) and full moon (filled) of three years, by how far the Moon is above or below the plane of Earth’s orbit. Only those inside the band can make an eclipse: gold for the Sun’s, red for the Moon’s; a ring is an annular or a faint one. Drag across to set the date.</p>
+      <figure id="chartBox">
+        <canvas id="chart" aria-label="Each new and full moon over three years, plotted by the Moon’s height above the plane of Earth’s orbit, with eclipses marked"></canvas>
+      </figure>
+      <h4 id="yearHead">Eclipses of this year</h4>
+      <div class="yearList" id="year"></div>
+      <h4>This month: distance and phase</h4>
+      <figure id="monthBox">
+        <canvas id="month" aria-label="The Moon’s distance from one new moon to the next, with its phases along the bottom"></canvas>
+      </figure>
+      <h4>Real moments</h4>
+      <div class="places" id="rows"></div>
+      <div class="real" id="pick"></div>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <button id="play" type="button" aria-pressed="false">Play</button>
+      <div class="choice" id="scales" aria-label="How much time the slider covers"></div>
+      <label class="mass time" id="ctlT">
+        <span>Time <output id="tOut" for="t"></output></span>
+        <input id="t" type="range" min="-1000" max="1000" step="1" />
+      </label>
+      <div class="choice" id="jumps">
+        <button type="button" data-go="eclipse-" title="The eclipse before this">‹ Eclipse</button>
+        <button type="button" data-go="new" title="The next new moon">New ›</button>
+        <button type="button" data-go="full" title="The next full moon">Full ›</button>
+        <button type="button" data-go="eclipse+" title="The next eclipse">Eclipse ›</button>
+        <button type="button" data-go="now">Now</button>
+      </div>
+      <input id="date" type="date" min="1900-01-01" max="2099-12-31" aria-label="Go to a date" />
+    </footer>
+
+    <script type="module" src="/src/moon/main.js"></script>
+  </body>
+</html>

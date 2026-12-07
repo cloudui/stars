@@ -570,6 +570,23 @@ export const PHOTOS = {
     see: 'One galaxy made from two. The round, smooth body already looks like an elliptical, but two long tails and the loops and shells around the body are the wreckage of two disks, still falling back. The nickname comes from the loops, which reminded people of the drawing of an atom.',
     credit: 'ESO', license: CC, source: 'https://www.eso.org/public/images/eso1044a/',
   },
+  // The Sun, Earth and Moon page.
+  'l-epic2017': {
+    name: 'The Moon’s shadow on the United States, 21 August 2017',
+    taken: 'EPIC camera on the DSCOVR spacecraft, 1.5 million km from Earth toward the Sun, 21 August 2017',
+    light: 'Visible light, natural color. One of twelve pictures the camera took of the shadow crossing North America.',
+    widthLabel: 'Scale', width: 'Earth is 12,742 km wide; the dark smudge is the Moon’s shadow',
+    see: 'The whole sunlit side of Earth, with the Moon’s shadow over the United States. Nearly all of the smudge is the outer shadow, where the Sun was partly covered; the spot where it was fully covered was about 115 km wide, too small to pick out here. It is the picture this page computes, with real clouds.',
+    credit: 'NASA EPIC Team', license: NASA, source: 'https://www.nasa.gov/image-article/nasas-epic-view-of-2017-eclipse-across-america/',
+  },
+  'l-lunar': {
+    name: 'The Moon in Earth’s shadow, 15 May 2022',
+    taken: 'A small telescope at ESO’s Paranal Observatory, Chile, 15 May 2022, during totality',
+    light: 'Visible light, natural color. A camera gathers light for longer than the eye: the eclipsed Moon looks far dimmer than this.',
+    widthLabel: 'Scale', width: 'the Moon is 3,474 km wide and half a degree across on the sky',
+    see: 'A different total eclipse from March 2025’s, three years earlier. The whole Moon is inside Earth’s dark shadow, lit only by sunlight bent through Earth’s air, which has lost its blue on the way. One side is brighter than the other, as the side nearer the shadow’s edge is.',
+    credit: 'F. Aedo, F. Durán/ESO', license: CC, source: 'https://www.eso.org/public/images/potw2221a/',
+  },
 };
 // File names in public/photos/ for the keys that differ from them.
 const FILE = { orionNebula: 'orion-hst', orionCluster: 'orion-vst', 'g-m32': 'g-m31' };

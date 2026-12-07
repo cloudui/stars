@@ -132,6 +132,30 @@ function sunArt() {
       ${spot(86, 76, 2.5)}${spot(78.5, 73.5, 1.7)}`;
 }
 
+// The Sun, Earth and Moon for its card: Earth lit from the right with the Moon's small shadow on it, the Moon's
+// path as a tilted ring, and the Moon as a thin crescent on the near side of it.
+function moonArt() {
+  const night = (id) => `<linearGradient id="${id}" x1="0" y1=".62" x2="1" y2=".38"><stop offset="0" stop-color="#03040a" stop-opacity=".96"/><stop offset=".4" stop-color="#03040a" stop-opacity=".9"/><stop offset=".62" stop-color="#03040a" stop-opacity="0"/></linearGradient>`;
+  return `<defs>
+        ${night('lN')}
+        <radialGradient id="lE" cx=".68" cy=".38" r=".75"><stop offset="0" stop-color="#7fb6ff"/><stop offset=".6" stop-color="#2f6fd0"/><stop offset="1" stop-color="#1b4aa0"/></radialGradient>
+        <radialGradient id="lS"><stop offset="0" stop-color="#03040a" stop-opacity=".95"/><stop offset=".3" stop-color="#03040a" stop-opacity=".55"/><stop offset="1" stop-color="#03040a" stop-opacity="0"/></radialGradient>
+        <clipPath id="lC"><circle cx="76" cy="50" r="27"/></clipPath>
+      </defs>
+      <g fill="#fff"><circle cx="20" cy="16" r=".7" opacity=".6"/><circle cx="196" cy="78" r=".8" opacity=".6"/><circle cx="150" cy="12" r=".6" opacity=".5"/><circle cx="40" cy="84" r=".6" opacity=".5"/></g>
+      <ellipse cx="76" cy="50" rx="96" ry="22" transform="rotate(-9 76 50)" fill="none" stroke="#efe8d8" stroke-width=".7" opacity=".35"/>
+      <circle cx="76" cy="50" r="28.3" fill="#6fa8ff" opacity=".25"/>
+      <circle cx="76" cy="50" r="27" fill="url(#lE)"/>
+      <g clip-path="url(#lC)">
+        <path d="M80,26c7,1 13,5 15,11c1,5 -4,6 -7,9c-3,3 -1,7 -4,9c-3,1 -5,-3 -6,-7c-1,-5 -5,-8 -4,-13c1,-4 3,-8 6,-9zM86,58c4,0 7,3 7,8c0,5 -3,10 -6,13c-3,-3 -5,-8 -5,-13c0,-4 1,-8 4,-8z" fill="#6aa772" opacity=".8"/>
+        <ellipse cx="92" cy="45" rx="9" ry="8" fill="url(#lS)"/>
+        <circle cx="76" cy="50" r="27" fill="url(#lN)"/>
+      </g>
+      <circle cx="170" cy="36" r="7.4" fill="#d9d4c8"/><circle cx="168" cy="34" r="1.6" fill="#a8a397"/><circle cx="173" cy="39" r="1.1" fill="#a8a397"/>
+      <circle cx="170" cy="36" r="7.5" fill="url(#lN)"/>
+      <g stroke="#ffc65c" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".85"><path d="M216,58h-13m3,-2.5l-3,2.5l3,2.5M216,70h-13m3,-2.5l-3,2.5l3,2.5M216,82h-13m3,-2.5l-3,2.5l3,2.5"/></g>`;
+}
+
 function activeArt() {
   let s = 71;
   const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -384,6 +408,11 @@ export const CARDS = [
     text: 'Spots, loops, flares and the corona, in five kinds of light, through the 11-year cycle.',
     art: sunArt(),
   },
+  {
+    href: 'moon', title: 'Sun, Earth and Moon',
+    text: 'Phases, eclipses and tides on any date, to scale, from space and from the ground.',
+    art: moonArt(),
+  },
 ];
 
 // The site's groups of pages, ordered from small to large: the nav's wide menu and the landing page's cards
@@ -396,7 +425,7 @@ export const GROUPS_OF_PAGES = [
   ] },
   { label: 'Binaries & clusters', sections: [{ pages: ['binary', 'typeia', 'cluster'] }] },
   { label: 'Galaxies', sections: [{ pages: ['galaxy', 'galaxies', 'active', 'mergers'] }] },
-  { label: 'Solar System', sections: [{ pages: ['sun'] }] },
+  { label: 'Solar System', sections: [{ pages: ['sun', 'moon'] }] },
 ];
 
 const amp = (s) => s.replace(/&/g, '&amp;');

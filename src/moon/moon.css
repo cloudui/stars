@@ -1,0 +1,30 @@
+/* The Sun, Earth and Moon. Builds on the active Sun page's styles (body.sol) and everything under them. */
+body.luna .mass.time input::-webkit-slider-runnable-track { background: rgba(190, 205, 240, 0.25); }
+body.luna .mass.time input::-moz-range-track { background: rgba(190, 205, 240, 0.25); }
+body.luna .mass.time { flex: 2 1 220px; }
+body.luna .mass.time output { font-variant-numeric: tabular-nums; }
+body.luna #date {
+  background: rgba(3, 4, 10, 0.35); border: 1px solid var(--line); border-radius: var(--r); color: var(--bone);
+  font: 12.5px var(--sans); padding: 6px 8px; color-scheme: dark;
+}
+body.luna #chart { aspect-ratio: 1 / 0.5; }
+#monthBox { margin: 8px -4px 0; }
+#month { display: block; width: 100%; aspect-ratio: 1 / 0.46; cursor: ew-resize; touch-action: none; }
+body.luna .yearList { display: grid; gap: 2px; margin-top: 4px; min-height: 7.5em; align-content: start; }
+body.luna .yearList button {
+  text-align: left; background: none; border: 0; border-radius: var(--r); padding: 4px 6px; margin: 0 -6px;
+  color: var(--dim); font-size: 12.5px; line-height: 1.35;
+}
+body.luna .yearList button b { color: var(--bone); font-weight: 600; }
+body.luna .yearList button:hover { background: rgba(190, 205, 240, 0.1); }
+body.luna .odd { min-height: 5.2em; }
+
+@media (max-width: 860px) {
+  body.luna #play { order: 0; }
+  body.luna #scales { order: 0; flex: 1 1 0; min-width: 0; }
+  body.luna #scales button { padding: 6px 4px; }
+  body.luna #jumps button { padding: 5px 8px; }
+  body.luna .mass.time { order: 1; flex: 1 1 100%; }
+  body.luna #jumps { order: 2; flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; }
+  body.luna #date { display: none; }
+}
