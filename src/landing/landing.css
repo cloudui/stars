@@ -87,7 +87,13 @@ html.intro body.landing h1 { color: transparent; text-shadow: none; transition: 
 }
 @media (max-width: 560px) {
   #starRow { display: grid; grid-template-columns: 1fr 1fr; }
-  .cardGroup { grid-template-columns: 1fr; }
-  .card svg { display: none; }
-  .card small { position: static; }
+  /* Tiles two to a row, the picture on top; a lone first card in an odd group takes the whole row. Rows are only as tall as their own cards. */
+  .cardGroup { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; gap: 8px; }
+  .card { padding: 10px 11px 12px; gap: 4px; }
+  .card svg { height: 62px; margin-bottom: 4px; }
+  .card:first-of-type:nth-last-of-type(odd) { grid-column: 1 / -1; }
+  .card:first-of-type:nth-last-of-type(odd) svg { height: 84px; }
+  .card small { top: 8px; left: 11px; font-size: 11px; }
+  .card h3 { font-size: 17px; line-height: 1.15; }
+  .card p { font-size: 12px; line-height: 1.35; }
 }
