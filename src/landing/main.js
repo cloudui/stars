@@ -9,7 +9,10 @@ import { mountWordmark } from './wordmark.js';
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (id) => document.getElementById(id);
 
-mountWordmark(document.querySelector('.hero h1'), { still });
+// The opening waits for the sky's first frame (below), or 2.5 seconds if the sky never comes up.
+let skyDrawn;
+const ready = Promise.race([new Promise((r) => { skyDrawn = r; }), new Promise((r) => setTimeout(r, 2500))]);
+mountWordmark(document.querySelector('.hero h1'), { still, ready });
 
 // ---------- the sky, which leans with the pointer ----------
 
@@ -44,4 +47,15 @@ function frame(now) {
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+// The first frame of the sky is the costly one: its shaders compile and its clouds are baked into a texture,
+// which on a browser that has not seen the site before held the opening up for half a second partway through.
+// So it is drawn now, while the page is still dark, and the opening waits for the GPU to finish it (reading
+// back a pixel waits) and for a frame or two after. The text's fonts get a moment to arrive too.
+frame(t0);
+const gl = renderer.getContext();
+gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
+skyDrawn(Promise.all([
+  nextFrame().then(nextFrame),
+  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]),
+]));

@@ -53,13 +53,14 @@ function holeSvg(t) {
   <circle class="shock" r="0" fill="none" stroke="#ffe9c4"/>`;
 }
 
-export async function mountWordmark(h1, { still }) {
+export async function mountWordmark(h1, { still, ready }) {
   // Without the font there is no wordmark to open with, so show the page at once.
   try { if (!(await document.fonts.load('400 100px Righteous', 'Cosmodex')).length) throw 0; } catch {
     document.documentElement.classList.remove('intro');
     h1.querySelector('.wmO')?.classList.remove('wmO');   // no hole to draw, so show the plain o
     return;
   }
+  await ready;   // the sky's costly first frame and the text's fonts (see main.js)
   const o = measureO();
   h1.setAttribute('aria-label', 'Cosmodex');
   h1.innerHTML = `<span aria-hidden="true">C<span class="wmSlot" style="width:${o.adv}em"><svg viewBox="-50 -50 100 100" preserveAspectRatio="none"

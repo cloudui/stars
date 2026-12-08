@@ -3,7 +3,7 @@
 // finds <!-- head --> and <!-- nav -->, in the dev server and in the build.
 // To add a page: create its HTML file with those two markers and list it here.
 
-import { basename } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { existsSync } from 'node:fs';
 import { CARDS, GROUPS_OF_PAGES, cardsHtml, starRowHtml } from './src/landing/content.js';
 
@@ -204,6 +204,39 @@ export function sitePlugin() {
         html = html.replace('<!-- head -->', head(page)).replace('<!-- nav -->', nav(file));
         for (const [marker, fill] of Object.entries(page.fill || {})) html = html.replace(marker, fill());
         return html;
+      },
+    },
+  };
+}
+
+// A page's stylesheets are listed in order, each building on the ones before it (the Moon page's on the Sun
+// page's, every event page's on event.css). In a build, Vite links the page's own stylesheet before the
+// shared ones it emits separately, so a shared rule won over the page's wherever both said the same thing
+// (the Moon page's dock on a phone, until 2026-12-08). This puts the built links back in the listed order.
+export function cssOrderPlugin() {
+  return {
+    name: 'cosmodex-css-order',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const page = PAGES[basename(ctx.filename)];
+        if (!page || !ctx.bundle) return html;
+        const listed = ['/src/style.css', ...page.css];
+        const links = [...html.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g)].map((m) => {
+          const file = m[1].replace(/^\.?\//, ''), asset = ctx.bundle[file];
+          return { tag: m[0], file, name: asset?.names?.[0], own: !!asset?.originalFileNames?.includes(basename(ctx.filename)) };
+        });
+        // A shared stylesheet keeps its source's name (event.css); style.css is built into the sky's chunk.
+        const styleChunk = Object.values(ctx.bundle).find((o) => o.type === 'chunk' && o.modules[resolve('src/style.css')]);
+        const where = (l) => (styleChunk?.viteMetadata?.importedCss.has(l.file) ? 0 : listed.findIndex((h) => basename(h) === l.name));
+        const claimed = new Set(links.map(where).filter((i) => i >= 0));
+        // The page's own built stylesheet holds the listed ones no other claims, and goes where the last of those is listed.
+        const ownAt = Math.max(-1, ...listed.map((h, i) => (claimed.has(i) ? -1 : i)));
+        const sorted = links.map((l, i) => ({ tag: l.tag, i, r: where(l) >= 0 ? where(l) : l.own ? ownAt : -1 }))
+          .sort((x, y) => x.r - y.r || x.i - y.i);
+        let n = 0;
+        return html.replace(/<link rel="stylesheet"[^>]*href="[^"]+"[^>]*>/g, () => sorted[n++].tag);
       },
     },
   };
