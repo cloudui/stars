@@ -1,0 +1,145 @@
+<!doctype html>
+<!--
+  Visual directions for the site, tried on the real pages. Not part of the site build:
+  open it with `npm run dev` at /scripts/styles.html.
+
+  The page below the bar is the real page in a frame; choosing a direction adds one stylesheet
+  from scripts/skins/ on top of the site's own (and, for the atlas, a few elements: the chart's
+  border, the plate's name and the star's designations). Nothing in src/ is changed.
+  Keys 1 to 4 choose the direction; [ and ] step through the pages.
+  Open with ?skin=atlas&page=1 to start on a given one.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cosmodex: visual directions</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #03040a; color: #efe8d8; font: 13px/1.4 system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  .bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 7px 12px; border-bottom: 1px solid #2a3044; background: #0a0d18; }
+  .bar b { font-weight: 600; margin-right: 4px; }
+  .set { display: flex; align-items: center; gap: 4px; }
+  .set span { color: #8d96b0; margin-right: 4px; }
+  button { font: inherit; color: #c9cfdf; background: none; border: 1px solid #2a3044; padding: 4px 10px; cursor: pointer; }
+  button:hover { color: #fff; border-color: #56607c; }
+  button[aria-pressed='true'] { background: #efe8d8; color: #03040a; border-color: #efe8d8; }
+  #what { flex: 1 1 320px; color: #8d96b0; min-width: 0; }
+  iframe { flex: 1; width: 100%; border: 0; display: block; background: #03040a; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="set"><span>Direction</span><span id="skins" class="set"></span></div>
+  <div class="set"><span>Page</span><span id="pages" class="set"></span></div>
+  <p id="what"></p>
+</div>
+<iframe id="view" title="The page, in the chosen direction"></iframe>
+
+<script>
+const FONTS = {
+  atlas: 'https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap',
+  console: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap',
+};
+const SKINS = [
+  { id: 'current', name: 'As it is', what: 'The site today: frosted glass panels, Fraunces and Instrument Sans, gold.' },
+  { id: 'atlas', name: 'Star atlas', what: 'A printed star chart: a ruled border with tick marks, no boxes, text set on the sky between rules, the typefaces of old scientific printing, designations under the name, and the accent taken from the object’s own color.' },
+  { id: 'console', name: 'Instrument', what: 'An observatory console: solid black panels with hard edges, a condensed face, figures in a fixed-width face, keys that invert when pressed.' },
+  { id: 'plain', name: 'Glass off', what: 'The control: today’s fonts and gold, with only the glass, the boxes and the round corners taken away, and the text a little larger.' },
+];
+const PAGES = [
+  ['Betelgeuse', '/star?star=betelgeuse'],
+  ['Landing', '/'],
+  ['Sirius B', '/star?star=siriusb'],
+  ['The Sun', '/sun'],
+  ['Binaries', '/binary'],
+];
+
+// For the atlas: what a chart would print under a star's name. From memory, for the mockup only;
+// check each before any of it goes on a real page. `color` is the star's surface color, used as the accent.
+const STARS = {
+  'The Sun': { n: 1, des: 'Sol', cat: 'G2 V', color: '#ffe9c4' },
+  'Proxima Centauri': { n: 2, des: 'α Centauri C', cat: 'V645 Cen, GJ 551, M5.5 Ve', color: '#ff9d6b' },
+  'Sirius A': { n: 3, des: 'α Canis Majoris A', cat: 'HR 2491, HD 48915, A1 V', color: '#cfe0ff' },
+  'Arcturus': { n: 4, des: 'α Boötis', cat: 'HR 5340, HD 124897, K1.5 III', color: '#ffc591' },
+  'Delta Cephei': { n: 5, des: 'δ Cephei', cat: 'HR 8571, HD 213306, F5 to G2 Ib', color: '#fff0cf' },
+  'Betelgeuse': { n: 6, des: 'α Orionis', cat: 'HR 2061, HD 39801, M1–M2 Ia–ab', color: '#ffa878' },
+  'Eta Carinae': { n: 7, des: 'η Carinae', cat: 'HR 4210, HD 93308, luminous blue variable', color: '#c9dcff' },
+  'Sirius B': { n: 8, des: 'α Canis Majoris B', cat: 'WD 0642−166, DA2', color: '#d6e4ff' },
+  'Crab Pulsar': { n: 9, des: 'PSR B0531+21', cat: 'in Messier 1, Taurus', color: '#dbe6ff' },
+};
+
+const q = new URLSearchParams(location.search);
+let skin = SKINS.find((s) => s.id === q.get('skin')) || SKINS[0];
+let page = Math.min(PAGES.length - 1, Math.max(0, +(q.get('page') || 0)));
+const view = document.getElementById('view');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+function bar() {
+  const mk = (box, items, isOn, pick) => {
+    box.replaceChildren(...items.map((it, i) => {
+      const b = el('button', '', it.name || it[0]);
+      b.type = 'button'; b.setAttribute('aria-pressed', isOn(it, i)); b.onclick = () => pick(it, i);
+      return b;
+    }));
+  };
+  mk(document.getElementById('skins'), SKINS, (s) => s === skin, (s) => { skin = s; dress(); bar(); });
+  mk(document.getElementById('pages'), PAGES, (p, i) => i === page, (p, i) => { page = i; load(); bar(); });
+  document.getElementById('what').textContent = skin.what;
+  history.replaceState(null, '', `?skin=${skin.id}&page=${page}`);
+}
+
+function load() {
+  try { sessionStorage.setItem('cosmodex-intro', '1'); } catch (e) {} // skip the landing page's opening
+  view.src = PAGES[page][1];
+}
+
+// Put the chosen direction on the page in the frame: its fonts, its stylesheet, and for the atlas its extra elements.
+function dress() {
+  const doc = view.contentDocument;
+  if (!doc || !doc.body) return;
+  doc.querySelectorAll('[data-skin]').forEach((n) => n.remove());
+  doc.documentElement.dataset.look = skin.id;
+  doc.documentElement.style.removeProperty('--obj');
+  if (skin.id === 'current') return;
+  const add = (node, where = doc.head) => { node.dataset.skin = ''; where.appendChild(node); return node; };
+  if (FONTS[skin.id]) { const f = add(el('link')); f.rel = 'stylesheet'; f.href = FONTS[skin.id]; }
+  const css = add(el('link')); css.rel = 'stylesheet'; css.href = `/scripts/skins/${skin.id}.css`;
+
+  // A darkening behind the side columns, in place of the boxes, directly above the sky.
+  const sky = doc.getElementById('sky');
+  if (sky && !doc.body.classList.contains('landing')) { const s = el('div', 'skinScrim'); s.dataset.skin = ''; sky.after(s); }
+  if (skin.id === 'atlas') atlas(doc, add);
+}
+
+function atlas(doc, add) {
+  add(el('div', 'plateFrame'), doc.body);
+  const plate = add(el('p', 'plateName'), doc.body);
+  const name = doc.getElementById('starName');
+  const title = doc.querySelector('.titleRow');
+  if (!name || !title) {
+    plate.textContent = doc.body.classList.contains('landing') ? 'Index of plates' : doc.title.split(/[:·]/)[0].trim();
+    return;
+  }
+  const des = el('p', 'desig'); des.dataset.skin = ''; title.after(des);
+  const fill = () => {
+    const s = STARS[name.textContent.trim()];
+    des.replaceChildren(...(s ? [el('i', '', s.des), el('span', '', s.cat)] : []));
+    plate.textContent = s ? `Plate ${s.n}. ${name.textContent.trim()}` : name.textContent.trim();
+    if (s) doc.documentElement.style.setProperty('--obj', s.color);
+  };
+  fill();
+  const watch = new (view.contentWindow.MutationObserver)(() => { if (des.isConnected) fill(); else watch.disconnect(); });
+  watch.observe(name, { childList: true, characterData: true, subtree: true });
+}
+
+view.addEventListener('load', dress);
+addEventListener('keydown', (e) => {
+  if (e.key >= '1' && e.key <= String(SKINS.length)) { skin = SKINS[+e.key - 1]; dress(); bar(); }
+  if (e.key === ']' || e.key === '[') { page = (page + (e.key === ']' ? 1 : PAGES.length - 1)) % PAGES.length; load(); bar(); }
+});
+bar(); load();
+</script>
+</body>
+</html>

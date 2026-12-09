@@ -1,0 +1,33 @@
+/* Glass off: the control. Today's fonts and gold; only the frosted glass, the boxes and the round corners are taken away,
+   and the text is a little larger. Loaded on top of the site's styles by scripts/styles.html. */
+:root { --glass: transparent; --r: 3px; --r-bar: 3px; --line: rgba(190, 205, 240, 0.24); }
+* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+body { font-size: 15px; }
+.skinScrim {
+  position: fixed; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(3, 4, 10, 0.82), rgba(3, 4, 10, 0.5) 24%, transparent 38%, transparent 64%, rgba(3, 4, 10, 0.6) 78%, rgba(3, 4, 10, 0.85)),
+    linear-gradient(0deg, rgba(3, 4, 10, 0.9), transparent 22%);
+}
+.blurb, .txt, .notes p, .seeAlso, .origin { font-size: 14.5px; }
+.hint, .note, dt, .facts dt, .tm, .unit, .legend, .hr figcaption, .seg span, .cut, #ageBubble { font-size: 13px; }
+
+.pages { padding: 0; border: 0; background: none; }
+.steps { border: 0; background: none; padding: 0; }
+.navPanel > div, .starMenu { border-radius: 3px; }
+.panel, .notable, .hr { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 0 0; text-shadow: 0 1px 12px rgba(3, 4, 10, 0.95), 0 0 3px rgba(3, 4, 10, 0.8); }
+.hr svg { text-shadow: none; }
+#layerList button { border-radius: 0; }
+#layerList button[aria-pressed='true'] { background: none; box-shadow: inset 2px 0 0 var(--gold); }
+.dock { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 32px 2px 2px; }
+.dot { box-shadow: none; }
+input[type='range']::-webkit-slider-thumb { box-shadow: none; }
+input[type='range']::-moz-range-thumb { box-shadow: none; }
+
+/* The landing page: cards without boxes, a rule above each. */
+.card { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0 8px; }
+.card.lead { border-color: var(--gold); }
+.card:hover, .card:focus-visible { transform: none; background: none; border-color: var(--bone); }
+.card small { left: 0; top: 10px; }
+.cards { gap: 30px 26px; } .cardGroup { column-gap: 26px; }
+.cardGroup > h2, .starRow h2 { font-size: 14px; color: var(--dim); }
+#starRow a { background: none; border-radius: 3px; }

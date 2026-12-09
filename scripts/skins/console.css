@@ -1,0 +1,99 @@
+/* Instrument: the page as an observatory console. Loaded on top of the site's styles by scripts/styles.html.
+   Solid black panels with hard edges, IBM Plex Sans Condensed for words and Plex Mono for figures, keys that invert when pressed. */
+:root {
+  --acc: #9fc6ff;
+  --gold: var(--acc);
+  --bone: #f2f2ee;
+  --dim: #b4b8c2;
+  --faint: #7d838f;
+  --line: #39404f;
+  --glass: #000;
+  --cond: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --serif: var(--cond);
+  --sans: var(--cond);
+  --r: 0px; --r-bar: 0px;
+  --edge: 12px;
+}
+* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-radius: 0 !important; }
+.dot, .chip, #starRow i, #refLabels .speck::before { border-radius: 50% !important; }
+.dot, #starRow i { box-shadow: none; }
+body { font: 400 15px/1.45 var(--sans); }
+.skinScrim { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.45) 24%, transparent 38%); }
+
+h1 { font: 600 clamp(40px, 4.6vw, 66px)/0.95 var(--cond); font-variation-settings: normal; letter-spacing: -0.015em; }
+h2 { font: 600 16px/1.2 var(--cond); font-variation-settings: normal; }
+h3 { font: 600 22px/1.1 var(--cond); font-variation-settings: normal; }
+h4 { font: 500 14px/1.2 var(--cond); }
+.phase { font: 500 20px/1.2 var(--cond); font-variation-settings: normal; }
+.blurb, .txt, .notes p, .seeAlso, .origin, .tagline { font-size: 15px; }
+.hint, .note, dt, .facts dt, .unit, .legend, .hr figcaption, .seg span, .cut, .notable .count { font-size: 13.5px; }
+dd, .tm, #ageBubble, .countdown strong, .bar em { font-family: var(--mono); font-size: 13.5px; }
+.countdown strong { font-size: 17px; font-weight: 500; }
+.origin { border-left: 2px solid var(--acc); }
+
+/* Figures as a readout: a grid of ruled cells. */
+.vitals { border: 1px solid var(--line); border-width: 1px 0 0 1px; column-gap: 0; background: #000; }
+.vitals div { padding: 5px 8px 6px; border: 1px solid var(--line); border-width: 0 1px 1px 0; }
+
+.pages { padding: 0; gap: 0; background: #000; }
+.pages > a, .pages > .group { padding: 6px 12px; font-size: 14px; border-right: 1px solid var(--line); }
+.pages > :last-of-type { border-right: 0; }
+.pages > a:hover, .pages > .group:hover, .pages > .group[aria-expanded="true"] { background: #1a1e28; }
+.pages > a[aria-current], .pages > .group.here { background: var(--bone); color: #000; }
+.navPanel > div, .starMenu, .pages.fold.open { background: #000; box-shadow: none; }
+.navCol.on { background: #10131b; }
+.navCol a[aria-current] { background: var(--bone); color: #000; } .navCol a[aria-current] small { color: #333; }
+.navCol a { font-size: 14.5px; } .navCol a small { font-size: 13px; }
+
+.steps { padding: 0; gap: 0; background: #000; }
+.steps button { border-right: 1px solid var(--line); } .steps button:last-child { border-right: 0; }
+#starAll { background: none; padding: 5px 10px; font-size: 13.5px; }
+#starAll:hover, #starAll[aria-expanded='true'] { background: #1a1e28; }
+.starMenu strong { font: 600 18px/1.2 var(--cond); font-variation-settings: normal; }
+.starMenu span { font-size: 13.5px; }
+.starMenu button[aria-pressed='true'] { background: #10131b; box-shadow: inset 3px 0 0 var(--acc); }
+
+.panel, .notable, .hr, .dock { background: #000; border: 1px solid var(--line); }
+.panel { padding: 0 14px 14px; }
+.panel > h2 { margin: 0 -14px; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+.hint { margin-top: 10px; }
+#layerList { margin: 10px -14px 0; border-top: 1px solid var(--line); }
+#layerList li { border-bottom: 1px solid var(--line); }
+#layerList button { padding: 8px 14px; }
+#layerList button:hover { background: #10131b; }
+#layerList button[aria-pressed='true'] { background: #10131b; box-shadow: inset 3px 0 0 var(--acc); }
+.swatch { box-shadow: none; }
+.bar b { height: 8px; background: #1a1e28; }
+.notes h3 { font: 600 16px/1.25 var(--cond); font-variation-settings: normal; }
+
+/* Keys. */
+#detail nav button, .dock > button { background: #000; border: 1px solid #6b7384; padding: 6px 14px; font-weight: 500; }
+#detail nav button:hover:not(:disabled), .dock > button:hover { background: #1a1e28; }
+.dock > button[aria-pressed='true'], .dock > #sizeMode[aria-pressed='true'] { background: var(--bone); border-color: var(--bone); color: #000; }
+.seg { border-top-width: 2px; border-top-color: #6b7384; }
+input[type='range']::-webkit-slider-thumb { width: 7px; height: 20px; background: var(--bone); border: 0; box-shadow: 0 0 0 2px #000; }
+input[type='range']::-moz-range-thumb { width: 7px; height: 20px; background: var(--bone); border: 0; box-shadow: 0 0 0 2px #000; }
+#scrub { top: -2px; height: 20px; }
+.cut input::-webkit-slider-runnable-track { height: 2px; background: #6b7384; }
+.cut input::-webkit-slider-thumb { margin-top: -9px; }
+.cut input::-moz-range-track { height: 2px; background: #6b7384; }
+.cut input { height: 20px; }
+#tip { background: #000; font-size: 13.5px; }
+
+/* The landing page: the cards as one ruled grid, sharing their edges. */
+.hero .tagline { font: 500 clamp(20px, 2vw, 28px)/1.2 var(--cond); font-variation-settings: normal; }
+.cards { gap: 26px 0; }
+.cardGroup { gap: 8px 0; }
+.cardGroup > h2 { font: 600 15px/1.2 var(--cond); color: var(--bone); }
+.cardGroup > h2 span { color: var(--faint); }
+.card { background: #000; border: 1px solid var(--line); margin-right: -1px; transition: none; }
+.card.lead { border-color: var(--line); box-shadow: inset 0 3px 0 var(--acc); }
+.card:hover, .card:focus-visible { transform: none; background: #10131b; border-color: var(--bone); z-index: 1; }
+.card h3 { font: 600 21px/1.2 var(--cond); font-variation-settings: normal; }
+.card p { font-size: 14.5px; }
+.starRow h2 { font: 600 15px/1.2 var(--cond); color: var(--bone); }
+#starRow { gap: 0; }
+#starRow a { background: #000; margin: 0 -1px -1px 0; }
+#starRow a:hover, #starRow a:focus-visible { background: #10131b; border-color: var(--bone); z-index: 1; }
+#starRow b { font: 600 15px/1.2 var(--cond); }

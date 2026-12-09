@@ -1,0 +1,143 @@
+/* Star atlas: the page as a plate from a printed star chart. Loaded on top of the site's styles by scripts/styles.html.
+   Old Standard TT is drawn after the Modern faces of scientific books around 1900; STIX Two Text is the journals' text face. */
+:root {
+  --ink: #ece4d0;
+  --acc: var(--obj, #ffc98f);       /* the object's own color, set per star by the scratch page */
+  --gold: var(--acc);
+  --bone: var(--ink);
+  --dim: #c3c0b4;
+  --faint: #918f88;
+  --line: rgba(236, 228, 208, 0.3);
+  --glass: transparent;
+  --serif: 'Old Standard TT', 'Iowan Old Style', Georgia, serif;
+  --sans: 'STIX Two Text', Georgia, serif;
+  --r: 0px; --r-bar: 0px;
+  --edge: 38px;
+}
+* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-radius: 0 !important; }
+.dot, .chip, #starRow i, #refLabels .speck::before { border-radius: 50% !important; }
+.dot, #starRow i { box-shadow: none; }
+body { font: 400 15px/1.5 var(--sans); }
+
+/* The chart's border: a fine line with a tick every 20 pixels and a longer one every 100, and the plate's name set into it. */
+.plateFrame { position: fixed; inset: 12px; z-index: 40; pointer-events: none; border: 1px solid var(--line); }
+.plateFrame::before, .plateFrame::after { content: ''; position: absolute; inset: 0; }
+.plateFrame::before {
+  background:
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 20px) top left / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 100px) top left / 100% 10px no-repeat,
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 20px) bottom left / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 100px) bottom left / 100% 10px no-repeat;
+}
+.plateFrame::after {
+  background:
+    repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 20px) top left / 5px 100% no-repeat,
+    repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 100px) top left / 10px 100% no-repeat,
+    repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 20px) top right / 5px 100% no-repeat,
+    repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 100px) top right / 10px 100% no-repeat;
+}
+.plateName {
+  position: fixed; z-index: 41; top: 2px; right: 56px; padding: 0 10px; pointer-events: none;
+  background: var(--void); color: var(--dim); font: italic 400 14px/20px var(--serif);
+}
+.skinScrim {
+  position: fixed; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(3, 4, 10, 0.82), rgba(3, 4, 10, 0.5) 24%, transparent 38%, transparent 64%, rgba(3, 4, 10, 0.6) 78%, rgba(3, 4, 10, 0.85)),
+    linear-gradient(0deg, rgba(3, 4, 10, 0.9), transparent 22%);
+}
+
+/* Type. */
+h1 { font: 400 clamp(44px, 5vw, 72px)/0.95 var(--serif); font-variation-settings: normal; letter-spacing: -0.01em; }
+h2 { font: italic 400 21px/1.2 var(--serif); font-variation-settings: normal; }
+h3 { font: 400 25px/1.1 var(--serif); font-variation-settings: normal; }
+h4 { font: italic 400 15px/1.2 var(--serif); color: var(--dim); }
+.phase { font: italic 400 22px/1.2 var(--serif); font-variation-settings: normal; color: var(--acc); }
+.desig { margin: -2px 0 12px; font-size: 15px; color: var(--dim); }
+.desig i { font: italic 400 19px/1.2 var(--serif); color: var(--ink); margin-right: 14px; }
+.tagline { font-size: 15px; }
+.origin { border: 0; padding: 0; font-style: italic; font-size: 14.5px; }
+.blurb, .txt, .notes p, .seeAlso { font-size: 14.5px; }
+.hint, .note, dt, .facts dt, .tm, .unit, .legend, .hr figcaption, .seg span, .cut, #ageBubble, .notable .count { font-size: 13.5px; }
+dt { font-style: italic; color: var(--dim); }
+.countdown { font-size: 14px; font-style: italic; }
+.countdown strong { font: 400 21px/1.2 var(--serif); font-style: normal; }
+.seeAlso a, .vitals a { color: var(--ink); text-decoration-color: var(--acc); }
+
+/* The nav: words in a row, no bar. */
+.pages { padding: 0; gap: 14px; border: 0; background: none; }
+.pages > a, .pages > .group { padding: 2px 0; font-size: 14.5px; font-style: italic; }
+.pages > a:hover, .pages > .group:hover, .pages > .group[aria-expanded="true"] { background: none; }
+.pages > a[aria-current], .pages > .group.here { background: none; color: var(--ink); border-bottom: 1px solid var(--acc); }
+.navPanel > div, .starMenu, .pages.fold.open { background: #05070f; border: 1px solid var(--ink); box-shadow: none; }
+.navCol.on { background: none; }
+.navHead { font: italic 400 16px/1.2 var(--serif); color: var(--acc); }
+.navCol a { font-size: 14.5px; } .navCol a small { font-size: 13px; }
+.navCol a:hover, .navCol a:focus-visible, .navCol a[aria-current] { background: none; text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 3px; }
+
+/* The picker beside the name. */
+#starBtn:hover, #starBtn[aria-expanded='true'] { background: none; }
+.steps { padding: 0; border: 0; background: none; gap: 8px; }
+.steps button:hover { background: none; }
+#starAll, #starAll:hover, #starAll[aria-expanded='true'] { background: none; padding: 0; font: italic 400 15px/1.2 var(--serif); color: var(--acc); border-bottom: 1px solid currentColor; }
+.starMenu strong { font: 400 20px/1.2 var(--serif); font-variation-settings: normal; }
+.starMenu span { font-size: 13.5px; }
+.starMenu button:hover { background: none; }
+.starMenu button:hover strong { text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 4px; }
+.starMenu button[aria-pressed='true'] { background: none; box-shadow: inset 2px 0 0 var(--acc); }
+
+/* The figures under the text: a ruled table, heavier at the top the way a printed table is. */
+.vitals { border-top: 2px solid var(--ink); }
+.vitals dd { font-size: 15px; }
+
+/* Panels: no boxes. A heavy rule above, a fine one below. */
+.panel, .notable, .hr { background: none; border: 0; border-top: 2px solid var(--ink); padding: 10px 0 0; text-shadow: 0 1px 12px rgba(3, 4, 10, 0.95), 0 0 3px rgba(3, 4, 10, 0.8); }
+.hr svg { text-shadow: none; }
+.hr .past, .hr .ring { stroke: var(--acc); }
+#layerList { border-top: 1px solid var(--line); }
+#layerList li { border-bottom: 1px solid var(--line); }
+#layerList button { padding: 8px 6px 8px 8px; }
+#layerList button:hover { background: none; box-shadow: inset 2px 0 0 var(--line); }
+#layerList button[aria-pressed='true'] { background: none; box-shadow: inset 2px 0 0 var(--acc); }
+.swatch { box-shadow: inset 0 0 0 1px rgba(236, 228, 208, 0.4); }
+.bar b { height: 5px; background: none; border-bottom: 1px solid var(--line); }
+.notes h3 { font: italic 400 18px/1.25 var(--serif); font-variation-settings: normal; color: var(--acc); }
+.notable header button:hover { background: none; }
+
+/* Controls: words with a line under them; the chosen one takes the accent. */
+#detail nav button, .dock > button { background: none; border: 0; border-bottom: 1px solid var(--line); padding: 4px 2px; font: italic 400 16px/1.2 var(--serif); }
+#detail nav button:hover:not(:disabled), .dock > button:hover { background: none; border-bottom-color: var(--ink); }
+.dock > button[aria-pressed='true'], .dock > #sizeMode[aria-pressed='true'] { background: none; color: var(--acc); border-color: var(--acc); }
+.dock { background: none; border: 0; border-top: 1px solid var(--line); padding: 34px 4px 4px; gap: 22px; }
+.dock > button { min-width: 0; }
+.seg { border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); padding: 7px 0 0 6px; }
+.track { gap: 0; top: 8px; }
+.nowTick { top: -6px; height: 12px; }
+#scrub { top: 2px; }
+input[type='range']::-webkit-slider-thumb { width: 15px; height: 15px; background: var(--void); border: 1.5px solid var(--acc); box-shadow: inset 0 0 0 3px var(--void), inset 0 0 0 8px var(--acc); }
+input[type='range']::-moz-range-thumb { width: 12px; height: 12px; background: var(--void); border: 1.5px solid var(--acc); box-shadow: inset 0 0 0 3px var(--void), inset 0 0 0 8px var(--acc); }
+.cut input::-webkit-slider-runnable-track { height: 1px; background: var(--ink); }
+.cut input::-webkit-slider-thumb { margin-top: -7px; }
+.cut input::-moz-range-track { height: 1px; background: var(--ink); }
+#tip { background: #05070f; border-color: var(--ink); font-size: 13.5px; }
+
+/* The landing page: the cards become the atlas's index, two columns of entries under each part's name. */
+.hero .tagline { font: italic 400 clamp(22px, 2.2vw, 30px)/1.2 var(--serif); font-variation-settings: normal; }
+.hero .lede { font-size: clamp(17px, 1.4vw, 20px); color: var(--dim); }
+.cards { grid-template-columns: 1fr 1fr; gap: 34px 56px; align-items: start; }
+.cardGroup { grid-column: auto; display: block; }
+.cardGroup > h2 { font: 400 26px/1.2 var(--serif); color: var(--ink); padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+.cardGroup > h2 span { font-style: italic; color: var(--dim); }
+.card { display: grid; grid-template-columns: 104px 1fr; column-gap: 18px; row-gap: 0; align-content: center; padding: 10px 0; background: none; border: 0; border-bottom: 1px solid var(--line); transition: none; }
+.card.lead { border-color: var(--line); }
+.card:hover, .card:focus-visible { transform: none; background: none; border-color: var(--line); }
+.card:hover h3, .card:focus-visible h3 { text-decoration: underline; text-decoration-color: var(--acc); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.card svg { grid-column: 1; grid-row: 1 / span 3; width: 104px; height: 60px; margin: 0; align-self: center; }
+.card small { position: static; grid-column: 2; font: italic 400 14px/1.2 var(--serif); color: var(--acc); }
+.card h3 { grid-column: 2; font: 400 22px/1.2 var(--serif); font-variation-settings: normal; }
+.card p { grid-column: 2; font-size: 14.5px; }
+.starRow h2 { font: italic 400 20px/1.2 var(--serif); color: var(--ink); }
+#starRow { gap: 6px 26px; }
+#starRow a { padding: 4px 0; background: none; border: 0; }
+#starRow a:hover, #starRow a:focus-visible { background: none; text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 4px; }
+#starRow b { font: 400 17px/1.2 var(--serif); }
+.soon { font-style: italic; }
