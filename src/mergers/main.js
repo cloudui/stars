@@ -31,7 +31,7 @@ const real = (id) => REAL.find((r) => r.id === id);
 const qOf = (x) => Q_MIN ** (1 - x), xOf = (q) => 1 - Math.log(q) / Math.log(Q_MIN);
 
 $('honest').textContent = HONEST;
-$('know').innerHTML = FACTS.map((f) => `<li>${f}</li>`).join('');
+$('know').innerHTML = FACTS.map((f) => Array.isArray(f) ? `<li>${thumbHtml(f[1], 'fact')}${f[0]}</li>` : `<li>${f}</li>`).join('');
 $('rows').innerHTML = REAL.map((r) => `<button type="button" data-id="${r.id}" aria-pressed="false" title="${r.name}">${r.name}</button>`).join('');
 for (const id of ['spin1', 'spin2']) $(id).innerHTML = SPINS.map((s) => `<button type="button" data-i="${s.i}" aria-pressed="false" title="${s.words}">${s.name}</button>`).join('');
 $('t').max = T_END;

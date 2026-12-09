@@ -7,6 +7,8 @@
 .photoThumb img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: opacity 0.15s, transform 0.25s; }
 .photoThumb:hover img, .photoThumb:focus-visible img { opacity: 1; transform: scale(1.06); }
 .photoThumb:hover, .photoThumb:focus-visible { border-color: rgba(255, 198, 92, 0.6); }
+/* More than one picture: the edge of a second card shows behind it. */
+.photoThumb.many { box-shadow: 3px -3px 0 -1px #0b0d16, 3px -3px 0 0 var(--line); }
 
 /* A strip of labeled photographs in a panel. */
 .photoStrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 10px 6px; margin-top: 8px; }
@@ -38,6 +40,14 @@
 }
 .pvKicker { color: var(--dim); font-size: 13px; margin-bottom: 6px; }
 .pvText h2 { font: 400 26px/1.1 var(--serif); margin-bottom: 10px; }
+.pvAlt { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.pvAlt[hidden] { display: none; }
+.pvAlt button {
+  font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--dim); border: 1px solid var(--line);
+}
+.pvAlt button:hover { color: var(--bone); border-color: rgba(255, 198, 92, 0.6); }
+.pvAlt button[aria-pressed="true"] { color: var(--void); background: var(--gold); border-color: var(--gold); cursor: default; }
 .pvSee { color: var(--bone); font-size: 14px; }
 .pvFacts { margin-top: 12px; border-top: 1px solid var(--line); }
 .pvFacts div { padding: 6px 0; border-bottom: 1px solid var(--line); }

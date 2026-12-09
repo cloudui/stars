@@ -25,6 +25,10 @@
 const CC = { before: 'Shared under ', name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' };
 const CHANDRA = { before: '', name: 'No copyright claimed', url: 'https://chandra.harvard.edu/photo/image_use.html' };
 const NASA = { before: '', name: 'NASA image, not copyrighted', url: 'https://www.nasa.gov/nasa-brand-center/images-and-media/' };
+// Roman's images are processed by STScI and Caltech/IPAC for NASA; STScI asserts no copyright and asks for credit.
+const STSCI = { before: '', name: 'No copyright claimed', url: 'https://www.stsci.edu/copyright' };
+//
+// `also` lists other pictures of the same object; the viewer offers them as a switch, labeled by each one's `by`.
 
 export const PHOTOS = {
   horsehead: {
@@ -82,6 +86,7 @@ export const PHOTOS = {
     width: 'about 11 light-years across, about the width of the full Moon in the sky',
     see: 'The four bright stars of the Trapezium, near the middle, light the whole nebula. The hottest, Theta¹ Orionis C at about 39,000 K, is the star this page starts with. Their light has hollowed out a cavity in the cloud, which is why we can see into it. More than 3,000 stars show here.',
     credit: 'NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team', license: CC, source: 'https://esahubble.org/images/heic0601a/',
+    by: 'Hubble', also: ['r-orion'],
   },
   lagoon: {
     name: 'The Lagoon Nebula',
@@ -98,6 +103,7 @@ export const PHOTOS = {
     width: 'about 140 light-years across',
     see: 'Eta Carinae, one of this site’s nine stars, is the bright star just above the middle. Dozens of O-type stars here light one of the largest glowing clouds in the Milky Way, and dark dust lanes cut through it.',
     credit: 'ESO. Acknowledgement: VPHAS+ Consortium/Cambridge Astronomical Survey Unit', license: CC, source: 'https://www.eso.org/public/images/eso1250a/',
+    by: 'VLT Survey Telescope', also: ['r-carina'],
   },
   catseye: {
     name: 'The Cat’s Eye Nebula',
@@ -154,6 +160,7 @@ export const PHOTOS = {
     width: 'about 23 light-years across',
     see: 'Most of the cluster’s stars are hidden in the glow and dust of the cloud they formed in. In this survey’s measurements a 2017 study found three separate sequences of stars, which may be three bursts of star formation rather than one; this page gives a cluster’s stars a single age.',
     credit: 'ESO/G. Beccari', license: CC, source: 'https://www.eso.org/public/images/eso1723a/',
+    by: 'VLT Survey Telescope', also: ['r-orion'],
   },
   hyades: {
     name: 'The Hyades',
@@ -520,6 +527,7 @@ export const PHOTOS = {
     width: 'about 26,000 light-years across',
     see: 'A bar of stars with no bulge at its middle, and around it a lopsided haze with one ragged arm: a Magellanic spiral, the last step before irregular. The pink patches are star-forming clouds; the brightest, at the upper left end of the bar, is the Tarantula Nebula.',
     credit: 'CTIO/NOIRLab/NSF/AURA/SMASH/D. Nidever (Montana State University) Acknowledgment: Image processing: Travis Rector (University of Alaska Anchorage), Mahdi Zamani & Davide de Martin', license: CC, source: 'https://noirlab.edu/public/images/noirlab2030a/', focus: '40% 30%',
+    by: 'Dark Energy Camera', also: ['r-lmc'],
   },
   'g-smc': {
     name: 'The Small Magellanic Cloud',
@@ -586,6 +594,53 @@ export const PHOTOS = {
     widthLabel: 'Scale', width: 'the Moon is 3,474 km wide and half a degree across on the sky',
     see: 'A different total eclipse from March 2025’s, three years earlier. The whole Moon is inside Earth’s dark shadow, lit only by sunlight bent through Earth’s air, which has lost its blue on the way. One side is brighter than the other, as the side nearer the shadow’s edge is.',
     credit: 'F. Aedo, F. Durán/ESO', license: CC, source: 'https://www.eso.org/public/images/potw2221a/',
+  },
+  // The Nancy Grace Roman Space Telescope's first images, released 7 December 2026. Fields of view, filters, colors
+  // and credits read from each image's page on science.nasa.gov 2026-12-08; widths are the cropped picture's share
+  // of the field of view times the distance this site uses. All were taken during commissioning, before the
+  // telescope's focus was fully tuned. Abell 3128 (a galaxy cluster) is left out: no page here is about one.
+  'r-orion': {
+    name: 'The Orion Nebula, in infrared',
+    taken: 'Nancy Grace Roman Space Telescope, 8 October 2026, early in its first weeks in space, before its focus was fully tuned: eight fields stitched together, about 10 hours in all',
+    light: 'Red light and near-infrared through four filters, from 0.6 to 2.1 thousandths of a millimeter, colored blue to red in order of wavelength. The colors are chosen: most of this light is invisible to the eye.',
+    width: 'about 35 light-years across, the whole nebula and the dark clouds around it',
+    see: 'Infrared passes through dust that blocks visible light, so this shows what Hubble’s picture cannot: the blue glow in the middle is the cavity lit by the Trapezium’s stars, and above it, in the dark cloud that looks empty in visible light, are red young stars still wrapped in dust, and red and orange threads where their jets strike the gas around them and make its hydrogen molecules glow. Some of the faint smudges are galaxies far behind the cloud.',
+    credit: 'Image: NASA, STScI, Caltech/IPAC; Image Processing: Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)', license: STSCI, source: 'https://science.nasa.gov/asset/roman/orion-nebula/',
+    by: 'Roman, in infrared',
+  },
+  'r-carina': {
+    name: 'Gum 31, in the Carina Nebula complex, in infrared',
+    taken: 'Nancy Grace Roman Space Telescope, 23 October 2026: three fields stitched together, 9 hours in all',
+    light: 'Red light and near-infrared through seven filters, from 0.6 to 2.1 thousandths of a millimeter, colored blue to red in order of wavelength. The colors are chosen.',
+    width: 'about 160 light-years across',
+    see: 'Not the part of the complex with Eta Carinae, which is off the picture about one and a half degrees away, but its northwest edge. The round bubble in the middle, Gum 31, was blown by the young star cluster NGC 3324 inside it, whose light and winds pushed the gas back and lit it; Webb’s “Cosmic Cliffs” are a small stretch of its rim. The spiky stars at lower right are an older cluster, NGC 3293. The twelve spikes on bright stars come from the struts that hold Roman’s second mirror.',
+    credit: 'Image: NASA, STScI, Caltech/IPAC; Image Processing: Joseph DePasquale (STScI), Alyssa Pagan (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)', license: STSCI, source: 'https://science.nasa.gov/asset/roman/carina-nebula-complex/',
+    by: 'Roman, in infrared',
+  },
+  'r-lmc': {
+    name: 'The bar of the Large Magellanic Cloud, in infrared',
+    taken: 'Nancy Grace Roman Space Telescope, 9 and 10 November 2026: about 28 hours, while it was being calibrated',
+    light: 'Red light and near-infrared through seven filters, from 0.6 to 2.1 thousandths of a millimeter, colored blue to red in order of wavelength. The colors are chosen.',
+    width: 'about 4,000 light-years across: a slice of the bar, about an eighth of the galaxy’s width',
+    see: 'Ten to fifteen million stars, each seen on its own. The orange ones are mostly red giants, the brightest old stars at this distance. The fuzzy white balls are star clusters, the violet wisps are gas lit by young stars, and the small orange ovals are galaxies far behind. Roman looked several times, and stars that changed between looks were found among them: pulsing RR Lyrae stars, and eclipsing pairs, which give the distance to the whole galaxy.',
+    credit: 'Image: NASA, STScI, Caltech/IPAC; Image Processing: Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC), Rachel Akeson (Caltech/IPAC), Andrea Bellini (STScI)', license: STSCI, source: 'https://science.nasa.gov/asset/roman/large-magellanic-cloud/',
+    by: 'Roman, in infrared',
+  },
+  'r-center': {
+    name: 'The middle of the Milky Way, in infrared',
+    taken: 'Nancy Grace Roman Space Telescope, 7 to 20 October 2026, before its focus was fully tuned: 28 fields stitched together',
+    light: 'Red light and near-infrared through five filters, from 0.6 to 2.1 thousandths of a millimeter, colored blue to red in order of wavelength. The colors are chosen.',
+    width: 'about 1,500 light-years across',
+    see: 'About 300 million stars, counted one by one. The disk runs across the picture; the black branching shapes are dust clouds in it, thick enough to block even infrared. Dust lets red light through more easily than blue, so the stars turn from blue at the top, away from the plane, to orange along it, behind more dust. The small, bright orange patch in the band, left of the middle, is the crowd of stars around Sagittarius A*, the black hole at the very center.',
+    credit: 'Image: NASA, STScI, Caltech/IPAC; Image Processing: Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)', license: STSCI, source: 'https://science.nasa.gov/asset/roman/galactic-center/', focus: '40% 62%',
+  },
+  'r-fornaxa': {
+    name: 'Fornax A, a galaxy still settling after a merger',
+    taken: 'Nancy Grace Roman Space Telescope, 10 November 2026: one field, 9 hours',
+    light: 'Red light and near-infrared through four filters, from 0.6 to 2.1 thousandths of a millimeter, colored blue to red in order of wavelength. The colors are chosen.',
+    width: 'nearly a million light-years across, at about 65 million light-years away',
+    see: 'The large galaxy in the middle, NGC 1316, is what galaxies that began merging about 3 billion years ago have become so far: the merger is well along but not finished. Around it, stars from them hang in faint shells and loops: stars that fell in on long, stretched orbits linger where they turn back, at the far ends of their swings, and pile up into arcs. The smaller galaxy up and to the left, NGC 1317, is a spiral seen face-on, with a ring around its middle. Behind both are thousands of far more distant galaxies.',
+    credit: 'Image: NASA, STScI, Caltech/IPAC; Image Processing: Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)', license: STSCI, source: 'https://science.nasa.gov/asset/roman/fornax-a/', focus: '45% 45%',
   },
 };
 // File names in public/photos/ for the keys that differ from them.

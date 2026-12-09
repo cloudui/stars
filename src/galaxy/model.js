@@ -244,7 +244,9 @@ export const PARTS = {
       ['Nobel Prize', '2020, to Reinhard Genzel and Andrea Ghez for the stars’ orbits'],
     ],
     links: [['compare?view=sizes', 'Its size, next to the stars'], ['death?m=40', 'How black holes are made']],
-    photo: 'sgra',
+    // The middle 1,500 light-years in infrared; the black hole's own picture (the Event Horizon Telescope's) is
+    // with Sagittarius A* in the list of objects, chosen with this part.
+    photo: 'r-center',
   },
 };
 

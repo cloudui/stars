@@ -161,6 +161,8 @@ export const FACTS = [
   'Typical mergers raise star formation only a few times over, and briefly. Bursts of ten times or more are the exception; they need a close, well-matched, gas-rich pair.',
   'When the galaxies merge, so in time do their central black holes. In 2023 pulsar-timing teams reported evidence for a background hum of gravitational waves, of the kind such pairs across the universe should make.',
   'The Milky Way has done this many times. Its last big merger was about 10 billion years ago; the Sagittarius dwarf galaxy is being pulled apart around it now, into a thin stream of stars that wraps right around the sky. This page cannot draw one so thin. A stream is narrow only when the small galaxy’s stars move slowly beside the speed of its orbit, as the real dwarf’s did, packed in the middle of its dark matter. The small galaxy here is a loose, fast-turning disk, and its debris comes off as a wide plume.',
+  // A fact can be [text, photo id] to carry a photograph (src/data/photos.js).
+  ['Long after a merger, stars that fell in on long, stretched orbits still swing out and back through the remnant, and they bunch up where they turn round, in nested shells. Fornax A, 65 million light-years away, is wrapped in them about 3 billion years after its merger began.', 'r-fornaxa'],
   'Andromeda is closing on the Milky Way at about 110 km/s. Whether they merge is no longer thought certain: a 2025 study gives about even odds that they have not within 10 billion years.',
 ];
 

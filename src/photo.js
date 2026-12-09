@@ -13,6 +13,8 @@ export function thumbHtml(id, cls = '') {
   const p = PHOTOS[id];
   if (!p) return '';
   const focus = p.focus ? ` style="object-position:${p.focus}"` : '';
+  // An object with more than one picture is drawn as a small stack.
+  if (p.also) cls += ' many';
   return `<button type="button" class="photoThumb ${cls}" data-photo="${id}" aria-label="Photograph of ${esc(p.name)}" title="Photograph of ${esc(p.name)}"><img src="${thumbSrc(id)}" alt=""${focus} loading="lazy" decoding="async"></button>`;
 }
 
@@ -34,6 +36,7 @@ function build() {
     <div class="pvImg"><img alt=""></div>
     <div class="pvText">
       <p class="pvKicker">Through a telescope</p>
+      <div class="pvAlt" role="group" aria-label="Other pictures of the same object"></div>
       <h2 id="pvName"></h2>
       <p class="pvSee"></p>
       <dl class="pvFacts"></dl>
@@ -44,6 +47,10 @@ function build() {
     </button>`;
   document.body.append(view);
   view.querySelector('.pvClose').addEventListener('click', close);
+  view.querySelector('.pvAlt').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-alt]');
+    if (b && b.getAttribute('aria-pressed') !== 'true') { show(b.dataset.alt); view.querySelector('.pvAlt [aria-pressed="true"]').focus(); }
+  });
   // A click on the dark around the picture closes it; a click on the picture or the text does not.
   view.addEventListener('click', (e) => { if (e.target === view || e.target.classList.contains('pvImg')) close(); });
   view.addEventListener('keydown', (e) => {
@@ -58,11 +65,23 @@ function build() {
   });
 }
 
+let group = [];
+
 export function openPhoto(id) {
   const p = PHOTOS[id];
   if (!p) return;
   if (!view) build();
   opener = document.activeElement;
+  // The pictures of one object: the one asked for first, then its others.
+  group = [id, ...(p.also || [])].filter((k) => PHOTOS[k]);
+  show(id);
+  view.hidden = false;
+  document.documentElement.classList.add('photoOpen');
+  view.querySelector('.pvClose').focus();
+}
+
+function show(id) {
+  const p = PHOTOS[id];
   const box = view.querySelector('.pvImg'), img = box.querySelector('img');
   // The thumbnail stands in until the full picture arrives.
   box.style.backgroundImage = `url("${thumbSrc(id)}")`;
@@ -84,9 +103,9 @@ export function openPhoto(id) {
   view.querySelector('.pvFacts').innerHTML = [[p.widthLabel || 'Width of the picture', p.width], ['Light', p.light], ['Taken with', p.taken]]
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   view.querySelector('.pvCredit').innerHTML = `Credit: ${esc(p.credit)}. ${p.license.before}<a href="${p.license.url}" target="_blank" rel="noopener">${p.license.name}</a>; resized here. <a href="${p.source}" target="_blank" rel="noopener">The original</a>.`;
-  view.hidden = false;
-  document.documentElement.classList.add('photoOpen');
-  view.querySelector('.pvClose').focus();
+  const alt = view.querySelector('.pvAlt');
+  alt.hidden = group.length < 2;
+  alt.innerHTML = group.length < 2 ? '' : group.map((k) => `<button type="button" data-alt="${k}" aria-pressed="${k === id}">${esc(PHOTOS[k].by || PHOTOS[k].name)}</button>`).join('');
 }
 
 function close() {
