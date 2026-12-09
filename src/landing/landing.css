@@ -24,7 +24,10 @@ body.landing h1 { transition: color 0.7s ease-out; }
 .land main > :not(.hero) { transition-delay: 0.3s; }
 .land > :not(main) { transition-delay: 0.45s; }
 #sky { transition-duration: 2.2s; }
-html.intro #sky, html.intro .land > :not(main), html.intro .hero > :not(h1), html.intro .land main > :not(.hero) { opacity: 0; transition: none; }
+/* Hidden, but not at 0: at 0 the browser skips drawing them, and on a browser that has not seen the site before, drawing
+   them all for the first time at the flash froze it for a second or two. At .004 they are drawn while the page is dark
+   (main.js waits for that) and still too faint to see. */
+html.intro #sky, html.intro .land > :not(main), html.intro .hero > :not(h1), html.intro .land main > :not(.hero) { opacity: 0.004; transition: none; }
 html.intro body.landing h1 { color: transparent; text-shadow: none; transition: none; }
 /* The light of the collapse, washing over the page from the o. */
 .wmFlash {

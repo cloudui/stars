@@ -60,7 +60,12 @@ export async function mountWordmark(h1, { still, ready }) {
     h1.querySelector('.wmO')?.classList.remove('wmO');   // no hole to draw, so show the plain o
     return;
   }
-  await ready;   // the sky's costly first frame and the text's fonts (see main.js)
+  // The flash's layer exists from the start, too faint to see, so its blending is ready before the flash (see main.js).
+  const flash = document.createElement('div');
+  flash.className = 'wmFlash';
+  flash.style.opacity = '0.004';
+  document.body.appendChild(flash);
+  await ready;   // the sky's costly first frame, the page settling and the text's fonts (see main.js)
   const o = measureO();
   h1.setAttribute('aria-label', 'Cosmodex');
   h1.innerHTML = `<span aria-hidden="true">C<span class="wmSlot" style="width:${o.adv}em"><svg viewBox="-50 -50 100 100" preserveAspectRatio="none"
@@ -106,9 +111,6 @@ export async function mountWordmark(h1, { still, ready }) {
   }
 
   // ---------- the opening: a star collapses, flashes, and leaves the hole ----------
-  const flash = document.createElement('div');
-  flash.className = 'wmFlash';
-  document.body.appendChild(flash);
   let introStart = null;     // when the opening began (ms), or null when it is not playing
 
   // Times in seconds. The page starts dark (the `intro` class on <html>, set by a script in index.html's head
@@ -133,7 +135,7 @@ export async function mountWordmark(h1, { still, ready }) {
     shock.setAttribute('r', (8 + 300 * easeOut(k)).toFixed(1));
     shock.setAttribute('stroke-width', (10 * (1 - k) + 1).toFixed(2));
     const fl = s < BOOM ? 0 : s < BOOM + 0.1 ? (s - BOOM) / 0.1 : Math.pow(1 - clamp01((s - BOOM - 0.1) / 1.5), 2);
-    flash.style.opacity = fl.toFixed(3);
+    flash.style.opacity = s < END ? Math.max(0.004, fl).toFixed(3) : 0;   // kept faintly on while playing, off after
     // The hole and its ring settle in just after; the jet launches a moment later.
     const h = easeOut((s - BOOM - 0.05) / 0.7);
     hole.setAttribute('opacity', h.toFixed(3));
