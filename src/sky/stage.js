@@ -50,7 +50,7 @@ void main(){
 
 const STAR_VERT = /* glsl */ `
 attribute vec3 aPos, aVel, aCol; attribute float aMag, aD0, aSeed;
-uniform vec3 uEye; uniform float uT, uScale, uPx, uLimit, uGround, uTime, uZoom;
+uniform vec3 uEye; uniform float uT, uScale, uPx, uLimit, uGround, uTime, uZoom, uTwinkle;
 uniform vec2 uCenter, uRes; uniform mat3 uM, uMH;
 varying vec3 vCol;
 void main(){
@@ -63,8 +63,11 @@ void main(){
   float seen = smoothstep(uLimit + .5, uLimit - 1.3, mag);
   float under = uGround*smoothstep(.004, -.012, hz);
   float f = pow(2.512, -(mag - 2.));
-  float tw = 1. + uTime*.16*sin(uTime*(2.2 + fract(aSeed)*3.) + aSeed*37.)*(.35 + .65*uGround*(1. - clamp(hz, 0., 1.)));
-  vCol = aCol*clamp(.3 + .95*pow(f, .36), 0., 1.9)*seen*(1. - .84*under)*tw;
+  // Twinkling is the air's doing: slight overhead, stronger toward the horizon, and none without a ground to stand on.
+  float low = 1. - clamp(hz, 0., 1.);
+  float tw = 1. + uTwinkle*uGround*(.02 + .13*low*low*low)*sin(uTime*(1.6 + fract(aSeed)*2.2) + aSeed*37.);
+  // Faint stars are kept well under the bright ones, so the figures' stars stand out from the crowd.
+  vCol = aCol*clamp(.14 + 1.1*pow(f, .4), 0., 1.9)*seen*(1. - .84*under)*tw;
   gl_PointSize = uPx*uZoom*(1.5 + 3.5*pow(f, .31));
   vec2 xy = uCenter + 2.*v.xy/(1. + v.z)*uScale;
   gl_Position = v.z > -.97 && seen > .004 ? vec4(xy/uRes*2. - 1., 0., 1.) : vec4(3., 3., 3., 1.);
@@ -89,7 +92,7 @@ export function buildSky(scene, sky, onLoad) {
     uCenter: { value: new THREE.Vector2() }, uRes: { value: new THREE.Vector2(1, 1) }, uScale: { value: 1 }, uPx: { value: 1 }, uZoom: { value: 1 },
     uM: { value: new THREE.Matrix3() }, uMH: { value: new THREE.Matrix3() }, uV2H: { value: new THREE.Matrix3() }, uV2G: { value: new THREE.Matrix3() },
     uEye: { value: new THREE.Vector3() }, uT: { value: 0 }, uGround: { value: 1 }, uDay: { value: 0 }, uTwilight: { value: 0 }, uLimit: { value: LIMIT },
-    uSunH: { value: new THREE.Vector3(0, 0, -1) }, uTime: { value: 0 }, uMW: { value: tex }, uGain: { value: 1 },
+    uSunH: { value: new THREE.Vector3(0, 0, -1) }, uTime: { value: 0 }, uTwinkle: { value: 1 }, uMW: { value: tex }, uGain: { value: 1 },
   };
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: U, depthTest: false, depthWrite: false,
@@ -126,7 +129,7 @@ export function buildSky(scene, sky, onLoad) {
       U.uV2G.value.set(...A.mul(A.TO_GALACTIC, A.transpose(v.M)));
       U.uEye.value.set(...v.eye); U.uT.value = v.kyr; U.uGround.value = v.ground;
       U.uDay.value = v.day; U.uTwilight.value = v.twilight; U.uLimit.value = v.limit; U.uSunH.value.set(...v.sunH);
-      U.uTime.value = v.time; U.uGain.value = 1.15 * (1 - 0.3 * clamp((v.fov - 120) / 100));
+      U.uTime.value = v.time; U.uTwinkle.value = v.twinkle ?? 1; U.uGain.value = 1.15 * (1 - 0.3 * clamp((v.fov - 120) / 100));
     },
   };
 }
@@ -142,7 +145,8 @@ const CARDINALS = [[0, 'north'], [45, 'northeast'], [90, 'east'], [135, 'southea
 
 /**
  * Draws everything over the stars. o: { W, H, box, sky, s (the page's state), fr (its frames), M, JH, scale, fov,
- * ground, eye, kyr, moved, sel, hover, star (picked), dayAmt, phone, fade }
+ * ground, eye, kyr, moved, sel, hover, star (picked), dayAmt, phone, fade, bodies (the Moon and planets, or
+ * null), limit (the faintest magnitude showing) }
  */
 export function drawOverlay(g, o) {
   const { sky, s, fr, box, M } = o, { S } = sky, moved = o.moved;
@@ -196,7 +200,9 @@ export function drawOverlay(g, o) {
   g.font = `12px ${FONT}`;
   const rulerText = rulerX + rulerLen + 12 + g.measureText(`${rulerDeg}°: ${rulerWords}`).width < box.x1 ? `${rulerDeg}°: ${rulerWords}` : `${rulerDeg}°`;
   if (showRuler) taken.push([rulerX - 6, rulerY - 16, rulerLen + 20 + g.measureText(rulerText).width, 24]);
-  const f = s.feature, sel = o.sel, wide = o.fov > 150;
+  const f = s.feature, sel = o.sel;
+  // The wider the view, the more of everything is in it, so lines, rings and names step back as it widens.
+  const wideness = clamp((o.fov - 70) / 80);
   const dim = 1 - 0.55 * o.dayAmt; // lines step back against a bright sky
 
   // The Sun's path, and in some views the sky's equator.
@@ -225,7 +231,7 @@ export function drawOverlay(g, o) {
     g.stroke();
   };
   const onPath = f === 'zodiac' ? new Set(sunPath(sky, s.year).map((x) => x.id)) : null;
-  if (s.lines) for (const c of sky.cons) if (c !== sel) drawFigure(c, c === o.hover ? BLUE(0.75) : onPath?.has(c.id) ? GOLD(0.6) : BLUE((moved ? 0.16 : onPath ? 0.24 : 0.38) * dim), 1);
+  if (s.lines) for (const c of sky.cons) if (c !== sel) drawFigure(c, c === o.hover ? BLUE(0.75) : onPath?.has(c.id) ? GOLD(0.6) : BLUE((moved ? 0.16 : onPath ? 0.24 : 0.38 - 0.15 * wideness) * dim), 1);
   if (sel) drawFigure(sel, BONE(0.92), 1.5);
 
   // The ground: a veil over everything under the horizon, so lines and borders there step back. On the chart the
@@ -239,7 +245,7 @@ export function drawOverlay(g, o) {
       if (tippedUp) g.rect(-10, -10, o.W + 20, o.H + 20);
       ring.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
       g.closePath();
-      g.fillStyle = 'rgba(3,4,10,0.66)'; g.fill('evenodd');
+      g.fillStyle = 'rgba(3,4,10,0.82)'; g.fill('evenodd');
       g.strokeStyle = BONE(0.22); g.lineWidth = 1; g.beginPath();
       ring.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
       g.closePath(); g.stroke();
@@ -329,10 +335,45 @@ export function drawOverlay(g, o) {
     const d = sky.objectDir(ob, o.eye, o.kyr), p = P(d);
     ob._at = null;
     if (!onScreen(p, 0) || !sky.objectShown(ob, o.kyr)) continue;
-    const mine = sel && ob.con === sel.id, a = (mine ? 1 : 0.55) * (up(d) ? 1 : 0.4);
-    g.strokeStyle = GOLD(a); g.lineWidth = mine ? 1.4 : 1; g.beginPath(); g.arc(p[0], p[1], mine ? 5.5 : 3.5, 0, TAU); g.stroke();
+    const mine = sel && ob.con === sel.id, shown = mine || ob === o.hoverObject;
+    // Under the ground only the chosen constellation's are marked.
+    if (!up(d) && !shown) continue;
+    const a = (shown ? 1 : 0.55 - 0.3 * wideness) * (up(d) ? 1 : 0.4);
+    g.strokeStyle = GOLD(a); g.lineWidth = mine ? 1.4 : 1; g.beginPath(); g.arc(p[0], p[1], mine ? 5.5 : 3.5 - wideness, 0, TAU); g.stroke();
     ob._at = p;
     if (s.names && (mine || o.fov < 42 || ob === o.hoverObject) && label(ob.name, p[0] + 9, p[1] + (ob.i >= 0 ? -9 : 0), GOLD(mine ? 0.95 : 0.75), { force: ob === o.hoverObject }) && ob.i >= 0) labeled.add(ob.i);
+  }
+
+  // The Moon and the planets: steady disks, always named.
+  for (const b of o.bodies ?? []) {
+    const p = P(b.dir), isUp = up(b.dir);
+    b._at = null;
+    if (!onScreen(p, 20) || (b.kind !== 'moon' && b.mag > o.limit)) continue;
+    const k = isUp ? 1 : 0.3, rgb = b.color.join(',');
+    if (b.kind === 'moon') {
+      const r = Math.max(o.phone ? 6 : 7, b.deg / 2 * RAD * o.scale);
+      // Which way the lit side faces on the chart: toward the Sun, along the shortest way round the sky.
+      const q = P(A.norm(b.dir.map((v, j) => v + 0.02 * (fr.sunJ[j] - A.dot(fr.sunJ, b.dir) * v)))), turn = q ? Math.atan2(q[1] - p[1], q[0] - p[0]) : 0;
+      const glow = g.createRadialGradient(p[0], p[1], r, p[0], p[1], r * 4.5);
+      glow.addColorStop(0, `rgba(${rgb},${0.22 * b.lit * k})`); glow.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = glow; g.beginPath(); g.arc(p[0], p[1], r * 4.5, 0, TAU); g.fill();
+      g.save(); g.translate(p[0], p[1]); g.rotate(turn);
+      g.fillStyle = `rgba(38,42,56,${0.95 * k})`; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
+      const rx = r * Math.abs(1 - 2 * b.lit);
+      g.fillStyle = `rgba(${rgb},${k})`; g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
+      if (b.lit < 0.5) g.ellipse(0, 0, rx, r, 0, Math.PI / 2, -Math.PI / 2, true); else g.ellipse(0, 0, rx, r, 0, Math.PI / 2, Math.PI * 1.5);
+      g.fill(); g.restore();
+      b._at = p; b._r = r + 5;
+      if (s.names && (isUp || b === o.hoverBody)) label('the Moon', p[0] + r + 7, p[1] - r - 2, BONE(0.95), { force: true, font: `500 12.5px ${FONT}` });
+    } else {
+      const r = clamp(3.3 - b.mag * 0.3, 2.3, 4.4);
+      const glow = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * 3.2);
+      glow.addColorStop(0, `rgba(${rgb},${0.5 * k})`); glow.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = glow; g.beginPath(); g.arc(p[0], p[1], r * 3.2, 0, TAU); g.fill();
+      g.fillStyle = `rgba(${rgb},${k})`; g.beginPath(); g.arc(p[0], p[1], r, 0, TAU); g.fill();
+      b._at = p; b._r = 12;
+      if (s.names && (isUp || b === o.hoverBody)) label(b.name, p[0] + r + 6, p[1] - r - 5, BONE(0.95), { force: true, font: `500 12.5px ${FONT}` });
+    }
   }
 
   if (s.names) {
@@ -356,8 +397,9 @@ export function drawOverlay(g, o) {
       label(s2.proper, p[0] + 7, p[1] - 8, BONE(mine ? 0.92 : 0.7 * dim + 0.1), { font: `${mine ? 12 : 11.5}px ${FONT}` });
     }
     if (!moved) for (const c of sky.cons) {
-      if (c === sel || (wide && c.rank > 44)) continue;
-      for (const d of c.labels) if (up(d) || !o.ground) nameOf(c, d, c === o.hover ? BONE(0.95) : onPath?.has(c.id) ? GOLD(0.85) : BLUE(0.62 * dim + 0.1), `12.5px ${SERIF}`); else nameOf(c, d, BLUE(0.25), `12.5px ${SERIF}`);
+      // A wide view names the larger constellations only, and none of those under the ground.
+      if (c === sel || (c !== o.hover && c.rank > 88 - 56 * wideness)) continue;
+      for (const d of c.labels) if (up(d) || !o.ground) nameOf(c, d, c === o.hover ? BONE(0.95) : onPath?.has(c.id) ? GOLD(0.85) : BLUE(0.62 * dim + 0.1), `12.5px ${SERIF}`);
     }
   }
 

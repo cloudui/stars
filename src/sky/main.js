@@ -5,8 +5,8 @@
 //
 // Address: ?c=<constellation, e.g. Ori>&f=<night|year|zodiac|lat|pole|depth|motion>&d=<month-day, 01-14>
 // &h=<hour, 0 to 24>&lat=<degrees>&y=<year, negative for BC>&away=<light-years>&kyr=<thousand years>
-// &w=<view width in degrees>, &az=&alt= (from the ground) or &ra=&dec= (free of it), and &off=<l, n, g, d: lines,
-// names, ground, daylight> and &on=b (borders). d is the evening the night begins on, so d=03-21&h=1 is 1 am on March 22.
+// &w=<view width in degrees>, &az=&alt= (from the ground) or &ra=&dec= (free of it), and &off=<l, n, g, d, p: lines,
+// names, ground, daylight, planets and Moon> and &on=b (borders). d is the evening the night begins on, so d=03-21&h=1 is 1 am on March 22.
 
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/instrument-sans';
@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { fadeWhenMore } from '../fade.js';
 import * as A from './astro.js';
 import {
-  createSky, frames, daylight, caption, vitals, conNow, conFacts, bestDay, placeNow, starText, whenText, fitFov, feature,
+  createSky, frames, daylight, caption, bodiesAt, bodyText, zoneLongitude, limitFor, vitals, conNow, conFacts, bestDay, placeNow, starText, whenText, fitFov, feature,
   WHOLE, FEATURES, FACTS, HONEST, LINKS, ORIGINS, NOW_YEAR, FOV_LO, FOV_HI, YEAR_LO, YEAR_HI, KYR, AWAY_HI, LIMIT,
   clamp, dateText, hourText, yearText, latText, two,
 } from './model.js';
@@ -33,11 +33,12 @@ const log10 = Math.log10, RAD = Math.PI / 180;
 const todayDay = () => { const t = new Date(); return A.dayOf(t.getMonth(), Math.min(t.getDate(), t.getMonth() === 1 ? 28 : 31)); };
 const want = {
   day: todayDay(), hour: 22, lat: 40, year: NOW_YEAR, away: 0, kyr: 0,
-  feature: null, con: null, lines: true, names: true, borders: false, daylight: true,
+  feature: null, con: null, lines: true, names: true, borders: false, daylight: true, planets: true,
   cam: { mode: 'ground', lon: 180, lat: 44, fov: 105, follow: null },
 };
 try { const saved = Number(localStorage.getItem('cosmodex.lat')); if (localStorage.getItem('cosmodex.lat') !== null && Number.isFinite(saved)) want.lat = clamp(saved, -90, 90); } catch { /* private mode */ }
-let sky = null, body = null, fr = frames(want), playing = false, dirty = true, star = -1, hover = null, hoverObject = null;
+let sky = null, body = null, fr = frames(want), playing = false, dirty = true, star = -1, hover = null, hoverObject = null, bodies = null, hoverBody = null;
+const LON = zoneLongitude();
 const spaceView = () => want.feature === 'depth' || want.feature === 'motion';
 const con = () => (sky && want.con ? sky.con(want.con) : null);
 
@@ -107,14 +108,15 @@ function render() {
   for (const b of $('show').children) {
     const k = b.dataset.k, on = k === 'ground' ? want.cam.mode === 'ground' : want[k];
     b.setAttribute('aria-pressed', String(on));
-    b.disabled = (k === 'ground' && spaceView()) || (k === 'daylight' && want.cam.mode !== 'ground');
+    b.disabled = (k === 'ground' && spaceView()) || (k === 'daylight' && want.cam.mode !== 'ground') || (k === 'planets' && (spaceView() || want.year !== NOW_YEAR));
   }
   $('play').textContent = playing ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', String(playing));
   $('play').title = `Runs ${({ hour: 'the hours of the night', day: 'the nights of the year', lat: 'the latitude, from pole to pole', year: 'the centuries', away: 'the viewpoint away from the Sun', kyr: 'the stars forward in time' })[F.dial]}`;
   $('name').textContent = F.title;
   $('lit').textContent = spaceView() ? (want.away > 0.5 || !want.kyr ? 'Off the Earth, among the stars' : `${Math.round(Math.abs(want.kyr) * 1000).toLocaleString('en-US')} years ${want.kyr > 0 ? 'from now' : 'ago'}`) : want.cam.mode === 'chart' ? `${dateText(Math.floor(want.day))} · ${yearText(want.year)}` : `${whenText(want)} · ${latText(want.lat)}${want.year === NOW_YEAR ? '' : ` · ${yearText(want.year)}`}`;
   if (sky) {
-    $('then').textContent = caption(sky, want, fr, con(), { eye: eyeNow() });
+    bodies = want.planets ? bodiesAt(sky, want, fr, LON) : null;
+    $('then').textContent = caption(sky, want, fr, con(), { eye: eyeNow(), bodies });
     $('vitals').innerHTML = vitals(sky, want, fr).map(([k, a, b]) => `<div><dt>${k}</dt><dd>${a}<small>${b}</small></dd></div>`).join('');
     card();
   }
@@ -142,7 +144,7 @@ function address() {
     if (spaceView()) { if (want.away > 0) q.set('away', String(Math.round(want.away))); if (want.kyr) q.set('kyr', String(Math.round(want.kyr))); }
     q.set('w', String(Math.round(c.fov)));
     if (!c.follow) { q.set(c.mode === 'ground' ? 'az' : 'ra', String(Math.round(A.wrap(c.lon)))); q.set(c.mode === 'ground' ? 'alt' : 'dec', String(Math.round(c.lat))); }
-    const off = `${want.lines ? '' : 'l'}${want.names ? '' : 'n'}${c.mode === 'ground' || F_CHART.has(want.feature) ? '' : 'g'}${want.daylight ? '' : 'd'}`;
+    const off = `${want.lines ? '' : 'l'}${want.names ? '' : 'n'}${c.mode === 'ground' || F_CHART.has(want.feature) ? '' : 'g'}${want.daylight ? '' : 'd'}${want.planets ? '' : 'p'}`;
     if (off) q.set('off', off);
     if (want.borders) q.set('on', 'b');
     const url = new URL(location.href); url.search = q.toString();
@@ -352,8 +354,10 @@ function under(x, y) {
   const eye = eyeNow(), kyr = kyrNow(), moved = Math.hypot(...eye) > 0.01 || kyr !== 0, { S } = sky;
   let ob = null, od = 13;
   for (const o of sky.objects) { const p = sky.objectShown(o, kyr) ? screenOf(sky.objectDir(o, eye, kyr)) : null; if (!p) continue; const d = Math.hypot(p[0] - x, p[1] - y); if (d < od) { od = d; ob = o; } }
+  let wanderer = null;
+  for (const b of bodies ?? []) if (b._at && Math.hypot(b._at[0] - x, b._at[1] - y) < b._r) wanderer = b;
   let st = -1, sd = 1e9;
-  const here = dirAt(x, y), reach = Math.cos(Math.min(40, (10 ** now.logFov) / 12) * RAD), lim = view.ground && want.daylight ? daylight(fr.sunAlt).limit : LIMIT;
+  const here = dirAt(x, y), reach = Math.cos(Math.min(40, (10 ** now.logFov) / 12) * RAD), lim = Math.min(limitFor(view.fov), view.ground && want.daylight ? daylight(fr.sunAlt).limit : LIMIT);
   for (let i = 0; i < sky.n; i++) {
     const d = moved ? A.seen(S, i, eye, kyr)[0] : sky.dir(i);
     if (A.dot(d, here) < reach || S.mag[i] > lim) continue;
@@ -363,11 +367,13 @@ function under(x, y) {
     if (score < sd && Math.hypot(p[0] - x, p[1] - y) < 14) { sd = score; st = i; }
   }
   const [ra, dec] = A.lonLat(here);
+  if (wanderer) return { ob: null, star: -1, body: wanderer, con: sky.con(sky.find(ra, dec)), eye, kyr };
   return { ob, star: st, con: moved ? null : sky.con(sky.find(ra, dec)), eye, kyr };
 }
 function showTip(x, y, u) {
   let html = '';
-  if (u.ob) html = `<b>${u.ob.name}</b><span>${u.ob.sub}</span><i>On this site: ${u.ob.links[0][1].toLowerCase().startsWith('inside') ? u.ob.links[0][1] : 'click for its pages'}</i>`;
+  if (u.body) { const t = bodyText(sky, u.body); html = `<b>${t.name}</b>${t.lines.map((l) => `<span>${l}</span>`).join('')}<i>${t.note}</i>`; }
+  else if (u.ob) html = `<b>${u.ob.name}</b><span>${u.ob.sub}</span><i>On this site: ${u.ob.links[0][1].toLowerCase().startsWith('inside') ? u.ob.links[0][1] : 'click for its pages'}</i>`;
   else if (u.star >= 0) { const t = starText(sky, u.star, u.eye, u.kyr); html = `<b>${t.name}</b>${t.also ? `<em>${t.also}</em>` : ''}${t.lines.map((l) => `<span>${l}</span>`).join('')}`; }
   else if (u.con) html = `<b>${u.con.name}</b><span>${u.con.means}</span>`;
   tip.hidden = !html;
@@ -413,7 +419,7 @@ stage.addEventListener('pointerup', (e) => {
   if (id && id !== want.con && !(spaceView() && !u.ob && u.star < 0)) select(id, false);
   star = u.star;
   render();
-  if (u.ob || u.star >= 0 || e.pointerType !== 'mouse') {
+  if (u.ob || u.body || u.star >= 0 || e.pointerType !== 'mouse') {
     showTip(e.clientX, e.clientY, u);
     clearTimeout(tipTimer);
     if (e.pointerType !== 'mouse') tipTimer = setTimeout(() => { tip.hidden = true; }, 4000);
@@ -421,7 +427,7 @@ stage.addEventListener('pointerup', (e) => {
   if (u.ob) { const li = $('cSite').querySelector(`li[data-id="${u.ob.id}"]`); if (li) { li.classList.add('flash'); setTimeout(() => li.classList.remove('flash'), 1600); if (!phone.matches) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
 });
 stage.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); pinch = 0; });
-stage.addEventListener('pointerleave', () => { hoverAt = null; if (hover) { hover = null; dirty = true; } tip.hidden = true; });
+stage.addEventListener('pointerleave', () => { hoverAt = null; if (hover || hoverBody) { hover = null; hoverBody = null; dirty = true; } tip.hidden = true; });
 // A trackpad pinch arrives as a wheel event with ctrlKey set and much smaller numbers than a scroll.
 stage.addEventListener('wheel', (e) => { e.preventDefault(); zoom(10 ** (clamp(e.deltaY, -120, 120) * (e.ctrlKey ? 0.004 : 0.0012))); }, { passive: false });
 
@@ -453,14 +459,15 @@ function draw(ms) {
     render();
   }
   const moving = aim(dt), eye = eyeNow(), kyr = kyrNow(), light = view.ground && want.daylight ? daylight(fr.sunAlt) : { day: 0, twilight: 0, limit: LIMIT };
-  body.update({ ...view, W, H, dpr, eye, kyr, ground: view.ground ? 1 : 0, sunH: fr.sunH, day: light.day, twilight: light.twilight, limit: light.limit, time: still ? 0 : sec % 1000 });
+  body.update({ ...view, W, H, dpr, eye, kyr, ground: view.ground ? 1 : 0, sunH: fr.sunH, day: light.day, twilight: light.twilight, limit: Math.min(light.limit, limitFor(view.fov)), twinkle: still ? 0 : 1, time: sec % 1000 });
   renderer.render(scene, flat);
 
   if (hoverAt && !pointers.size) {
     const u = under(hoverAt[0], hoverAt[1]);
     if ((u.con ?? null) !== hover) { hover = u.con ?? null; dirty = true; }
+    if ((u.body ?? null) !== hoverBody) { hoverBody = u.body ?? null; dirty = true; }
     showTip(hoverAt[0], hoverAt[1], u);
-    stage.style.cursor = u.ob || u.star >= 0 || u.con ? 'pointer' : '';
+    stage.style.cursor = u.ob || u.body || u.star >= 0 || u.con ? 'pointer' : '';
     hoverAt = null;
   }
   if (dirty || moving) {
@@ -468,6 +475,7 @@ function draw(ms) {
     drawOverlay(ctx, {
       W, H, box, sky, s: want, fr, M: view.M, JH: fr.JH, scale: view.scale, fov: view.fov, ground: view.ground, eye, kyr,
       moved: Math.hypot(...eye) > 0.01 || kyr !== 0, sel: con(), hover: hover === con() ? null : hover, hoverObject, star, dayAmt: light.day, phone: phone.matches,
+      bodies, hoverBody, limit: light.limit,
     });
     if (fade < 1) { ctx.fillStyle = `rgba(3,4,10,${1 - fade})`; ctx.fillRect(0, 0, W, H); }
   }
@@ -505,7 +513,7 @@ fetch('skydata/stars.bin').then((r) => r.arrayBuffer()).then((buffer) => {
   if (sky.con(q.get('c')) && want.con !== q.get('c')) { want.con = q.get('c'); if (spaceView()) want.cam.fov = fitFov(con()); }
   if (spaceView()) { if (num('away') !== null) want.away = clamp(num('away'), 0, AWAY_HI); if (num('kyr') !== null) want.kyr = clamp(num('kyr'), -KYR, KYR); }
   const off = q.get('off') ?? '';
-  want.lines = !off.includes('l'); want.names = !off.includes('n'); want.daylight = !off.includes('d'); want.borders = (q.get('on') ?? '').includes('b');
+  want.lines = !off.includes('l'); want.names = !off.includes('n'); want.daylight = !off.includes('d'); want.planets = !off.includes('p'); want.borders = (q.get('on') ?? '').includes('b');
   if (off.includes('g') && want.cam.mode === 'ground') want.cam.mode = 'chart';
   if (!want.con) {
     // Open on the best-known figure that is well up in the direction the view faces.
@@ -530,6 +538,7 @@ window.__sky = {
   get view() { return view; },
   get sky() { return sky; },
   get body() { return body; },
+  get bodies() { return bodies; },
   renderer,
   /** Skip the glide and the fade: be where the controls say, now. */
   jump() { snap(); fade = 1; dirty = true; },

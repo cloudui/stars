@@ -22,6 +22,7 @@ import { NAMED } from './names.js';
 import { CONSTELLATIONS, ORIGINS } from './constellations.js';
 import { OBJECTS } from './objects.js';
 import { STARS } from '../data/index.js';
+import { wanderers, julianDay, phaseName, zoneLongitude, AU_KM } from './planets.js';
 
 export { ORIGINS };
 export const { clamp, dateText, hourText, yearText, LY } = A;
@@ -34,6 +35,8 @@ export const YEAR_LO = -13000, YEAR_HI = 15000; // one turn of the pole, with to
 export const KYR = 250; // the star-motion slider runs this many thousand years each way
 export const AWAY_HI = 1000; // light-years
 export const LIMIT = 6.5;
+/** The faintest magnitude drawn at a view width: the widest views leave out the faintest stars, which only crowd them. */
+export const limitFor = (fov) => LIMIT - 1.3 * A.clamp((fov - 100) / 120);
 
 const round = (v, to = 1) => Math.round(v / to) * to;
 const num = (v) => Math.round(v).toLocaleString('en-US');
@@ -128,6 +131,34 @@ export const whenText = (t) => `${dateText(Math.floor(t.day) + Math.floor(t.hour
 export function daylight(sunAlt) {
   const day = clamp((sunAlt + 12) / 13), k = clamp((sunAlt + 17) / 15);
   return { day, twilight: clamp((sunAlt + 18) / 9) * (1 - day), limit: LIMIT - k * k * (LIMIT + 4.5) };
+}
+
+/**
+ * The Moon and the five bright planets at the page's moment, each with the constellation it is in and its height
+ * above the horizon; null where they are not shown (another year, or a view from off the Earth). They are worked
+ * out for this year only: the page's calendar is one year long, and where a planet is depends on the year.
+ * `lonEast` is the reader's rough longitude (the Moon moves its own width in an hour, and the page keeps time by
+ * the Sun). From the ground the Moon is seen from the place, not from Earth's center.
+ */
+export function bodiesAt(sky, s, fr, lonEast = 0) {
+  if (s.year !== NOW_YEAR || s.feature === 'depth' || s.feature === 'motion') return null;
+  const ground = s.cam?.mode !== 'chart';
+  return wanderers(julianDay(NOW_YEAR, Math.floor(s.day), s.hour, lonEast), ground ? A.apply(A.transpose(fr.JH), [0, 0, 1]) : null).map((b) => {
+    const [ra, dec] = A.lonLat(b.dir);
+    return { ...b, con: sky.find(ra, dec), alt: A.azAlt(A.apply(fr.JH, b.dir))[1] };
+  });
+}
+export { zoneLongitude };
+/** A planet or the Moon for the tooltip: { name, lines }. */
+export function bodyText(sky, b) {
+  const where = `in ${sky.con(b.con).name}`;
+  if (b.kind === 'moon') return { name: 'The Moon', lines: [`${b.lit < 0.005 ? 'new' : b.lit > 0.995 ? 'full' : `${phaseName(b.elong).replace(/^(a|at) /, '')}, ${Math.round(b.lit * 100)}% lit`} · ${where}`, `${two(b.km)} km away`], note: 'Its glare, which hides the faint stars, is left out.' };
+  const km = b.au * AU_KM;
+  return {
+    name: b.name,
+    lines: [`a planet · ${where} · magnitude about ${magText(b.mag)}`, `${km < 1e9 ? `${two(km / 1e6)} million` : `${(km / 1e9).toFixed(1)} billion`} km away · ${Math.round(b.elong)}° from the Sun, ${b.evening ? 'an evening' : 'a morning'} object`],
+    note: 'It moves among the stars from week to week, and shines more steadily than they do.',
+  };
 }
 
 /** Hour angle at rising (degrees) for a declination at a latitude: 180 never sets, 0 never rises. */
@@ -384,7 +415,10 @@ export function caption(sky, s, fr, c, live) {
   if (west) parts.push(`Setting in the west: ${west.k.name}.`);
   if (f === 'year') return `${whenText(s)}. ${parts.join(' ')} The Sun is in ${sunIn}, so ${sunIn} and its neighbors are up only by day.`;
   if (s.cam?.mode === 'chart') return `The sky as a chart, north up: no ground and no daylight. On ${dateText(Math.floor(s.day))} the Sun is in ${sunIn}, so ${sunIn} and its neighbors are up only by day, and the figures on the far side of the sky from it are up all night.`;
-  return `${sunWords(fr.sunAlt, s.daylight)} ${fr.sunAlt > -6 && d.day > 0 ? `It is in ${sunIn}.` : parts.join(' ')}`;
+  // The Moon and whichever planets are up and bright enough to show through what daylight there is.
+  const lim = s.daylight ? d.limit : LIMIT, wand = (live.bodies ?? []).filter((b) => b.alt > 3 && (b.kind === 'moon' || b.mag < lim));
+  const also = wand.length ? ` Up with the stars: ${list(wand.map((b) => `${b.kind === 'moon' ? `the Moon (${phaseName(b.elong).replace(/^(a|at) /, '')})` : b.name} in ${sky.con(b.con).name}`), 6)}.` : '';
+  return `${sunWords(fr.sunAlt, s.daylight)} ${fr.sunAlt > -6 && d.day > 0 ? `It is in ${sunIn}.` : parts.join(' ')}${also}`;
 }
 const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 
@@ -450,11 +484,12 @@ export const FACTS = [
   '<b>Everything in the sky has an address.</b> “Alpha Centauri”, “the Andromeda galaxy” and “the Perseid meteors” all name the constellation they are seen in. The Greek letters come from Johann Bayer’s atlas of 1603: roughly in order of brightness within each constellation, but not reliably. Rigel outshines Betelgeuse, which got Orion’s alpha.',
   '<b>Most star names are Arabic.</b> Many began as Ptolemy’s Greek descriptions of where a star sits in its figure, translated in Baghdad and garbled on their way into Latin: Deneb is “tail”, Rigel “foot”, Fomalhaut “mouth of the fish”, Betelgeuse most likely “hand of the giant”.',
   '<b>The Big Dipper is not a constellation.</b> Nor are the Summer Triangle, the Teapot or the Pleiades. A well-known pattern that is not one of the 88 is called an asterism. It may be part of a constellation or made from several.',
+  '<b>The wanderers.</b> Five bright points do not keep their places among the stars: Mercury, Venus, Mars, Jupiter and Saturn. “Planet” is from the Greek for wanderer. With the Sun and the Moon they made seven, and the seven days of the week are named for them: plainly in Saturday, Sunday and Monday, and for the rest in French or Spanish, where Tuesday is Mars’s day (mardi, martes). They never stray far from the Sun’s path, the dashed line, because the planets’ orbits lie nearly in one plane, and we look along it. A planet also shines steadily where a star twinkles: it shows a tiny disk, not a point, and the air’s shimmer averages out across it.',
   '<b>Other skies.</b> China’s astronomers divided the same stars quite differently: 283 small groups, organized as an empire with a court, markets and armies. The Inca, and many Aboriginal Australian peoples, also saw figures in the dark dust lanes of the Milky Way, such as the Emu, whose head is the Coalsack beside the Southern Cross.',
   '<b>Magnitudes run backward.</b> Greek astronomers sorted stars into six classes, the brightest first: the scheme is credited to Hipparchus and survives in Ptolemy’s catalog. The modern scale keeps that: each step is 2.5 times fainter, five steps exactly 100 times. The faintest stars the eye can see in a dark sky are about 6.5. From a city the limit is nearer 3 or 4, and the 8,900 stars here become a few hundred.',
   '<b>Why the old figures stop where they do.</b> The Greek constellations leave an empty circle in the south, and its center is not today’s south pole. Some historians have used that to argue the figures were first put together by people near 36° north, anywhere from before 2000 BC to about 1100 BC; the dating is disputed.',
 ];
 
-export const HONEST = 'Stars: places, distances and motions across the sky from the Hipparcos satellite, by way of the HYG catalog (speeds toward or away from us are from other catalogs, and are missing, so taken as zero, for about 420 stars); their colors are the measured ones, strengthened a little so they show. No Moon and no planets. Time is by the Sun (noon is when it is highest), so a clock can differ by an hour or more. The air’s bending of light at the horizon is left out, and dates of dawn returns can be off by several days. Precession is one steady turn at today’s rate: good to a degree or two over a few thousand years, less beyond. Changing the year moves only the pole: the stars stay where they are now, though over 10,000 years the nearest shift by several degrees (Arcturus by 9). Dates are by today’s calendar carried backward, with the March equinox always near March 20; history books use the Julian calendar, about three weeks different by 3000 BC. Away from the Sun and through time, each star keeps a straight course at its measured speed, a fair approximation for a few hundred thousand years. The figure lines are one common choice; only the borders are official. Distances past a few hundred light-years are uncertain by a tenth or more. The Milky Way is ESO/S. Brunier’s photograph of the whole sky with its stars taken out.';
+export const HONEST = 'Stars: places, distances and motions across the sky from the Hipparcos satellite, by way of the HYG catalog (speeds toward or away from us are from other catalogs, and are missing, so taken as zero, for about 420 stars); their colors are the measured ones, strengthened a little so they show. Time is by the Sun (noon is when it is highest), so a clock can differ by an hour or more. The Moon and the five planets the eye can see are shown for this year only, since where they are depends on the year, and are placed for the middle of your device’s time zone: the planets to a small fraction of a degree, the Moon to about its own width. The Moon’s glare, which hides faint stars, is left out, and so are Saturn’s rings in its brightness. The widest views leave out the faintest stars. The air’s bending of light at the horizon is left out, and dates of dawn returns can be off by several days. Precession is one steady turn at today’s rate: good to a degree or two over a few thousand years, less beyond. Changing the year moves only the pole: the stars stay where they are now, though over 10,000 years the nearest shift by several degrees (Arcturus by 9). Dates are by today’s calendar carried backward, with the March equinox always near March 20; history books use the Julian calendar, about three weeks different by 3000 BC. Away from the Sun and through time, each star keeps a straight course at its measured speed, a fair approximation for a few hundred thousand years. The figure lines are one common choice; only the borders are official. Distances past a few hundred light-years are uncertain by a tenth or more. The Milky Way is ESO/S. Brunier’s photograph of the whole sky with its stars taken out.';
 
 export const LINKS = [['galaxy', 'The Milky Way, where these stars are'], ['compare?view=light', 'Why some stars look brighter'], ['star', 'Inside a star'], ['moon', 'The Sun, Earth and Moon'], ['about', 'Sources and accuracy']];
