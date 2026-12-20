@@ -66,9 +66,12 @@
 //   characteristic age about 240 years, true age not known; giant flare on 27 December 2004. Distance uncertain: 8.7 kpc
 //   (Bibby et al. 2008), about 28,000 light-years; others give 6 to 15 kpc.
 // - Gaia BH1: El-Badry et al. (2023): 9.6 Suns, 480 pc (1,560 light-years),
-//   the nearest known black hole. Gaia BH3: Gaia Collaboration (2024): 32.7 ±
-//   0.8 Suns, 590 pc (1,930 light-years), the heaviest known of stellar origin
-//   in the Milky Way. Neither spin is measured.
+//   the nearest known black hole until Gaia's fourth data release (ESA,
+//   "Gaia DR4: Black holes", 2 December 2026): 23 more dormant ones, the nearest
+//   Gaia BH21 at 650 light-years, the heaviest Gaia BH15 at 37.4 Suns. Gaia BH3:
+//   Gaia Collaboration (2024): 32.7 ± 0.8 Suns, 590 pc (1,930 light-years), then
+//   the heaviest known of stellar origin in the Milky Way; the same release
+//   refined it to 31 Suns. Neither spin is measured.
 // - Cygnus X-1: spin above 0.9985 (Zhao et al. 2021); mass and distance from
 //   the pairs page.
 // - GW150914: Abbott et al. (2016): 36 and 29 Suns merging into 62, spin about
@@ -289,16 +292,16 @@ export const EXAMPLES = [
   { id: 'sgr1806', kind: 'ns', flavor: 'magnetar', name: 'SGR 1806−20', sub: 'a magnetar', m: 1.4, t: 1000,
     measured: [['Spins', 'once every 7.5 seconds'], ['Magnetic field', 'one to two thousand trillion gauss'], ['Age', 'not known'], ['Mass', 'not measured; 1.4 Suns assumed'], ['Distance', 'about 28,000 light-years (uncertain)']],
     text: 'On 27 December 2004 a starquake on its surface let out, in a fifth of a second, as much energy as the Sun gives off in about 100,000 years. From across the galaxy, the flash briefly disturbed Earth’s upper atmosphere.' },
-  { id: 'gaiabh1', kind: 'bh', name: 'Gaia BH1', sub: 'the nearest known black hole', m: 9.6, a: 0,
+  { id: 'gaiabh1', kind: 'bh', name: 'Gaia BH1', sub: 'the nearest known until 2026', m: 9.6, a: 0,
     measured: [['Mass', 'about 9.6 Suns'], ['Spin', 'not known; shown as none'], ['Partner', 'a Sun-like star, every 186 days'], ['Distance', '1,560 light-years']],
-    text: 'Found in 2022 by the wobble it gives an ordinary star that orbits it, measured by the Gaia spacecraft. It gives off no light at all: nothing is falling into it. Most black holes in the galaxy are probably like this, dark and unseen.' },
+    text: 'Found in 2022 by the wobble it gives an ordinary star that orbits it, measured by the Gaia spacecraft. It gives off no light at all: nothing is falling into it. Most black holes in the galaxy are probably like this, dark and unseen. In December 2026 Gaia’s next release of data added 23 more; the nearest of them is about 650 light-years away.' },
   { id: 'cygx1', kind: 'bh', name: 'Cygnus X-1', sub: 'the first one identified', m: cygx1.m2, a: 0.998, link: 'binary?pair=cygx1',
     measured: [['Mass', `${cygx1.m2} Suns`], ['Spin', 'above 0.998 of the maximum, by one method'], ['Partner', `a blue supergiant of ${cygx1.m1} Suns`], ['Distance', 'about 7,200 light-years']],
     text: 'Feeds on the wind of a blue supergiant, and the gas glows in X-rays as it spirals in. That is how it was found, in 1964. Its spin, measured by one method from the inner edge of that disk, is close to the most a black hole can have; other methods give lower values.',
     links: [['binary?pair=cygx1', 'Cygnus X-1 and its star']] },
-  { id: 'gaiabh3', kind: 'bh', name: 'Gaia BH3', sub: 'the heaviest known in our galaxy', m: 32.7, a: 0,
-    measured: [['Mass', '32.7 ± 0.8 Suns'], ['Spin', 'not known; shown as none'], ['Partner', 'an old, metal-poor giant, every 11.6 years'], ['Distance', '1,930 light-years']],
-    text: 'Found in 2024, also by Gaia. Its partner star has very few heavy elements, which supports the idea that heavy black holes come from metal-poor stars: they lose less of their mass in winds before they collapse.' },
+  { id: 'gaiabh3', kind: 'bh', name: 'Gaia BH3', sub: 'one of the heaviest known in our galaxy', m: 31, a: 0,
+    measured: [['Mass', 'about 31 Suns (32.7 when first measured)'], ['Spin', 'not known; shown as none'], ['Partner', 'an old, metal-poor giant, every 11.6 years'], ['Distance', '1,930 light-years']],
+    text: 'Found in 2024, also by Gaia, and for two years the heaviest black hole known in the galaxy that formed from a star; one of about 37 Suns was announced in December 2026. Its partner star has very few heavy elements, which supports the idea that heavy black holes come from metal-poor stars: they lose less of their mass in winds before they collapse.' },
   { id: 'gw150914', kind: 'bh', name: 'GW150914', sub: 'the first heard in gravitational waves', m: 62, a: 0.67,
     measured: [['Mass', 'about 62 Suns, from 36 and 29'], ['Spin', 'about 0.67 of the maximum'], ['Energy given off', 'about 3 Suns, as gravitational waves'], ['Distance', 'about 1.3 billion light-years']],
     text: 'Two black holes that spiraled together and merged. The ripples in space they gave off reached LIGO on 14 September 2015: the first gravitational waves ever detected. The black hole they made is shown here.' },

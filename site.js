@@ -114,6 +114,12 @@ export const PAGES = {
     description: 'Earth and the Moon to scale on any date from 1900 to 2100, lit by the real Sun. See why the Moon has phases, why it changes size, why eclipses are rare, and watch the Moon’s shadow cross Earth in 2017, 2024 and 2027, from space and from the ground.',
     css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/active/active.css', '/src/sun/sun.css', '/src/moon/moon.css', '/src/photo.css'],
   },
+  'constellations.html': {
+    path: 'constellations', nav: 'Constellations',
+    title: 'Constellations: the night sky from anywhere, on any night · Cosmodex',
+    description: 'Every star the eye can see, from any latitude at any hour of any night, with all 88 constellations drawn on it. Watch the sky turn through the night and the year, follow the Sun through the zodiac, slide the pole star back to the pyramids, then leave the Sun and watch Orion fall apart.',
+    css: ['/src/event.css', '/src/galaxy/galaxy.css', '/src/active/active.css', '/src/sun/sun.css', '/src/sky/sky.css'],
+  },
   'birth.html': {
     path: 'birth', nav: 'How stars are born',
     title: 'How stars are born: from cold cloud to first light · Cosmodex',

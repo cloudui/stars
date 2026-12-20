@@ -1,0 +1,538 @@
+// Constellations: the real sky, every star the eye can see, from a place on Earth at a date and an hour, with
+// the 88 constellations drawn on it. A list of things to see sets the view up for one idea at a time: the sky
+// turning through the night and through the year, the Sun's path, another latitude, the drifting pole, and two
+// that leave the ground (the figures seen from somewhere else, and at another time).
+//
+// Address: ?c=<constellation, e.g. Ori>&f=<night|year|zodiac|lat|pole|depth|motion>&d=<month-day, 01-14>
+// &h=<hour, 0 to 24>&lat=<degrees>&y=<year, negative for BC>&away=<light-years>&kyr=<thousand years>
+// &w=<view width in degrees>, &az=&alt= (from the ground) or &ra=&dec= (free of it), and &off=<l, n, g, d: lines,
+// names, ground, daylight> and &on=b (borders). d is the evening the night begins on, so d=03-21&h=1 is 1 am on March 22.
+
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/instrument-sans';
+import '../chrome.js';
+
+import * as THREE from 'three';
+import { fadeWhenMore } from '../fade.js';
+import * as A from './astro.js';
+import {
+  createSky, frames, daylight, caption, vitals, conNow, conFacts, bestDay, placeNow, starText, whenText, fitFov, feature,
+  WHOLE, FEATURES, FACTS, HONEST, LINKS, ORIGINS, NOW_YEAR, FOV_LO, FOV_HI, YEAR_LO, YEAR_HI, KYR, AWAY_HI, LIMIT,
+  clamp, dateText, hourText, yearText, latText, two,
+} from './model.js';
+import { buildSky, drawOverlay, drawUp, drawDepth, upFrame } from './stage.js';
+
+const $ = (id) => document.getElementById(id);
+const phone = matchMedia('(max-width: 860px)');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const log10 = Math.log10, RAD = Math.PI / 180;
+
+// ---------- state ----------
+
+// Today as a day of the page's 365-day year (February 29 counts as the 28th).
+const todayDay = () => { const t = new Date(); return A.dayOf(t.getMonth(), Math.min(t.getDate(), t.getMonth() === 1 ? 28 : 31)); };
+const want = {
+  day: todayDay(), hour: 22, lat: 40, year: NOW_YEAR, away: 0, kyr: 0,
+  feature: null, con: null, lines: true, names: true, borders: false, daylight: true,
+  cam: { mode: 'ground', lon: 180, lat: 44, fov: 105, follow: null },
+};
+try { const saved = Number(localStorage.getItem('cosmodex.lat')); if (localStorage.getItem('cosmodex.lat') !== null && Number.isFinite(saved)) want.lat = clamp(saved, -90, 90); } catch { /* private mode */ }
+let sky = null, body = null, fr = frames(want), playing = false, dirty = true, star = -1, hover = null, hoverObject = null;
+const spaceView = () => want.feature === 'depth' || want.feature === 'motion';
+const con = () => (sky && want.con ? sky.con(want.con) : null);
+
+$('honest').textContent = HONEST;
+$('know').innerHTML = FACTS.map((f) => `<li>${f}</li>`).join('');
+$('links').innerHTML = `${LINKS.map(([href, text]) => `<a href="${href}">${text}</a>`).join(' · ')}.`;
+$('ladder').innerHTML = [WHOLE, ...FEATURES].map((p) => `<li><button type="button" data-id="${p.id ?? ''}" aria-pressed="false"><span>${p.name}</span><small>${p.size}</small></button></li>`).join('');
+
+// "Leave the Sun" is finer near the start, where the nearest stars do all their moving.
+const awayOf = (v) => AWAY_HI * (v / 1000) ** 2.2, awayTo = (ly) => Math.round(1000 * (ly / AWAY_HI) ** (1 / 2.2));
+/** Where the viewpoint is, in parsecs from the Sun: off to one side of the chosen figure. */
+function eyeNow() {
+  const c = con();
+  if (!spaceView() || !c || want.away <= 0) return [0, 0, 0];
+  const side = A.norm(A.cross([0, 0, 1], c.center));
+  return side.map((v) => v * want.away / A.LY);
+}
+const kyrNow = () => (spaceView() ? want.kyr : 0);
+
+// ---------- the panels ----------
+
+let shownText = '', cardKey = '', factsKey = '';
+function card() {
+  const c = con();
+  if (!c) return;
+  if (cardKey !== c.id) {
+    cardKey = c.id;
+    $('cName').textContent = c.name;
+    $('cSub').textContent = `${c.means[0].toUpperCase()}${c.means.slice(1)} · ${c.gen} (${c.id}) · ${ORIGINS[c.by].name.replace(/^The /, 'the ')}`;
+    $('cText').textContent = c.story;
+    $('cSite').innerHTML = c.objects.length ? `<h4>In it, on this site</h4><ul class="onSite">${c.objects.map((o) => `<li data-id="${o.id}"><b>${o.name}</b>${o.eye ? '' : ' <i>needs a telescope</i>'}<small>${o.sub}</small><span>${o.links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(' · ')}</span></li>`).join('')}</ul>` : '';
+    for (const b of $('allList').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === c.id));
+  }
+  const key = `${c.id}|${want.year}`;
+  if (factsKey !== key) {
+    factsKey = key;
+    $('cFacts').innerHTML = conFacts(sky, c, want).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  }
+  $('cNow').textContent = spaceView() ? 'Seen from off the Earth: no horizon, no hour.' : conNow(sky, c, want, fr);
+}
+
+const DIALS = {
+  hour: { ctl: 'ctlHour', rate: 1.4 }, day: { ctl: 'ctlDay', rate: 13 }, lat: { ctl: 'ctlLat', rate: 9 },
+  year: { ctl: 'ctlYear', rate: 420 }, away: { ctl: 'ctlAway', rate: 0.085 }, kyr: { ctl: 'ctlKyr', rate: 14 },
+};
+function shownDials() {
+  if (spaceView()) return ['away', 'kyr'];
+  if (want.feature === 'pole') return ['year'];
+  if (want.cam.mode === 'chart') return ['day', 'year'];
+  return ['hour', 'day', 'lat', 'year'];
+}
+
+function render() {
+  fr = frames(want);
+  const F = feature(want.feature);
+  for (const li of $('ladder').children) li.firstChild.setAttribute('aria-pressed', String(li.firstChild.dataset.id === (want.feature ?? '')));
+  const dials = shownDials();
+  for (const [id, d] of Object.entries(DIALS)) { $(d.ctl).hidden = !dials.includes(id); $(d.ctl).classList.toggle('run', id === F.dial); }
+  $('hour').value = want.hour; $('hourOut').textContent = hourText(want.hour);
+  $('day').value = want.day; $('dayOut').textContent = dateText(want.day);
+  // From the ground the slider is the evening the night begins on: after midnight the date above is the next day's.
+  $('dayName').textContent = want.cam.mode === 'ground' ? 'Night of' : 'Date';
+  $('lat').value = want.lat; $('latOut').textContent = latText(want.lat);
+  $('year').value = want.year; $('yearOut').textContent = yearText(want.year);
+  $('away').value = awayTo(want.away); $('awayOut').textContent = want.away < 0.5 ? 'at the Sun' : `${two(want.away)} light-years`;
+  $('kyr').value = want.kyr; $('kyrOut').textContent = Math.abs(want.kyr) < 0.5 ? 'now' : `${Math.abs(Math.round(want.kyr * 1000)).toLocaleString('en-US')} ${want.kyr > 0 ? 'ahead' : 'ago'}`;
+  for (const b of $('show').children) {
+    const k = b.dataset.k, on = k === 'ground' ? want.cam.mode === 'ground' : want[k];
+    b.setAttribute('aria-pressed', String(on));
+    b.disabled = (k === 'ground' && spaceView()) || (k === 'daylight' && want.cam.mode !== 'ground');
+  }
+  $('play').textContent = playing ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', String(playing));
+  $('play').title = `Runs ${({ hour: 'the hours of the night', day: 'the nights of the year', lat: 'the latitude, from pole to pole', year: 'the centuries', away: 'the viewpoint away from the Sun', kyr: 'the stars forward in time' })[F.dial]}`;
+  $('name').textContent = F.title;
+  $('lit').textContent = spaceView() ? (want.away > 0.5 || !want.kyr ? 'Off the Earth, among the stars' : `${Math.round(Math.abs(want.kyr) * 1000).toLocaleString('en-US')} years ${want.kyr > 0 ? 'from now' : 'ago'}`) : want.cam.mode === 'chart' ? `${dateText(Math.floor(want.day))} · ${yearText(want.year)}` : `${whenText(want)} · ${latText(want.lat)}${want.year === NOW_YEAR ? '' : ` · ${yearText(want.year)}`}`;
+  if (sky) {
+    $('then').textContent = caption(sky, want, fr, con(), { eye: eyeNow() });
+    $('vitals').innerHTML = vitals(sky, want, fr).map(([k, a, b]) => `<div><dt>${k}</dt><dd>${a}<small>${b}</small></dd></div>`).join('');
+    card();
+  }
+  if (shownText !== String(want.feature)) {
+    shownText = String(want.feature);
+    // On a phone the list is a row of chips: bring the chosen one into view.
+    if (phone.matches) $('ladder').querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    $('what').textContent = F.what;
+    $('text').textContent = F.text;
+    $('facts').innerHTML = F.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  }
+  address();
+  dirty = true;
+}
+
+let addressTimer = 0;
+function address() {
+  clearTimeout(addressTimer);
+  addressTimer = setTimeout(() => {
+    const q = new URLSearchParams(), c = want.cam, [m, d] = A.monthDay(want.day), two2 = (v) => String(v).padStart(2, '0');
+    if (want.con) q.set('c', want.con);
+    if (want.feature) q.set('f', want.feature);
+    q.set('d', `${two2(m + 1)}-${two2(d)}`); q.set('h', String(Math.round((want.hour % 24) * 100) / 100)); q.set('lat', String(want.lat));
+    if (want.year !== NOW_YEAR) q.set('y', String(Math.round(want.year)));
+    if (spaceView()) { if (want.away > 0) q.set('away', String(Math.round(want.away))); if (want.kyr) q.set('kyr', String(Math.round(want.kyr))); }
+    q.set('w', String(Math.round(c.fov)));
+    if (!c.follow) { q.set(c.mode === 'ground' ? 'az' : 'ra', String(Math.round(A.wrap(c.lon)))); q.set(c.mode === 'ground' ? 'alt' : 'dec', String(Math.round(c.lat))); }
+    const off = `${want.lines ? '' : 'l'}${want.names ? '' : 'n'}${c.mode === 'ground' || F_CHART.has(want.feature) ? '' : 'g'}${want.daylight ? '' : 'd'}`;
+    if (off) q.set('off', off);
+    if (want.borders) q.set('on', 'b');
+    const url = new URL(location.href); url.search = q.toString();
+    history.replaceState(null, '', url);
+  }, 250);
+}
+const F_CHART = new Set(['zodiac', 'pole', 'depth', 'motion']);
+
+// ---------- choosing ----------
+
+/** Turn the view to a J2000 direction, keeping the kind of view. */
+function lookAt(d, fov) {
+  const c = want.cam;
+  c.follow = null;
+  if (c.mode === 'ground') { const [az, alt] = A.azAlt(A.apply(fr.JH, d)); c.lon = az; c.lat = clamp(alt, -60, 89); } else { const [ra, dec] = A.lonLat(d); c.lon = ra; c.lat = dec; }
+  if (fov) c.fov = clamp(fov, FOV_LO, FOV_HI);
+}
+function select(id, fly = true) {
+  const c = sky?.con(id);
+  if (!c) return;
+  want.con = c.id; star = -1;
+  if (spaceView()) want.cam.fov = fitFov(c);
+  else if (fly && want.cam.follow !== 'sun' && want.feature !== 'pole') lookAt(c.center, Math.max(fitFov(c), want.cam.mode === 'ground' ? 58 : 0));
+  render();
+}
+function setFeature(id) {
+  const F = feature(id), was = want.feature;
+  want.feature = F.id; playing = false; star = -1;
+  if (!spaceView()) { want.away = 0; want.kyr = 0; }
+  const c = want.cam, north = want.lat >= 0;
+  c.mode = F.cam.mode; c.follow = F.cam.follow ?? null;
+  if (F.hour) want.hour = F.hour;
+  if (c.mode === 'ground') {
+    c.lon = F.cam.az === 'pole' ? (north ? 0 : 180) : F.cam.az === 'away' ? (north ? 180 : 0) : (north ? F.cam.az : A.wrap(F.cam.az + 180));
+    c.lat = F.cam.alt === 'pole' ? clamp(Math.abs(want.lat), 22, 68) : F.cam.alt;
+    c.fov = F.cam.fov;
+  } else if (c.follow === 'con') {
+    if (!want.con || (was !== 'depth' && was !== 'motion' && F.cam.con)) want.con = F.cam.con;
+    c.fov = fitFov(sky.con(want.con));
+  } else { if (F.cam.ra !== undefined) { c.lon = F.cam.ra; c.lat = F.cam.dec; } c.fov = F.cam.fov; }
+  render();
+}
+/** Put a constellation where it is best seen: the evening it stands highest at 9 pm. The latitude is kept unless it barely rises there. */
+function best() {
+  const c = con();
+  if (!c) return;
+  if (spaceView() || want.feature === 'zodiac' || want.feature === 'pole') { want.feature = null; want.away = 0; want.kyr = 0; }
+  want.cam.mode = 'ground'; want.cam.follow = null; playing = false;
+  want.day = bestDay(c.center, want.year); want.hour = 21;
+  fr = frames(want);
+  const p = placeNow(c.center, want, fr);
+  if (p.top < 15) { want.lat = Math.round(clamp(p.dec + (p.dec > 0 ? -35 : 35), -90, 90)); fr = frames(want); }
+  lookAt(c.center, Math.max(fitFov(c), 62));
+  render();
+}
+
+$('ladder').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setFeature(b.dataset.id || null); });
+$('best').addEventListener('click', best);
+$('play').addEventListener('click', () => { playing = !playing; if (playing) restart(); render(); });
+$('tonight').addEventListener('click', () => {
+  Object.assign(want, { day: todayDay(), hour: 22, year: NOW_YEAR, away: 0, kyr: 0 });
+  playing = false; render();
+});
+/** Play starts over when the slider is already at its end. */
+function restart() {
+  const d = feature(want.feature).dial;
+  if (d === 'away' && want.away >= AWAY_HI - 1) want.away = 0;
+  if (d === 'kyr' && want.kyr >= KYR - 0.5) want.kyr = -KYR;
+  if (d === 'lat' && want.lat <= -89.5) want.lat = 90;
+  if (d === 'year' && want.year >= YEAR_HI - 1) want.year = YEAR_LO;
+}
+const onInput = (id, set) => $(id).addEventListener('input', () => { playing = false; set(Number($(id).value)); render(); });
+onInput('hour', (v) => { want.hour = v; });
+onInput('day', (v) => { want.day = v; });
+onInput('lat', (v) => { want.lat = v; try { localStorage.setItem('cosmodex.lat', String(v)); } catch { /* private mode */ } });
+onInput('year', (v) => { want.year = Math.abs(v - NOW_YEAR) < 30 ? NOW_YEAR : v; });
+onInput('away', (v) => { want.away = awayOf(v); });
+onInput('kyr', (v) => { want.kyr = v; });
+$('show').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const k = b.dataset.k;
+  if (k === 'ground') {
+    // The same direction stays in the middle; only what counts as "up" changes.
+    const c = want.cam, d = centerJ();
+    if (c.mode === 'ground') { c.mode = 'chart'; const [ra, dec] = A.lonLat(d); c.lon = ra; c.lat = dec; } else {
+      if (F_CHART.has(want.feature)) want.feature = null;
+      c.mode = 'ground'; c.follow = null; const [az, alt] = A.azAlt(A.apply(fr.JH, d)); c.lon = az; c.lat = clamp(alt, -30, 89);
+    }
+  } else want[k] = !want[k];
+  render();
+});
+
+function allList() {
+  const groups = Object.entries(ORIGINS).map(([key, o]) => {
+    const list = sky.cons.filter((c) => c.by === key).sort((a, b) => a.name.localeCompare(b.name));
+    return `<p class="groupName">${o.name} <span>${list.length}</span></p><p class="hint">${o.note}</p><div class="places">${list.map((c) => `<button type="button" data-id="${c.id}" aria-pressed="false" title="${c.name}: ${c.means}">${c.name}</button>`).join('')}</div>`;
+  });
+  $('allList').innerHTML = groups.join('');
+}
+$('allList').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) select(b.dataset.id); });
+$('cSite').addEventListener('pointerover', (e) => { const li = e.target.closest('li'); hoverObject = li ? sky.objects.find((o) => o.id === li.dataset.id) : null; dirty = true; });
+$('cSite').addEventListener('pointerleave', () => { hoverObject = null; dirty = true; });
+
+// ---------- the sky ----------
+
+const stage = $('stage'), ctx = stage.getContext('2d');
+const renderer = new THREE.WebGLRenderer({ canvas: $('sky'), antialias: false });
+renderer.setClearColor(0x03040a);
+const scene = new THREE.Scene(), flat = new THREE.Camera();
+
+let W = 0, H = 0, dpr = 1;
+const box = { cx: 0, cy: 0, U: 100, x0: 0, x1: 0, top: 0, bottom: 0 };
+const up = $('up'), upG = up.getContext('2d'), depth = $('depth'), depthG = depth.getContext('2d');
+const sized = new Map();
+function fitCanvas(c, g) {
+  const r = c.getBoundingClientRect(), key = `${Math.round(r.width)}x${Math.round(r.height)}x${dpr}`;
+  if (!r.width || sized.get(c) === key) return;
+  sized.set(c, key);
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function place() {
+  const dock = document.querySelector('.dock').getBoundingClientRect();
+  let x0, x1, y0, y1;
+  if (phone.matches) {
+    const top = document.querySelector('.sheetTabs')?.getBoundingClientRect().bottom ?? 150;
+    $('ladderBox').style.setProperty('--ladderBottom', `${Math.round(innerHeight - dock.top + 8)}px`);
+    x0 = 0; x1 = W; y0 = top + 6; y1 = dock.top - 62;
+  } else {
+    x0 = $('ladderBox').getBoundingClientRect().right + 4;
+    x1 = $('panel').getBoundingClientRect().left - 10;
+    y0 = 20; y1 = dock.top - 30;
+  }
+  document.body.style.setProperty('--dockH', `${Math.round(dock.height)}px`);
+  Object.assign(box, { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, x0, x1, top: y0, bottom: y1 + 8 });
+  box.U = Math.max(60, Math.min((x1 - x0) / 2, (y1 - y0) / 2));
+  fitCanvas(up, upG); fitCanvas(depth, depthG);
+  dirty = true;
+}
+function resize() {
+  dpr = Math.min(devicePixelRatio, 2);
+  W = innerWidth; H = innerHeight;
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(W, H, false);
+  stage.width = Math.round(W * dpr); stage.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  place();
+}
+addEventListener('resize', resize);
+phone.addEventListener('change', place);
+new ResizeObserver(place).observe(up);
+new ResizeObserver(place).observe(document.querySelector('.dock'));
+$('all').addEventListener('toggle', () => { dirty = true; });
+
+// The view: a direction in the middle (in the horizon's frame from the ground, among the stars when free of it)
+// and a width in degrees across the free space. It glides to where the controls say.
+const now = { mode: 'ground', c: A.unit(90 - want.cam.lon, want.cam.lat), logFov: log10(want.cam.fov) };
+let fade = 1, view = null;
+/** The direction the controls want in the middle, in the wanted mode's frame. */
+function target() {
+  const c = want.cam, who = con();
+  if (c.follow === 'sun') return fr.sunJ;
+  if (c.follow === 'con' && who) {
+    if (want.feature === 'motion') return A.norm(who.stars.map((i) => A.seen(sky.S, i, eyeNow(), kyrNow())[0]).reduce((t, v) => [t[0] + v[0], t[1] + v[1], t[2] + v[2]], [0, 0, 0]));
+    // Keep looking at one point in space: the figure's direction, at the middle distance of its stars.
+    const ds = who.stars.filter((i) => !sky.S.far[i]).map((i) => sky.S.dist[i]).sort((a, b) => a - b), mid = ds[ds.length >> 1] ?? 100, eye = eyeNow();
+    return A.norm(who.center.map((v, j) => v * mid - eye[j]));
+  }
+  return c.mode === 'ground' ? A.unit(90 - c.lon, c.lat) : A.unit(c.lon, c.lat);
+}
+/** The middle of the view as a J2000 direction. */
+function centerJ() { return now.mode === 'ground' ? A.apply(A.transpose(fr.JH), now.c) : now.c; }
+function snap() { now.mode = want.cam.mode; now.c = target(); now.logFov = log10(want.cam.fov); }
+
+function aim(dt) {
+  const ease = still ? 1 : 1 - Math.exp(-dt * 5.5), c = want.cam;
+  let moving = false;
+  if (now.mode !== c.mode) {
+    fade -= dt * 5; moving = true;
+    if (fade <= 0 || still) { fade = still ? 1 : 0; snap(); }
+  } else {
+    if (fade < 1) { fade = Math.min(1, fade + dt * 4); moving = true; }
+    const t = target(), gap = A.sep(now.c, t);
+    if (gap > 0.01) { now.c = A.norm(now.c.map((v, j) => v + (t[j] - v) * (gap > 150 ? 1 : ease))); moving = true; } else now.c = t;
+    const lf = log10(c.fov);
+    if (Math.abs(now.logFov - lf) > 1e-4) { now.logFov += (lf - now.logFov) * ease; moving = true; } else now.logFov = lf;
+  }
+  const [lon, lat] = A.lonLat(now.c), V = A.look(lon, lat), ground = now.mode === 'ground';
+  const fov = 10 ** now.logFov, scale = A.scaleFor(fov, 2 * box.U);
+  view = { V, M: ground ? A.mul(V, fr.JH) : V, JH: fr.JH, scale, fov, ground, cx: box.cx, cy: box.cy };
+  return moving;
+}
+/** The J2000 direction under a point of the screen. */
+function dirAt(x, y) { return A.apply(A.transpose(view.M), A.unproject((x - view.cx) / view.scale, -(y - view.cy) / view.scale)); }
+function screenOf(d) {
+  const v = A.apply(view.M, d);
+  if (v[2] < -0.9) return null;
+  const k = 2 * view.scale / (1 + v[2]);
+  return [view.cx + v[0] * k, view.cy - v[1] * k];
+}
+
+// ---------- pointing, turning, zooming ----------
+
+const tip = $('tip');
+/** What is under a point: an object of the site's, a star, and the constellation. */
+function under(x, y) {
+  const eye = eyeNow(), kyr = kyrNow(), moved = Math.hypot(...eye) > 0.01 || kyr !== 0, { S } = sky;
+  let ob = null, od = 13;
+  for (const o of sky.objects) { const p = sky.objectShown(o, kyr) ? screenOf(sky.objectDir(o, eye, kyr)) : null; if (!p) continue; const d = Math.hypot(p[0] - x, p[1] - y); if (d < od) { od = d; ob = o; } }
+  let st = -1, sd = 1e9;
+  const here = dirAt(x, y), reach = Math.cos(Math.min(40, (10 ** now.logFov) / 12) * RAD), lim = view.ground && want.daylight ? daylight(fr.sunAlt).limit : LIMIT;
+  for (let i = 0; i < sky.n; i++) {
+    const d = moved ? A.seen(S, i, eye, kyr)[0] : sky.dir(i);
+    if (A.dot(d, here) < reach || S.mag[i] > lim) continue;
+    const p = screenOf(d); if (!p) continue;
+    // A brighter star wins over a slightly nearer faint one.
+    const score = Math.hypot(p[0] - x, p[1] - y) + S.mag[i] * 1.4;
+    if (score < sd && Math.hypot(p[0] - x, p[1] - y) < 14) { sd = score; st = i; }
+  }
+  const [ra, dec] = A.lonLat(here);
+  return { ob, star: st, con: moved ? null : sky.con(sky.find(ra, dec)), eye, kyr };
+}
+function showTip(x, y, u) {
+  let html = '';
+  if (u.ob) html = `<b>${u.ob.name}</b><span>${u.ob.sub}</span><i>On this site: ${u.ob.links[0][1].toLowerCase().startsWith('inside') ? u.ob.links[0][1] : 'click for its pages'}</i>`;
+  else if (u.star >= 0) { const t = starText(sky, u.star, u.eye, u.kyr); html = `<b>${t.name}</b>${t.also ? `<em>${t.also}</em>` : ''}${t.lines.map((l) => `<span>${l}</span>`).join('')}`; }
+  else if (u.con) html = `<b>${u.con.name}</b><span>${u.con.means}</span>`;
+  tip.hidden = !html;
+  if (!html) return;
+  tip.innerHTML = html;
+  const r = tip.getBoundingClientRect();
+  // Beside the pointer, and kept off the panel: it flips to the pointer's left where it would run under it.
+  const right = phone.matches ? W - 8 : box.x1;
+  tip.style.left = `${clamp(x + 16 + r.width > right ? x - 16 - r.width : x + 16, 8, W - r.width - 8)}px`; tip.style.top = `${clamp(y + 18, 8, H - r.height - 8)}px`;
+}
+
+const pointers = new Map();
+let pinch = 0, travel = 0, hoverAt = null, tipTimer = 0;
+function zoom(k) { want.cam.fov = clamp(want.cam.fov * k, FOV_LO, FOV_HI); now.logFov = log10(want.cam.fov); render(); }
+stage.addEventListener('pointerdown', (e) => { pointers.set(e.pointerId, [e.clientX, e.clientY]); stage.setPointerCapture(e.pointerId); pinch = 0; travel = 0; tip.hidden = true; });
+stage.addEventListener('pointermove', (e) => {
+  const was = pointers.get(e.pointerId);
+  if (!was) { if (e.pointerType === 'mouse') hoverAt = [e.clientX, e.clientY]; return; }
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) zoom(pinch / d);
+    pinch = d; travel = 99;
+    return;
+  }
+  const dx = e.clientX - was[0], dy = e.clientY - was[1];
+  travel += Math.abs(dx) + Math.abs(dy);
+  if (travel < 5 || !view) return;
+  // Dragging lets go of whatever the view was following, and turns it by as much as the pointer moved on the sky.
+  const c = want.cam, k = 1 / (view.scale * RAD);
+  if (c.follow) { const [lon, lat] = A.lonLat(now.c); c.follow = null; c.lon = c.mode === 'ground' ? 90 - lon : lon; c.lat = lat; }
+  const turn = dx * k / Math.max(0.3, Math.cos(c.lat * RAD));
+  c.lon = A.wrap(c.lon + (c.mode === 'ground' ? -turn : turn));
+  c.lat = clamp(c.lat + dy * k, c.mode === 'ground' ? -40 : -89.5, 89.5);
+  now.c = target();
+  render();
+});
+stage.addEventListener('pointerup', (e) => {
+  const had = pointers.delete(e.pointerId); pinch = 0;
+  if (!had || travel >= 5 || !sky || !view) return;
+  const u = under(e.clientX, e.clientY);
+  const id = u.ob?.con ?? (u.star >= 0 && !u.ob ? sky.cons[sky.S.con[u.star]]?.id : null) ?? u.con?.id;
+  if (id && id !== want.con && !(spaceView() && !u.ob && u.star < 0)) select(id, false);
+  star = u.star;
+  render();
+  if (u.ob || u.star >= 0 || e.pointerType !== 'mouse') {
+    showTip(e.clientX, e.clientY, u);
+    clearTimeout(tipTimer);
+    if (e.pointerType !== 'mouse') tipTimer = setTimeout(() => { tip.hidden = true; }, 4000);
+  }
+  if (u.ob) { const li = $('cSite').querySelector(`li[data-id="${u.ob.id}"]`); if (li) { li.classList.add('flash'); setTimeout(() => li.classList.remove('flash'), 1600); if (!phone.matches) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+});
+stage.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); pinch = 0; });
+stage.addEventListener('pointerleave', () => { hoverAt = null; if (hover) { hover = null; dirty = true; } tip.hidden = true; });
+// A trackpad pinch arrives as a wheel event with ctrlKey set and much smaller numbers than a scroll.
+stage.addEventListener('wheel', (e) => { e.preventDefault(); zoom(10 ** (clamp(e.deltaY, -120, 120) * (e.ctrlKey ? 0.004 : 0.0012))); }, { passive: false });
+
+// The chart of when it is up: drag to set the date and the hour together.
+{
+  let held = false;
+  const move = (e) => { const r = up.getBoundingClientRect(), F = upFrame(r.width, r.height); playing = false; want.day = F.dayAt(e.clientX - r.left); want.hour = Math.round(F.hourAt(e.clientY - r.top) * 10) / 10; render(); };
+  up.addEventListener('pointerdown', (e) => { held = true; up.setPointerCapture(e.pointerId); move(e); });
+  up.addEventListener('pointermove', (e) => { if (held) move(e); });
+  for (const type of ['pointerup', 'pointercancel']) up.addEventListener(type, () => { held = false; });
+}
+
+// ---------- the loop ----------
+
+let last = 0, drawnDepth = '';
+function frame(ms) { draw(ms); requestAnimationFrame(frame); }
+function draw(ms) {
+  const sec = ms / 1000, dt = Math.min(0.05, sec - last || 0.016);
+  last = sec;
+  if (!sky) return;
+  if (playing) {
+    const d = feature(want.feature).dial, rate = DIALS[d].rate * dt;
+    if (d === 'hour') { want.hour += rate; if (want.hour >= 36) { want.hour -= 24; want.day = (want.day + 1) % 365; } }
+    if (d === 'day') want.day = (want.day + rate) % 365;
+    if (d === 'lat') { want.lat = Math.max(-90, want.lat - rate); if (want.lat <= -90) playing = false; }
+    if (d === 'year') { want.year = Math.min(YEAR_HI, want.year + rate); if (want.year >= YEAR_HI) playing = false; }
+    if (d === 'away') { want.away = awayOf(Math.min(1000, awayTo(want.away) + Math.max(1, rate * 1000))); if (want.away >= AWAY_HI - 0.5) playing = false; }
+    if (d === 'kyr') { want.kyr = Math.min(KYR, want.kyr + rate); if (want.kyr >= KYR) playing = false; }
+    render();
+  }
+  const moving = aim(dt), eye = eyeNow(), kyr = kyrNow(), light = view.ground && want.daylight ? daylight(fr.sunAlt) : { day: 0, twilight: 0, limit: LIMIT };
+  body.update({ ...view, W, H, dpr, eye, kyr, ground: view.ground ? 1 : 0, sunH: fr.sunH, day: light.day, twilight: light.twilight, limit: light.limit, time: still ? 0 : sec % 1000 });
+  renderer.render(scene, flat);
+
+  if (hoverAt && !pointers.size) {
+    const u = under(hoverAt[0], hoverAt[1]);
+    if ((u.con ?? null) !== hover) { hover = u.con ?? null; dirty = true; }
+    showTip(hoverAt[0], hoverAt[1], u);
+    stage.style.cursor = u.ob || u.star >= 0 || u.con ? 'pointer' : '';
+    hoverAt = null;
+  }
+  if (dirty || moving) {
+    ctx.clearRect(0, 0, W, H);
+    drawOverlay(ctx, {
+      W, H, box, sky, s: want, fr, M: view.M, JH: fr.JH, scale: view.scale, fov: view.fov, ground: view.ground, eye, kyr,
+      moved: Math.hypot(...eye) > 0.01 || kyr !== 0, sel: con(), hover: hover === con() ? null : hover, hoverObject, star, dayAmt: light.day, phone: phone.matches,
+    });
+    if (fade < 1) { ctx.fillStyle = `rgba(3,4,10,${1 - fade})`; ctx.fillRect(0, 0, W, H); }
+  }
+  if (dirty) {
+    dirty = false;
+    const c = con(), ur = up.getBoundingClientRect(), dr = depth.getBoundingClientRect();
+    if (c && ur.width) drawUp(upG, ur.width, ur.height, dpr, sky, c, want);
+    const key = `${c?.id}|${Math.round(want.away)}|${dr.width}`;
+    if (c && dr.width && key !== drawnDepth) { drawnDepth = key; drawDepth(depthG, dr.width, dr.height, sky, c, null); }
+  }
+}
+
+// ---------- start ----------
+
+resize();
+render();
+fadeWhenMore(document.querySelector('.about'));
+
+fetch('skydata/stars.bin').then((r) => r.arrayBuffer()).then((buffer) => {
+  sky = createSky(buffer);
+  body = buildSky(scene, sky, () => { dirty = true; });
+  allList();
+  fr = frames(want);
+
+  const q = new URLSearchParams(location.search), num = (k) => (q.has(k) && q.get(k) !== '' && Number.isFinite(Number(q.get(k))) ? Number(q.get(k)) : null);
+  const dm = /^(\d\d)-(\d\d)$/.exec(q.get('d') ?? '');
+  if (dm && +dm[1] >= 1 && +dm[1] <= 12) want.day = clamp(A.dayOf(+dm[1] - 1, +dm[2]), 0, 364);
+  if (num('h') !== null) { const h = ((num('h') % 24) + 24) % 24; want.hour = h < 12 ? h + 24 : h; }
+  if (num('lat') !== null) want.lat = clamp(num('lat'), -90, 90);
+  if (num('y') !== null) want.year = clamp(num('y'), YEAR_LO, YEAR_HI);
+  fr = frames(want);
+  if (sky.con(q.get('c'))) want.con = q.get('c');
+  if (FEATURES.some((f) => f.id === q.get('f'))) setFeature(q.get('f'));
+  // A view that brings its own figure (Orion, the Great Bear) gives way to the one the link names.
+  if (sky.con(q.get('c')) && want.con !== q.get('c')) { want.con = q.get('c'); if (spaceView()) want.cam.fov = fitFov(con()); }
+  if (spaceView()) { if (num('away') !== null) want.away = clamp(num('away'), 0, AWAY_HI); if (num('kyr') !== null) want.kyr = clamp(num('kyr'), -KYR, KYR); }
+  const off = q.get('off') ?? '';
+  want.lines = !off.includes('l'); want.names = !off.includes('n'); want.daylight = !off.includes('d'); want.borders = (q.get('on') ?? '').includes('b');
+  if (off.includes('g') && want.cam.mode === 'ground') want.cam.mode = 'chart';
+  if (!want.con) {
+    // Open on the best-known figure that is well up in the direction the view faces.
+    const upNow = sky.cons.map((c) => ({ c, p: placeNow(c.center, want, fr) })).filter((x) => x.p.alt > 15 && sky.S.mag[x.c.brightest] < 2.6);
+    const facing = upNow.filter((x) => Math.abs(A.fold(x.p.az - want.cam.lon)) < 50).sort((a, b) => sky.S.mag[a.c.brightest] - sky.S.mag[b.c.brightest])[0] ?? upNow[0];
+    want.con = (FEATURES.find((f) => f.id === want.feature)?.cam.con) ?? facing?.c.id ?? 'UMa';
+    if (want.cam.mode === 'chart' && !want.cam.follow && want.feature !== 'pole') { const [ra, dec] = A.lonLat(sky.con(want.con).center); want.cam.lon = ra; want.cam.lat = dec; }
+  } else if (!q.has('f') && num('az') === null && num('ra') === null) lookAt(sky.con(want.con).center, Math.max(fitFov(sky.con(want.con)), 58));
+  const c = want.cam;
+  if (num('w') !== null) c.fov = clamp(num('w'), FOV_LO, FOV_HI);
+  if (c.mode === 'ground' && num('az') !== null) { c.follow = null; c.lon = num('az'); c.lat = clamp(num('alt') ?? c.lat, -40, 89.5); }
+  if (c.mode === 'chart' && num('ra') !== null) { c.follow = null; c.lon = num('ra'); c.lat = clamp(num('dec') ?? 0, -89.5, 89.5); }
+  snap();
+  render();
+});
+requestAnimationFrame(frame);
+
+window.__sky = {
+  set(o) { const { cam, feature: f, con: c, ...rest } = o; if (f !== undefined) setFeature(f); Object.assign(want, rest); if (c) select(c); if (cam) Object.assign(want.cam, cam); render(); },
+  select, setFeature, best,
+  get state() { return { ...want, cam: { ...want.cam }, playing, star, when: whenText(want), sunAlt: fr.sunAlt }; },
+  get view() { return view; },
+  get sky() { return sky; },
+  get body() { return body; },
+  renderer,
+  /** Skip the glide and the fade: be where the controls say, now. */
+  jump() { snap(); fade = 1; dirty = true; },
+  /** Draw one frame by hand (the preview pane's own frames can stall). */
+  frame: draw,
+};

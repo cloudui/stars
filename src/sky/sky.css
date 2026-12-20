@@ -1,0 +1,73 @@
+/* Constellations. Builds on the active Sun page's styles (body.sol) and everything under them. */
+body.night #stage { cursor: grab; touch-action: none; }
+body.night #stage:active { cursor: grabbing; }
+body.night .odd { min-height: 6.5em; }
+body.night .mass { flex: 1 1 130px; }
+body.night .mass output { font-variant-numeric: tabular-nums; }
+body.night .mass[hidden] { display: none; }
+/* The slider Play runs is the one marked. */
+body.night .mass.run > span::before { content: '▸ '; color: var(--gold); }
+body.night #show button:disabled { opacity: 0.35; cursor: default; }
+body.night #tonight { white-space: nowrap; }
+
+/* What is under the pointer. */
+.skyTip {
+  position: fixed; z-index: 6; pointer-events: none; max-width: 270px; padding: 8px 11px;
+  background: rgba(8, 11, 24, 0.88); border: 1px solid var(--line); border-radius: var(--r);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 12.5px; line-height: 1.4; color: var(--dim);
+}
+.skyTip b { display: block; color: var(--bone); font: 500 15px/1.25 var(--serif); }
+.skyTip em { display: block; font-style: normal; color: var(--faint); }
+.skyTip span { display: block; }
+.skyTip i { display: block; font-style: normal; color: var(--gold); margin-top: 2px; }
+
+/* The chosen constellation. */
+body.night #card h2 { font: 500 24px/1.15 var(--serif); font-variation-settings: 'opsz' 60; color: var(--bone); margin: 0; }
+body.night #cSub { margin-top: 3px; }
+body.night #card .note { min-height: 2.9em; margin-top: 8px; color: var(--gold); font-size: 13px; }
+body.night #cText { margin-top: 6px; font-size: 13.5px; color: var(--bone); }
+.conFacts { margin: 10px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 12.5px; }
+.conFacts div { display: contents; }
+.conFacts dt { color: var(--faint); }
+.conFacts dd { margin: 0; color: var(--bone); }
+body.night #cSite h4 { margin: 14px 0 2px; }
+.onSite { list-style: none; margin: 0; padding: 0; }
+.onSite li { padding: 6px 6px; margin: 0 -6px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--dim); border-radius: 4px; transition: background 0.4s; }
+.onSite li.flash { background: rgba(255, 198, 92, 0.16); }
+.onSite b { color: var(--bone); font-weight: 600; }
+.onSite i { font-style: normal; color: var(--faint); font-size: 11.5px; }
+.onSite small { display: block; font-size: 12px; }
+.onSite a { color: var(--gold); text-underline-offset: 3px; }
+body.night #best {
+  margin-top: 12px; width: 100%; padding: 8px 12px; background: rgba(190, 205, 240, 0.08); border: 1px solid rgba(255, 198, 92, 0.5);
+  border-radius: var(--r); color: var(--bone); font-size: 13px;
+}
+body.night #best:hover { background: rgba(255, 198, 92, 0.14); }
+
+body.night #all { margin-top: 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+body.night #all summary { cursor: pointer; padding: 9px 0; font: 600 13px var(--sans); color: var(--bone); }
+body.night #all summary:hover { color: var(--gold); }
+body.night #all .groupName { margin: 10px 0 0; font: 600 12.5px var(--sans); color: var(--bone); }
+body.night #all .groupName span { color: var(--faint); font-weight: 400; }
+body.night #all .hint { margin: 2px 0 6px; }
+body.night #all .places { grid-template-columns: 1fr 1fr 1fr; gap: 3px; margin-bottom: 8px; }
+body.night #all .places button { padding: 4px 6px; font-size: 12px; }
+
+#upBox, #depthBox { margin: 8px -4px 0; }
+#up { display: block; width: 100%; aspect-ratio: 1 / 0.6; cursor: crosshair; touch-action: none; }
+#depth { display: block; width: 100%; aspect-ratio: 1 / 0.5; }
+
+@media (min-width: 861px) and (max-width: 1340px) {
+  body.night .choice button { padding: 6px 7px; font-size: 12px; }
+}
+@media (max-width: 860px) {
+  body.night .dock { gap: 8px 10px; }
+  body.night #play { order: 0; }
+  body.night #tonight { order: 0; margin-left: auto; padding: 7px 10px; font-size: 12.5px; }
+  body.night .mass { order: 1; flex: 1 1 40%; min-width: 0; }
+  body.night #ctlAway, body.night #ctlKyr { flex: 1 1 100%; }
+  body.night #show { order: 2; flex: 1 1 100%; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; }
+  body.night #show button { flex: 1 0 auto; padding: 6px 8px; font-size: 12.5px; }
+  body.night #all .places { grid-template-columns: 1fr 1fr; }
+  .skyTip { max-width: 230px; }
+}

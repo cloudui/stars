@@ -4,6 +4,7 @@
 
 import { blackbodyCss } from '../scene/color.js';
 import { STARS, GROUPS } from '../data/index.js';
+import { SKY_CARD } from '../sky/card.js';
 
 // ---------- the ways in ----------
 
@@ -413,6 +414,11 @@ export const CARDS = [
     text: 'Phases, eclipses and tides on any date, to scale, from space and from the ground.',
     art: moonArt(),
   },
+  {
+    href: 'constellations', title: 'Constellations',
+    text: 'The real sky from anywhere on any night, and figures that are not really there.',
+    art: SKY_CARD,
+  },
 ];
 
 // The site's groups of pages, ordered from small to large: the nav's wide menu and the landing page's cards
@@ -426,6 +432,7 @@ export const GROUPS_OF_PAGES = [
   { label: 'Binaries & clusters', sections: [{ pages: ['binary', 'typeia', 'cluster'] }] },
   { label: 'Galaxies', sections: [{ pages: ['galaxy', 'galaxies', 'active', 'mergers'] }] },
   { label: 'Solar System', sections: [{ pages: ['sun', 'moon'] }] },
+  { label: 'The night sky', sections: [{ pages: ['constellations'] }] },
 ];
 
 const amp = (s) => s.replace(/&/g, '&amp;');

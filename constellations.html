@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="event galaxy active sol night">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" aria-label="The night sky from the chosen place and time, with the constellations drawn on it. Drag to look around, scroll or pinch to zoom, click a figure to choose it."></canvas>
+    <div class="skyTip" id="tip" hidden></div>
+    <div class="ladder" id="ladderBox">
+      <p class="hint">Things to see</p>
+      <ol id="ladder"></ol>
+    </div>
+
+    <section class="ident">
+      <!-- nav -->
+      <div class="about" data-tab="About this view">
+        <p class="kicker">Constellations<span class="more">: the night sky from anywhere on Earth, on any night</span></p>
+        <h1 id="name"></h1>
+        <p class="phase" id="lit"></p>
+        <p class="odd" id="then"></p>
+        <p class="blurb what" id="what"></p>
+        <p class="blurb" id="text"></p>
+        <dl class="vitals" id="facts"></dl>
+        <h4 class="now">At this place and time</h4>
+        <dl class="vitals" id="vitals"></dl>
+        <p class="unit" id="honest"></p>
+        <p class="examples" id="links"></p>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" data-tab="Constellations">
+      <div id="card">
+        <h2 id="cName"></h2>
+        <p class="hint" id="cSub"></p>
+        <p class="note" id="cNow"></p>
+        <p class="blurb" id="cText"></p>
+        <dl class="conFacts" id="cFacts"></dl>
+        <div id="cSite"></div>
+        <button id="best" type="button">See it at its best</button>
+      </div>
+      <details id="all">
+        <summary>All 88 constellations</summary>
+        <div id="allList"></div>
+      </details>
+      <h4>When it is up</h4>
+      <p class="hint">Across, the year; down, noon to noon. Blue is day, dark is night, and gold is this constellation above the horizon: brightest where it is high in a dark sky. The dotted line is 9 pm. Drag to set the date and the hour.</p>
+      <figure id="upBox">
+        <canvas id="up" aria-label="When the chosen constellation is above the horizon, by date and by hour, at this latitude"></canvas>
+      </figure>
+      <h4>How far its stars are</h4>
+      <p class="hint">The stars its lines join, by distance from the Sun. A figure is a direction, not a place.</p>
+      <figure id="depthBox">
+        <canvas id="depth" aria-label="The distances of the stars in the chosen constellation’s figure"></canvas>
+      </figure>
+      <h4>Worth knowing</h4>
+      <ul class="know" id="know"></ul>
+    </aside>
+
+    <footer class="dock">
+      <button id="play" type="button" aria-pressed="false">Play</button>
+      <label class="mass" id="ctlHour">
+        <span>Time <output id="hourOut" for="hour"></output></span>
+        <input id="hour" type="range" min="12" max="36" step="0.1" />
+      </label>
+      <label class="mass" id="ctlDay">
+        <span><span id="dayName">Night of</span> <output id="dayOut" for="day"></output></span>
+        <input id="day" type="range" min="0" max="364" step="1" />
+      </label>
+      <label class="mass" id="ctlLat">
+        <span>Latitude <output id="latOut" for="lat"></output></span>
+        <input id="lat" type="range" min="-90" max="90" step="1" />
+      </label>
+      <label class="mass" id="ctlYear">
+        <span>Year <output id="yearOut" for="year"></output></span>
+        <input id="year" type="range" min="-13000" max="15000" step="25" />
+      </label>
+      <label class="mass" id="ctlAway">
+        <span>Leave the Sun <output id="awayOut" for="away"></output></span>
+        <input id="away" type="range" min="0" max="1000" step="1" />
+      </label>
+      <label class="mass" id="ctlKyr">
+        <span>Years from now <output id="kyrOut" for="kyr"></output></span>
+        <input id="kyr" type="range" min="-250" max="250" step="1" />
+      </label>
+      <div class="choice" id="show" aria-label="What is drawn">
+        <button type="button" data-k="lines" aria-pressed="true" title="The stick figures">Lines</button>
+        <button type="button" data-k="names" aria-pressed="true" title="Names of constellations and bright stars">Names</button>
+        <button type="button" data-k="borders" aria-pressed="false" title="The official borders of all 88">Borders</button>
+        <button type="button" data-k="ground" aria-pressed="true" title="Stand on the ground at a place and time, or float free of it">Horizon</button>
+        <button type="button" data-k="daylight" aria-pressed="true" title="Let the Sun light the air and hide the stars, as it does">Daylight</button>
+      </div>
+      <button id="tonight" type="button" title="Back to today’s date, this year, at 10 pm">Tonight</button>
+    </footer>
+
+    <script type="module" src="/src/sky/main.js"></script>
+  </body>
+</html>
