@@ -67,7 +67,7 @@ const kyrNow = () => (spaceView() ? want.kyr : 0);
 
 // ---------- the panels ----------
 
-let shownText = '', cardKey = '', factsKey = '', shownAlone = '';
+let shownText = '', cardKey = '', factsKey = '', shownAlone = '', needPlace = false;
 function card() {
   const c = con();
   if (!c) return;
@@ -142,7 +142,9 @@ function render() {
     $('text').textContent = F.text;
     $('facts').innerHTML = F.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   }
-  if (aloneKey !== shownAlone) { shownAlone = aloneKey; place(); }
+  // The free space changes when a constellation opens or closes. It is measured again in `aim`, at the moment the
+  // picture changes, not here: done at once, the old view jumped sideways before the new one came up.
+  if (aloneKey !== shownAlone) { shownAlone = aloneKey; needPlace = true; }
   address();
   dirty = true;
 }
@@ -305,6 +307,11 @@ const scene = new THREE.Scene(), flat = new THREE.Camera();
 let W = 0, H = 0, dpr = 1;
 const box = { cx: 0, cy: 0, U: 100, x0: 0, x1: 0, top: 0, bottom: 0 };
 let keep = [];
+// Where the picture is drawn now: it slides to the free space when that changes with the picture still showing.
+const seat = { cx: 0, cy: 0, U: 0 };
+// Whether the picture is drawn as one constellation on its own. It follows `want.plate`, but only once the view has
+// changed kind, so the old view is not restyled for a moment on its way out.
+let plateNow = false;
 const up = $('up'), upG = up.getContext('2d'), depth = $('depth'), depthG = depth.getContext('2d');
 const sized = new Map();
 function fitCanvas(c, g) {
@@ -314,7 +321,8 @@ function fitCanvas(c, g) {
   c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-function place() {
+function place(slide = false) {
+  if (!slide) seat.U = 0;
   const dock = document.querySelector('.dock').getBoundingClientRect();
   let x0, x1, y0, y1;
   if (phone.matches) {
@@ -395,9 +403,15 @@ function aim(dt) {
     const lf = log10(c.fov);
     if (Math.abs(now.logFov - lf) > 1e-4) { now.logFov += (lf - now.logFov) * ease; moving = true; } else now.logFov = lf;
   }
+  if (now.mode === c.mode) {
+    if (needPlace) { needPlace = false; place(true); }
+    plateNow = want.plate;
+  }
+  const kb = seat.U === 0 || still || fade < 0.05 ? 1 : ease;
+  for (const k of ['cx', 'cy', 'U']) { if (Math.abs(box[k] - seat[k]) > 0.3) { seat[k] += (box[k] - seat[k]) * kb; moving = true; } else seat[k] = box[k]; }
   const [lon, lat] = A.lonLat(now.c), V = A.look(lon, lat), ground = now.mode === 'ground';
-  const fov = 10 ** now.logFov, scale = A.scaleFor(fov, 2 * box.U);
-  view = { V, M: ground ? A.mul(V, fr.JH) : V, JH: fr.JH, scale, fov, ground, cx: box.cx, cy: box.cy };
+  const fov = 10 ** now.logFov, scale = A.scaleFor(fov, 2 * seat.U);
+  view = { V, M: ground ? A.mul(V, fr.JH) : V, JH: fr.JH, scale, fov, ground, cx: seat.cx, cy: seat.cy };
   return moving;
 }
 /** The J2000 direction under a point of the screen. */
@@ -535,7 +549,7 @@ function draw(ms) {
     render();
   }
   const moving = aim(dt), eye = eyeNow(), kyr = kyrNow(), light = view.ground && want.daylight ? daylight(fr.sunAlt) : { day: 0, twilight: 0, limit: LIMIT };
-  body.update({ ...view, W, H, dpr, eye, kyr, ground: view.ground ? 1 : 0, sunH: fr.sunH, day: light.day, twilight: light.twilight, limit: Math.min(light.limit, limitFor(view.fov)), twinkle: still ? 0 : 1, time: sec % 1000, focus: want.plate && con() ? con().k : -1 });
+  body.update({ ...view, W, H, dpr, eye, kyr, ground: view.ground ? 1 : 0, sunH: fr.sunH, day: light.day, twilight: light.twilight, limit: Math.min(light.limit, limitFor(view.fov)), twinkle: still ? 0 : 1, time: sec % 1000, focus: plateNow && con() ? con().k : -1 });
   renderer.render(scene, flat);
 
   if (hoverAt && !pointers.size) {
@@ -551,7 +565,7 @@ function draw(ms) {
     drawOverlay(ctx, {
       W, H, box, sky, s: want, fr, M: view.M, JH: fr.JH, scale: view.scale, fov: view.fov, ground: view.ground, eye, kyr,
       moved: Math.hypot(...eye) > 0.01 || kyr !== 0, sel: con(), hover: hover === con() ? null : hover, hoverObject, star, dayAmt: light.day, phone: phone.matches,
-      bodies, hoverBody, limit: light.limit, plate: want.plate, keep, textRight: box.x0 - 70,
+      bodies, hoverBody, limit: light.limit, plate: plateNow, keep, textRight: box.x0 - 70,
     });
     if (fade < 1) { ctx.fillStyle = `rgba(3,4,10,${1 - fade})`; ctx.fillRect(0, 0, W, H); }
   }
@@ -618,7 +632,7 @@ window.__sky = {
   get bodies() { return bodies; },
   renderer,
   /** Skip the glide and the fade: be where the controls say, now. */
-  jump() { snap(); fade = 1; dirty = true; },
+  jump() { snap(); fade = 1; seat.U = 0; dirty = true; },
   /** Draw one frame by hand (the preview pane's own frames can stall). */
   frame: draw,
 };

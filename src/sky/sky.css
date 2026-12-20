@@ -12,27 +12,36 @@ body.night #tonight { white-space: nowrap; }
 
 /* On a wide window the things to see are chips in the left text, under the page's name. */
 @media (min-width: 861px) {
-  body.night .ladder.inText { position: static; transform: none; width: auto; margin: 2px 0 16px; text-shadow: none; }
-  body.night .ladder.inText .hint { margin: 0 0 6px; }
-  body.night .ladder.inText ol { display: flex; flex-wrap: wrap; gap: 5px; border: 0; }
+  body.night .ladder.inText { position: static; transform: none; width: auto; margin: 4px 0 18px; text-shadow: none; }
+  body.night .ladder.inText .hint { margin: 0 0 7px; }
+  /* A short table of contents in two columns, each with the ladder's rule down its left side and a gold rung on
+     the one chosen, as on the Sun and Moon pages (rows of round chips were tried first and looked out of place). */
+  body.night .ladder.inText ol { display: grid; grid-template-columns: max-content max-content; grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 26px; border: 0; }
+  body.night .ladder.inText li { border-left: 1px solid var(--line); }
   body.night .ladder.inText button {
-    width: auto; white-space: nowrap; margin: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px;
-    background: rgba(3, 4, 10, 0.5); font-size: 12.5px;
+    width: 100%; white-space: nowrap; margin: 0 0 0 -1px; padding: 4px 12px 4px 11px; border: 0; border-left: 2px solid transparent; border-radius: 0 6px 6px 0;
+    background: none; color: rgba(239, 232, 216, 0.74); font: 500 13px var(--sans);
   }
   body.night .ladder.inText button small { display: none; }
-  body.night .ladder.inText button[aria-pressed='true'] { border-color: rgba(255, 198, 92, 0.6); }
+  body.night .ladder.inText button:hover { color: var(--bone); background: rgba(190, 205, 240, 0.07); }
+  body.night .ladder.inText button[aria-pressed='true'] { border-left-color: var(--gold); background: none; color: var(--gold); font-weight: 600; }
   /* One constellation on its own: the text steps aside and leaves its name. */
   body.night.plate .about > :not(#backRow):not(h1):not(.phase) { display: none; }
   body.night.plate .ident { bottom: auto; }
   body.night.plate .about { flex: none; overflow: visible; mask-image: none; -webkit-mask-image: none; }
   body.night.plate .ident::before { inset: -40px -120px -70px -40px; background: radial-gradient(ellipse at 30% 40%, rgba(3, 4, 10, 0.8) 35%, rgba(3, 4, 10, 0) 72%); }
 }
+/* Where the left text is too narrow for two columns, one. */
+@media (min-width: 861px) and (max-width: 1180px) {
+  body.night .ladder.inText ol { grid-template-columns: max-content; grid-template-rows: none; grid-auto-flow: row; }
+  body.night .ladder.inText button { padding-top: 3px; padding-bottom: 3px; }
+}
 body.night.plate .ladder, body.night.plate #play, body.night.plate #tonight { display: none; }
 body.night.plate .kicker:not(#backRow) { display: none; }
 /* On a phone the sheet of text is about the whole sky, so its button steps aside too. */
 body.night.plate .sheetTabs [data-sheet='facts'] { display: none; }
 body.night #back {
-  padding: 4px 11px 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: rgba(3, 4, 10, 0.55);
+  padding: 4px 11px 4px 8px; border: 1px solid var(--line); border-radius: var(--r); background: rgba(3, 4, 10, 0.55);
   color: var(--bone); font: 600 12.5px var(--sans); cursor: pointer;
 }
 body.night #back:hover { border-color: rgba(255, 198, 92, 0.6); color: var(--gold); }
