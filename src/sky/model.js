@@ -22,6 +22,7 @@ import { NAMED } from './names.js';
 import { CONSTELLATIONS, ORIGINS } from './constellations.js';
 import { OBJECTS } from './objects.js';
 import { STARS } from '../data/index.js';
+import { LORE, MEANING } from './lore.js';
 import { wanderers, julianDay, phaseName, zoneLongitude, AU_KM } from './planets.js';
 
 export { ORIGINS };
@@ -270,7 +271,22 @@ const CLASS = [[/^[OBAFGKM][\d.]*I[ab]/, 'supergiant'], [/^[OBAFGKM][\d.]*III/, 
 export function distText(ly) {
   return ly < 20 ? `${ly.toFixed(1)} light-years` : ly < 100 ? `${Math.round(ly)} light-years` : `about ${two(ly)} light-years`;
 }
-/** A star for the tooltip: { name, also, lines }. */
+/** More of a constellation's story, where there is more. */
+export const loreOf = (c) => LORE[c.id] ?? '';
+/** A constellation's named stars, brightest first, for its card: { i, name, also, meaning, line }. */
+export function conStars(sky, c, max = 10) {
+  const out = [];
+  for (const [i, s] of sky.named) {
+    if (!s.proper || sky.S.con[i] !== c.k) continue;
+    const t = starText(sky, i, [0, 0, 0], 0);
+    out.push({ i, name: s.proper, also: t.also, meaning: MEANING[s.proper] ?? '', line: t.lines.join(' · ') });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+/** How wide a view shows one constellation on its own. */
+export const fitAlone = (c) => clamp(c.radius * 2.15 + 7, 16, 150);
+/** A star for the tooltip: { name, also, lines, meaning }. */
 export function starText(sky, i, eye, kyr) {
   const { S } = sky, [, mag, d] = A.seen(S, i, eye, kyr), s = sky.named.get(i), c = sky.cons[S.con[i]];
   const proper = s?.proper, des = sky.desig(i), kind = CLASS.find(([re]) => re.test(s?.spect ?? ''))?.[1] ?? 'star';
@@ -281,6 +297,7 @@ export function starText(sky, i, eye, kyr) {
     name: proper || des || `A star in ${c?.name ?? 'the sky'}`,
     also: proper && des ? des : !proper && !des ? '' : c ? `in ${c.name}` : '',
     lines: [`${here} · ${far}`, `${/^[aeiou]/.test(colorWord(S.bv[i], s?.spect)) ? 'an' : 'a'} ${colorWord(S.bv[i], s?.spect)} ${kind}`],
+    meaning: proper ? MEANING[proper] ?? '' : '',
   };
 }
 
@@ -291,7 +308,7 @@ export const WHOLE = {
   cam: { mode: 'ground', az: 180, alt: 44, fov: 105 },
   title: 'The night sky',
   what: 'Every star the eye can see, about 8,900 of them, where they stand from one place on Earth at one moment.',
-  text: 'A constellation is a region of the sky. By 1930 astronomers had divided the whole sky into 88 of them, as a map is divided into countries, so that every star belongs to exactly one. The stick figures are older and unofficial: bright stars joined into pictures so that people could find their way around the sky, keep a calendar and tell stories. The stars of a figure usually have nothing to do with each other. They lie at very different distances and only line up from here. Click a figure to read about it, drag to look around, and set the date, the hour and your latitude below.',
+  text: 'A constellation is a region of the sky. By 1930 astronomers had divided the whole sky into 88 of them, as a map is divided into countries, so that every star belongs to exactly one. The stick figures are older and unofficial: bright stars joined into pictures so that people could find their way around the sky, keep a calendar and tell stories. The stars of a figure usually have nothing to do with each other. They lie at very different distances and only line up from here. Click a figure to open it on its own, with its stars named and its story beside it. Drag to look around, and set the date, the hour and your latitude below.',
   facts: [['Constellations', '88, covering the whole sky'], ['Borders', 'Eugène Delporte’s, published 1930'], ['From Ptolemy’s list', '48 of them, about AD 150'], ['Stars shown', '8,920, to magnitude 6.5']],
 };
 export const FEATURES = [

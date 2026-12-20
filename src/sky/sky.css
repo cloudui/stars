@@ -10,6 +10,34 @@ body.night .mass.run > span::before { content: '▸ '; color: var(--gold); }
 body.night #show button:disabled { opacity: 0.35; cursor: default; }
 body.night #tonight { white-space: nowrap; }
 
+/* On a wide window the things to see are chips in the left text, under the page's name. */
+@media (min-width: 861px) {
+  body.night .ladder.inText { position: static; transform: none; width: auto; margin: 2px 0 16px; text-shadow: none; }
+  body.night .ladder.inText .hint { margin: 0 0 6px; }
+  body.night .ladder.inText ol { display: flex; flex-wrap: wrap; gap: 5px; border: 0; }
+  body.night .ladder.inText button {
+    width: auto; white-space: nowrap; margin: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px;
+    background: rgba(3, 4, 10, 0.5); font-size: 12.5px;
+  }
+  body.night .ladder.inText button small { display: none; }
+  body.night .ladder.inText button[aria-pressed='true'] { border-color: rgba(255, 198, 92, 0.6); }
+  /* One constellation on its own: the text steps aside and leaves its name. */
+  body.night.plate .about > :not(#backRow):not(h1):not(.phase) { display: none; }
+  body.night.plate .ident { bottom: auto; }
+  body.night.plate .about { flex: none; overflow: visible; mask-image: none; -webkit-mask-image: none; }
+  body.night.plate .ident::before { inset: -40px -120px -70px -40px; background: radial-gradient(ellipse at 30% 40%, rgba(3, 4, 10, 0.8) 35%, rgba(3, 4, 10, 0) 72%); }
+}
+body.night.plate .ladder, body.night.plate #play, body.night.plate #tonight { display: none; }
+body.night.plate .kicker:not(#backRow) { display: none; }
+/* On a phone the sheet of text is about the whole sky, so its button steps aside too. */
+body.night.plate .sheetTabs [data-sheet='facts'] { display: none; }
+body.night #back {
+  padding: 4px 11px 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: rgba(3, 4, 10, 0.55);
+  color: var(--bone); font: 600 12.5px var(--sans); cursor: pointer;
+}
+body.night #back:hover { border-color: rgba(255, 198, 92, 0.6); color: var(--gold); }
+body.night #backRow { margin-bottom: 8px; }
+
 /* What is under the pointer. */
 .skyTip {
   position: fixed; z-index: 6; pointer-events: none; max-width: 270px; padding: 8px 11px;
@@ -30,7 +58,16 @@ body.night #cText { margin-top: 6px; font-size: 13.5px; color: var(--bone); }
 .conFacts div { display: contents; }
 .conFacts dt { color: var(--faint); }
 .conFacts dd { margin: 0; color: var(--bone); }
-body.night #cSite h4 { margin: 14px 0 2px; }
+body.night #cMore { margin-top: 8px; font-size: 13.5px; color: var(--dim); }
+body.night #cMore:empty { display: none; }
+body.night #cSite h4, body.night #cStars h4 { margin: 14px 0 2px; }
+.conStars { list-style: none; margin: 0; padding: 0; }
+.conStars li { padding: 5px 6px; margin: 0 -6px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--dim); border-radius: 4px; cursor: default; }
+.conStars li:hover { background: rgba(190, 205, 240, 0.07); }
+.conStars b { color: var(--bone); font-weight: 600; }
+.conStars i { font-style: normal; color: var(--faint); font-size: 11.5px; }
+.conStars em { display: block; font-style: normal; color: var(--gold); font-size: 12px; }
+.conStars small { display: block; font-size: 12px; }
 .onSite { list-style: none; margin: 0; padding: 0; }
 .onSite li { padding: 6px 6px; margin: 0 -6px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--dim); border-radius: 4px; transition: background 0.4s; }
 .onSite li.flash { background: rgba(255, 198, 92, 0.16); }

@@ -49,8 +49,8 @@ void main(){
 }`;
 
 const STAR_VERT = /* glsl */ `
-attribute vec3 aPos, aVel, aCol; attribute float aMag, aD0, aSeed;
-uniform vec3 uEye; uniform float uT, uScale, uPx, uLimit, uGround, uTime, uZoom, uTwinkle;
+attribute vec3 aPos, aVel, aCol; attribute float aMag, aD0, aSeed, aCon;
+uniform vec3 uEye; uniform float uT, uScale, uPx, uLimit, uGround, uTime, uZoom, uTwinkle, uFocus;
 uniform vec2 uCenter, uRes; uniform mat3 uM, uMH;
 varying vec3 vCol;
 void main(){
@@ -67,7 +67,9 @@ void main(){
   float low = 1. - clamp(hz, 0., 1.);
   float tw = 1. + uTwinkle*uGround*(.02 + .13*low*low*low)*sin(uTime*(1.6 + fract(aSeed)*2.2) + aSeed*37.);
   // Faint stars are kept well under the bright ones, so the figures' stars stand out from the crowd.
-  vCol = aCol*clamp(.14 + 1.1*pow(f, .4), 0., 1.9)*seen*(1. - .84*under)*tw;
+  // With one constellation opened on its own, the stars of the others step back.
+  float others = uFocus < 0. ? 1. : mix(.42, 1., step(abs(aCon - uFocus), .5));
+  vCol = aCol*clamp(.14 + 1.1*pow(f, .4), 0., 1.9)*seen*(1. - .84*under)*tw*others;
   gl_PointSize = uPx*uZoom*(1.5 + 3.5*pow(f, .31));
   vec2 xy = uCenter + 2.*v.xy/(1. + v.z)*uScale;
   gl_Position = v.z > -.97 && seen > .004 ? vec4(xy/uRes*2. - 1., 0., 1.) : vec4(3., 3., 3., 1.);
@@ -92,7 +94,7 @@ export function buildSky(scene, sky, onLoad) {
     uCenter: { value: new THREE.Vector2() }, uRes: { value: new THREE.Vector2(1, 1) }, uScale: { value: 1 }, uPx: { value: 1 }, uZoom: { value: 1 },
     uM: { value: new THREE.Matrix3() }, uMH: { value: new THREE.Matrix3() }, uV2H: { value: new THREE.Matrix3() }, uV2G: { value: new THREE.Matrix3() },
     uEye: { value: new THREE.Vector3() }, uT: { value: 0 }, uGround: { value: 1 }, uDay: { value: 0 }, uTwilight: { value: 0 }, uLimit: { value: LIMIT },
-    uSunH: { value: new THREE.Vector3(0, 0, -1) }, uTime: { value: 0 }, uTwinkle: { value: 1 }, uMW: { value: tex }, uGain: { value: 1 },
+    uSunH: { value: new THREE.Vector3(0, 0, -1) }, uTime: { value: 0 }, uTwinkle: { value: 1 }, uFocus: { value: -1 }, uMW: { value: tex }, uGain: { value: 1 },
   };
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: U, depthTest: false, depthWrite: false,
@@ -111,6 +113,7 @@ export function buildSky(scene, sky, onLoad) {
   geo.setAttribute('aMag', new THREE.BufferAttribute(S.mag, 1));
   geo.setAttribute('aD0', new THREE.BufferAttribute(S.dist, 1));
   geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  geo.setAttribute('aCon', new THREE.BufferAttribute(Float32Array.from(S.con), 1));
   const points = new THREE.Points(geo, new THREE.ShaderMaterial({
     uniforms: U, vertexShader: STAR_VERT, fragmentShader: STAR_FRAG,
     transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -129,7 +132,7 @@ export function buildSky(scene, sky, onLoad) {
       U.uV2G.value.set(...A.mul(A.TO_GALACTIC, A.transpose(v.M)));
       U.uEye.value.set(...v.eye); U.uT.value = v.kyr; U.uGround.value = v.ground;
       U.uDay.value = v.day; U.uTwilight.value = v.twilight; U.uLimit.value = v.limit; U.uSunH.value.set(...v.sunH);
-      U.uTime.value = v.time; U.uTwinkle.value = v.twinkle ?? 1; U.uGain.value = 1.15 * (1 - 0.3 * clamp((v.fov - 120) / 100));
+      U.uTime.value = v.time; U.uTwinkle.value = v.twinkle ?? 1; U.uFocus.value = v.focus ?? -1; U.uGain.value = 1.15 * (1 - 0.3 * clamp((v.fov - 120) / 100));
     },
   };
 }
@@ -141,12 +144,16 @@ const NAMES_AT = [[150, 1.2], [110, 1.7], [80, 2.2], [55, 2.7], [38, 3.5], [0, 4
 const RULERS = [[1, 'two widths of the Moon'], [5, 'three fingers at arm’s length'], [10, 'a fist at arm’s length'], [20, 'a spread hand at arm’s length']];
 const ECLIPTIC = Array.from({ length: 181 }, (_, i) => A.apply(A.transpose(A.TO_ECLIPTIC), A.unit(i * 2, 0)));
 const ECL_POLE = A.apply(A.transpose(A.TO_ECLIPTIC), [0, 0, 1]);
+const GLYPH = { Alp: 'α', Bet: 'β', Gam: 'γ', Del: 'δ', Eps: 'ε', Zet: 'ζ', Eta: 'η', The: 'θ', Iot: 'ι', Kap: 'κ', Lam: 'λ', Mu: 'μ', Nu: 'ν', Xi: 'ξ', Omi: 'ο', Pi: 'π', Rho: 'ρ', Sig: 'σ', Tau: 'τ', Ups: 'υ', Phi: 'φ', Chi: 'χ', Psi: 'ψ', Ome: 'ω' };
+/** A Bayer letter as written on a chart: 'Pi-3' is π³. */
+const glyph = (bayer) => { const [l, n] = bayer.split('-'); return GLYPH[l] ? GLYPH[l] + (n ? '⁰¹²³⁴⁵⁶⁷⁸⁹'[+n] ?? '' : '') : ''; };
 const CARDINALS = [[0, 'north'], [45, 'northeast'], [90, 'east'], [135, 'southeast'], [180, 'south'], [225, 'southwest'], [270, 'west'], [315, 'northwest']];
 
 /**
  * Draws everything over the stars. o: { W, H, box, sky, s (the page's state), fr (its frames), M, JH, scale, fov,
  * ground, eye, kyr, moved, sel, hover, star (picked), dayAmt, phone, fade, bodies (the Moon and planets, or
- * null), limit (the faintest magnitude showing) }
+ * null), limit (the faintest magnitude showing), plate (one constellation opened on its own), keep (rectangles
+ * that names stay out of) }
  */
 export function drawOverlay(g, o) {
   const { sky, s, fr, box, M } = o, { S } = sky, moved = o.moved;
@@ -190,6 +197,14 @@ export function drawOverlay(g, o) {
     return true;
   };
 
+  // A star's name beside it: up and to the right if that is free, else one of the other three corners.
+  const beside = (text, p, color, font, r = 7) => {
+    g.font = font;
+    const w = g.measureText(text).width;
+    return label(text, p[0] + r, p[1] - r - 1, color, { font }) || label(text, p[0] + r, p[1] + r + 3, color, { font })
+      || label(text, p[0] - r - w, p[1] - r - 1, color, { font }) || label(text, p[0] - r - w, p[1] + r + 3, color, { font });
+  };
+
   g.save();
   g.lineCap = 'round';
   // The ruler's place is kept clear of names; it is drawn last.
@@ -199,6 +214,7 @@ export function drawOverlay(g, o) {
   // Where there is no room for the words, the angle alone.
   g.font = `12px ${FONT}`;
   const rulerText = rulerX + rulerLen + 12 + g.measureText(`${rulerDeg}°: ${rulerWords}`).width < box.x1 ? `${rulerDeg}°: ${rulerWords}` : `${rulerDeg}°`;
+  for (const r of o.keep ?? []) taken.push(r);
   if (showRuler) taken.push([rulerX - 6, rulerY - 16, rulerLen + 20 + g.measureText(rulerText).width, 24]);
   const f = s.feature, sel = o.sel;
   // The wider the view, the more of everything is in it, so lines, rings and names step back as it widens.
@@ -231,8 +247,8 @@ export function drawOverlay(g, o) {
     g.stroke();
   };
   const onPath = f === 'zodiac' ? new Set(sunPath(sky, s.year).map((x) => x.id)) : null;
-  if (s.lines) for (const c of sky.cons) if (c !== sel) drawFigure(c, c === o.hover ? BLUE(0.75) : onPath?.has(c.id) ? GOLD(0.6) : BLUE((moved ? 0.16 : onPath ? 0.24 : 0.38 - 0.15 * wideness) * dim), 1);
-  if (sel) drawFigure(sel, BONE(0.92), 1.5);
+  if (s.lines) for (const c of sky.cons) if (c !== sel) drawFigure(c, c === o.hover ? BLUE(0.75) : onPath?.has(c.id) ? GOLD(0.6) : BLUE((o.plate ? 0.15 : moved ? 0.16 : onPath ? 0.24 : 0.38 - 0.15 * wideness) * dim), 1);
+  if (sel) drawFigure(sel, BONE(0.92), o.plate ? 1.8 : 1.5);
 
   // The ground: a veil over everything under the horizon, so lines and borders there step back. On the chart the
   // horizon is a circle, and the sky is inside it whenever the view is tipped up.
@@ -338,10 +354,13 @@ export function drawOverlay(g, o) {
     const mine = sel && ob.con === sel.id, shown = mine || ob === o.hoverObject;
     // Under the ground only the chosen constellation's are marked.
     if (!up(d) && !shown) continue;
-    const a = (shown ? 1 : 0.55 - 0.3 * wideness) * (up(d) ? 1 : 0.4);
+    const a = (shown ? 1 : o.plate ? 0.25 : 0.55 - 0.3 * wideness) * (up(d) ? 1 : 0.4);
     g.strokeStyle = GOLD(a); g.lineWidth = mine ? 1.4 : 1; g.beginPath(); g.arc(p[0], p[1], mine ? 5.5 : 3.5 - wideness, 0, TAU); g.stroke();
     ob._at = p;
-    if (s.names && (mine || o.fov < 42 || ob === o.hoverObject) && label(ob.name, p[0] + 9, p[1] + (ob.i >= 0 ? -9 : 0), GOLD(mine ? 0.95 : 0.75), { force: ob === o.hoverObject }) && ob.i >= 0) labeled.add(ob.i);
+    if (!s.names || !(mine || o.fov < 42 || ob === o.hoverObject)) continue;
+    // Opened on its own, the constellation's objects take whichever corner is free, and its stars fit in around them.
+    if (o.plate && ob.i < 0 && ob !== o.hoverObject) { beside(ob.name, p, GOLD(mine ? 0.95 : 0.75), `12px ${FONT}`, 8); continue; }
+    if (label(ob.name, p[0] + 9, p[1] + (ob.i >= 0 ? -9 : 0), GOLD(mine ? 0.95 : 0.75), { force: ob === o.hoverObject }) && ob.i >= 0) labeled.add(ob.i);
   }
 
   // The Moon and the planets: steady disks, always named.
@@ -383,7 +402,8 @@ export function drawOverlay(g, o) {
       if (onScreen(p, 0)) label(c.name, p[0], p[1], color, { center: true, font });
     };
     const centroid = (c) => A.norm(c.stars.map(starDir).reduce((t, v) => [t[0] + v[0], t[1] + v[1], t[2] + v[2]], [0, 0, 0]));
-    if (sel) for (const d of (moved ? [centroid(sel)] : sel.labels)) nameOf(sel, d, GOLD(0.95), `500 15px ${SERIF}`);
+    // Opened on its own, its name is the page's title and its named stars are written in first, all of them.
+    if (sel && !o.plate) for (const d of (moved ? [centroid(sel)] : sel.labels)) nameOf(sel, d, GOLD(0.95), `500 15px ${SERIF}`);
     if (onPath && !moved) for (const c of sky.cons) if (c !== sel && onPath.has(c.id)) for (const d of c.labels) nameOf(c, d, GOLD(0.85), `12.5px ${SERIF}`);
     // In the pole view, the star nearest the pole is always named.
     if (f === 'pole' && !moved) { const [name, , i] = poleStar(sky, fr, 90); const p = P(sky.dir(i)); if (p && !labeled.has(i)) { label(name, p[0] + 8, p[1] + 14, BONE(0.95), { force: true }); labeled.add(i); } }
@@ -391,15 +411,24 @@ export function drawOverlay(g, o) {
     for (const [i, s2] of sky.named) {
       if (!s2.proper || labeled.has(i)) continue;
       const mine = sel && S.con[i] === sel.k;
-      if (S.mag[i] > (mine ? Math.max(limit, 4.3) : limit)) continue;
+      // Opened on its own, a constellation has every one of its named stars written in.
+      if (S.mag[i] > (mine ? (o.plate ? 99 : Math.max(limit, 4.3)) : limit)) continue;
       const d = starDir(i), p = P(d);
       if (!onScreen(p, 0) || !up(d)) continue;
-      label(s2.proper, p[0] + 7, p[1] - 8, BONE(mine ? 0.92 : 0.7 * dim + 0.1), { font: `${mine ? 12 : 11.5}px ${FONT}` });
+      if (o.plate && mine) beside(s2.proper, p, BONE(0.92), `12.5px ${FONT}`);
+      else label(s2.proper, p[0] + 7, p[1] - 8, BONE(mine ? 0.92 : o.plate ? 0.42 : 0.7 * dim + 0.1), { font: `${mine ? 12 : 11.5}px ${FONT}` });
+    }
+    // And the Greek letters of the figure's other stars, as on an atlas.
+    if (o.plate && sel) for (const i of sel.stars) {
+      const nm = sky.named.get(i);
+      if (!nm || nm.proper || !nm.bayer || !glyph(nm.bayer)) continue;
+      const p = P(starDir(i));
+      if (onScreen(p, 0)) beside(glyph(nm.bayer), p, BLUE(0.85), `italic 13.5px ${SERIF}`, 5);
     }
     if (!moved) for (const c of sky.cons) {
       // A wide view names the larger constellations only, and none of those under the ground.
-      if (c === sel || (c !== o.hover && c.rank > 88 - 56 * wideness)) continue;
-      for (const d of c.labels) if (up(d) || !o.ground) nameOf(c, d, c === o.hover ? BONE(0.95) : onPath?.has(c.id) ? GOLD(0.85) : BLUE(0.62 * dim + 0.1), `12.5px ${SERIF}`);
+      if (c === sel || (c !== o.hover && !o.plate && c.rank > 88 - 56 * wideness)) continue;
+      for (const d of c.labels) if (up(d) || !o.ground) nameOf(c, d, c === o.hover ? BONE(0.95) : onPath?.has(c.id) ? GOLD(0.85) : BLUE(o.plate ? 0.4 : 0.62 * dim + 0.1), `12.5px ${SERIF}`);
     }
   }
 

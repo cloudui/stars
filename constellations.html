@@ -5,7 +5,7 @@
   </head>
   <body class="event galaxy active sol night">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <canvas id="stage" aria-label="The night sky from the chosen place and time, with the constellations drawn on it. Drag to look around, scroll or pinch to zoom, click a figure to choose it."></canvas>
+    <canvas id="stage" aria-label="The night sky from the chosen place and time, with the constellations drawn on it. Drag to look around, scroll or pinch to zoom, click a figure to open it on its own."></canvas>
     <div class="skyTip" id="tip" hidden></div>
     <div class="ladder" id="ladderBox">
       <p class="hint">Things to see</p>
@@ -16,6 +16,7 @@
       <!-- nav -->
       <div class="about" data-tab="About this view">
         <p class="kicker">Constellations<span class="more">: the night sky from anywhere on Earth, on any night</span></p>
+        <p class="kicker" id="backRow" hidden><button id="back" type="button" title="Back to the sky as it was (Esc)">‹ The whole sky</button></p>
         <h1 id="name"></h1>
         <p class="phase" id="lit"></p>
         <p class="odd" id="then"></p>
@@ -35,7 +36,9 @@
         <p class="hint" id="cSub"></p>
         <p class="note" id="cNow"></p>
         <p class="blurb" id="cText"></p>
+        <p class="blurb" id="cMore"></p>
         <dl class="conFacts" id="cFacts"></dl>
+        <div id="cStars"></div>
         <div id="cSite"></div>
         <button id="best" type="button">See it at its best</button>
       </div>
