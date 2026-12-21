@@ -18,7 +18,7 @@
 // then slower still once it cools after about 30,000 years), blended
 // smoothly, with the speed taken from the slope.
 //
-// Reviewed 2026-12-02 by a second model against the literature; see the
+// Reviewed 2026-12-02 by a second model against the literature; see
 // docs/fact-check-log.md for what was corrected.
 //
 // What is representative: a star's brightness and its output of ionizing
