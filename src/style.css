@@ -178,22 +178,23 @@ dt { color: var(--faint); font-size: 12.5px; }
 .seeAlso a, .vitals a { color: var(--gold); text-underline-offset: 3px; }
 
 /* The star's name is the star picker: the name opens the menu, the arrows step through the stars. */
+/* The constellations page chooses its things to see with the same control (.nameBtn, .steps .step, .steps .all). */
 /* The arrows stay beside the name, level with its last line, when a long name takes two lines. */
 .titleRow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; margin: 0 0 8px; }
 .titleRow h1 { flex: 0 1 auto; min-width: 0; margin: 0 0 0 -3px; }
-#starBtn {
+:is(#starBtn, .nameBtn) {
   font: inherit; letter-spacing: inherit; color: var(--bone); text-align: left; background: none; border: 0; cursor: pointer;
   text-shadow: inherit; padding: 0 0.12em 0.04em 0.06em; margin: 0 -0.12em -0.04em -0.06em; border-radius: 10px; transition: background 0.15s;
 }
-#starBtn:hover, #starBtn[aria-expanded='true'] { background: rgba(190, 205, 240, 0.09); }
+:is(#starBtn, .nameBtn):hover, :is(#starBtn, .nameBtn)[aria-expanded='true'] { background: rgba(190, 205, 240, 0.09); }
 /* A small gold chevron after the last word, so it wraps with the name. */
-#starBtn .caret {
+:is(#starBtn, .nameBtn) .caret {
   display: inline-block; width: 0.3em; height: 0.3em; margin-left: 0.14em; vertical-align: 0.02em; color: var(--gold); opacity: 0.8; transition: opacity 0.15s, transform 0.15s;
 }
-#starBtn .caret svg { display: block; width: 100%; height: 100%; overflow: visible; }
-#starBtn:hover .caret, #starBtn[aria-expanded='true'] .caret { opacity: 1; }
-#starBtn[aria-expanded='true'] .caret { transform: rotate(180deg); }
-#starBtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
+:is(#starBtn, .nameBtn) .caret svg { display: block; width: 100%; height: 100%; overflow: visible; }
+:is(#starBtn, .nameBtn):hover .caret, :is(#starBtn, .nameBtn)[aria-expanded='true'] .caret { opacity: 1; }
+:is(#starBtn, .nameBtn)[aria-expanded='true'] .caret { transform: rotate(180deg); }
+:is(#starBtn, .nameBtn):focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
 /* The same control the picker used to be, small: step back, the whole list, step on. */
 .steps {
   flex: none; display: flex; align-items: center; gap: 2px; padding: 3px; margin-bottom: 0.35em;
@@ -202,9 +203,9 @@ dt { color: var(--faint); font-size: 12.5px; }
 }
 .steps button { background: none; border: 0; border-radius: var(--r); color: var(--dim); white-space: nowrap; }
 .steps button:hover { color: var(--bone); background: rgba(190, 205, 240, 0.12); }
-#starPrev, #starNext { font-size: 17px; line-height: 1; padding: 3px 9px 5px; }
-#starAll { font-weight: 500; font-size: 12.5px; color: var(--gold); background: rgba(255, 198, 92, 0.14); padding: 4px 10px; }
-#starAll:hover, #starAll[aria-expanded='true'] { background: rgba(255, 198, 92, 0.3); color: var(--gold); }
+#starPrev, #starNext, .steps .step { font-size: 17px; line-height: 1; padding: 3px 9px 5px; }
+:is(#starAll, .steps .all) { font-weight: 500; font-size: 12.5px; color: var(--gold); background: rgba(255, 198, 92, 0.14); padding: 4px 10px; }
+:is(#starAll, .steps .all):hover, :is(#starAll, .steps .all)[aria-expanded='true'] { background: rgba(255, 198, 92, 0.3); color: var(--gold); }
 
 /* The menu: every star, grouped by where it is in its life. */
 .starMenu {

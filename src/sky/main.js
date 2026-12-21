@@ -52,7 +52,40 @@ const con = () => (sky && want.con ? sky.con(want.con) : null);
 $('honest').textContent = HONEST;
 $('know').innerHTML = FACTS.map((f) => `<li>${f}</li>`).join('');
 $('links').innerHTML = `${LINKS.map(([href, text]) => `<a href="${href}">${text}</a>`).join(' · ')}.`;
-$('ladder').innerHTML = [WHOLE, ...FEATURES].map((p) => `<li><button type="button" data-id="${p.id ?? ''}" aria-pressed="false" title="${p.size[0].toUpperCase()}${p.size.slice(1)}"><span>${p.name}</span><small>${p.size}</small></button></li>`).join('');
+/*
+ * The things to see are chosen from the page's title, as a star is on the star page: the title opens a menu of
+ * all of them, and the arrows beside it step through. (They were a column beside the picture, then rows of round
+ * chips, then a two-column list above the title, which took the top of the text; and a row of chips on phones.)
+ */
+const ORDER = [WHOLE, ...FEATURES];
+const viewMenu = $('viewMenu');
+$('viewBtn').title = 'Choose what to see';
+$('viewAll').textContent = `${ORDER.length} things to see`;
+viewMenu.innerHTML = ORDER.map((p) => `<button type="button" data-id="${p.id ?? ''}" aria-pressed="false"><strong>${p.name}</strong><span>${p.size[0].toUpperCase()}${p.size.slice(1)}</span></button>`).join('');
+function openMenu(open) {
+  // The menu opens just under the title and its arrows, wherever they are.
+  if (open) {
+    const top = $('viewNav').getBoundingClientRect().bottom + 8;
+    viewMenu.style.top = `${top}px`;
+    viewMenu.style.maxHeight = `${innerHeight - top - 14}px`;
+  }
+  viewMenu.hidden = !open;
+  $('viewBtn').setAttribute('aria-expanded', String(open));
+  $('viewAll').setAttribute('aria-expanded', String(open));
+}
+const stepView = (d) => { openMenu(false); setFeature(ORDER[(ORDER.findIndex((p) => p.id === want.feature) + d + ORDER.length) % ORDER.length].id); };
+$('viewBtn').addEventListener('click', () => openMenu(viewMenu.hidden));
+$('viewAll').addEventListener('click', () => openMenu(viewMenu.hidden));
+$('viewPrev').addEventListener('click', () => stepView(-1));
+$('viewNext').addEventListener('click', () => stepView(1));
+viewMenu.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { openMenu(false); setFeature(b.dataset.id || null); } });
+// A press anywhere else closes the menu. On the sky it does only that: it is kept from the sky, where it would
+// have opened the constellation under it.
+addEventListener('pointerdown', (e) => {
+  if (viewMenu.hidden || viewMenu.contains(e.target) || $('viewNav').contains(e.target)) return;
+  openMenu(false);
+  if (e.target.id === 'stage') e.stopPropagation();
+}, true);
 
 // "Leave the Sun" is finer near the start, where the nearest stars do all their moving.
 const awayOf = (v) => AWAY_HI * (v / 1000) ** 2.2, awayTo = (ly) => Math.round(1000 * (ly / AWAY_HI) ** (1 / 2.2));
@@ -104,7 +137,7 @@ function shownDials() {
 function render() {
   fr = frames(want);
   const F = feature(want.feature);
-  for (const li of $('ladder').children) li.firstChild.setAttribute('aria-pressed', String(li.firstChild.dataset.id === (want.feature ?? '')));
+  for (const b of viewMenu.children) b.setAttribute('aria-pressed', String(b.dataset.id === (want.feature ?? '')));
   const dials = shownDials();
   for (const [id, d] of Object.entries(DIALS)) { $(d.ctl).hidden = !dials.includes(id); $(d.ctl).classList.toggle('run', id === F.dial); }
   $('hour').value = want.hour; $('hourOut').textContent = hourText(want.hour);
@@ -126,6 +159,9 @@ function render() {
   const alone = want.plate ? con() : null, aloneKey = `${want.plate}|${alone?.id}`;
   document.body.classList.toggle('plate', want.plate);
   $('backRow').hidden = !want.plate;
+  // With one constellation opened the title is its name: the picker is off until the whole sky is back.
+  $('viewBtn').disabled = want.plate;
+  if (want.plate && !viewMenu.hidden) openMenu(false);
   $('name').textContent = alone ? alone.name : F.title;
   $('lit').textContent = alone ? `${alone.means[0].toUpperCase()}${alone.means.slice(1)}` : spaceView() ? (want.away > 0.5 || !want.kyr ? 'Off the Earth, among the stars' : `${Math.round(Math.abs(want.kyr) * 1000).toLocaleString('en-US')} years ${want.kyr > 0 ? 'from now' : 'ago'}`) : want.cam.mode === 'chart' ? `${dateText(Math.floor(want.day))} · ${yearText(want.year)}` : `${whenText(want)} · ${latText(want.lat)}${want.year === NOW_YEAR ? '' : ` · ${yearText(want.year)}`}`;
   if (sky) {
@@ -136,8 +172,6 @@ function render() {
   }
   if (shownText !== String(want.feature)) {
     shownText = String(want.feature);
-    // On a phone the list is a row of chips: bring the chosen one into view.
-    if (phone.matches) $('ladder').querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
     $('what').textContent = F.what;
     $('text').textContent = F.text;
     $('facts').innerHTML = F.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
@@ -212,7 +246,7 @@ function closeAlone() {
 }
 /** Choose a constellation the way the current view does: on its own, or as the figure a view off the Earth follows. */
 const choose = (id) => (featureSpace() ? select(id) : openAlone(id));
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && want.plate) closeAlone(); });
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!viewMenu.hidden) openMenu(false); else if (want.plate) closeAlone(); });
 $('back').addEventListener('click', closeAlone);
 
 function setFeature(id) {
@@ -247,7 +281,6 @@ function best() {
   render();
 }
 
-$('ladder').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setFeature(b.dataset.id || null); });
 $('best').addEventListener('click', best);
 $('play').addEventListener('click', () => { playing = !playing; if (playing) restart(); render(); });
 $('tonight').addEventListener('click', () => {
@@ -327,8 +360,7 @@ function place(slide = false) {
   let x0, x1, y0, y1;
   if (phone.matches) {
     const top = document.querySelector('.sheetTabs')?.getBoundingClientRect().bottom ?? 150;
-    $('ladderBox').style.setProperty('--ladderBottom', `${Math.round(innerHeight - dock.top + 8)}px`);
-    x0 = 0; x1 = W; y0 = top + 6; y1 = dock.top - 62;
+    x0 = 0; x1 = W; y0 = top + 6; y1 = dock.top - 30;
   } else {
     // The sky has the window from the left text to the panel; with one constellation opened, from the window's edge.
     const ident = document.querySelector('.ident').getBoundingClientRect();
@@ -354,20 +386,11 @@ function resize() {
   place();
 }
 addEventListener('resize', resize);
-/**
- * The list of things to see sits in the left text on a wide window, as a few rows of chips under the page's name,
- * so the sky has the room beside the text (it stood in a column of its own there until 2026-12-20). On a phone
- * it is the row of chips above the dock, as on the Sun and Moon pages.
- */
-function seatLadder() {
-  const boxEl = $('ladderBox'), inText = !phone.matches;
-  if (inText) document.querySelector('.about .kicker').after(boxEl); else document.body.insertBefore(boxEl, document.querySelector('.ident'));
-  boxEl.classList.toggle('inText', inText);
-}
-seatLadder();
-phone.addEventListener('change', () => { seatLadder(); place(); });
+phone.addEventListener('change', () => place());
 new ResizeObserver(place).observe(up);
 new ResizeObserver(place).observe(document.querySelector('.dock'));
+// The title takes one line or two, and on a phone the sky starts under it.
+new ResizeObserver(place).observe($('viewNav'));
 $('all').addEventListener('toggle', () => { dirty = true; });
 
 // The view: a direction in the middle (in the horizon's frame from the ground, among the stars when free of it)
