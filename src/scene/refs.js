@@ -87,7 +87,7 @@ export function createRefs(scene, camera, host) {
       if (text !== it.text) { it.text = text; it.label.innerHTML = text; }
       it.label.className = tiny ? 'speck' : '';
       it.label.hidden = false;
-      // Neighbouring labels step down so they do not sit on top of each other.
+      // Neighboring labels step down so they do not sit on top of each other.
       const narrow = half * pxPerUnit < 60;
       const px = ((p.x + 1) / 2) * innerWidth;
       const py = ((1 - p.y) / 2) * innerHeight + (tiny ? -3 : 8) + (narrow ? (i % 2) * 30 : 0);

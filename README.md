@@ -80,6 +80,8 @@ npm install
 npm run dev
 ```
 
+`npm run check` runs the tests, the build and a look at the built pages. The deploy runs it too, and publishes nothing if it fails.
+
 ## How accurate is it?
 
 For the Sun, age, luminosity, radius, surface temperature and mass follow Schröder & Smith (2008), *Distant future of the Sun and Earth revisited*. The other stars use published present-day values, with their past and future rounded from evolution models of similar mass (sources are noted at the top of each file in `src/data/`). Interior boundaries, temperatures and compositions are rounded textbook values, interpolated between about a dozen keyframes per star. It is a teaching model, not a stellar evolution code.
