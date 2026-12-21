@@ -19,7 +19,7 @@
 // smoothly, with the speed taken from the slope.
 //
 // Reviewed 2026-12-02 by a second model against the literature; see the
-// fact-check log in CLAUDE.md for what was corrected.
+// docs/fact-check-log.md for what was corrected.
 //
 // What is representative: a star's brightness and its output of ionizing
 // light as a function of temperature are rounded main-sequence values (after
